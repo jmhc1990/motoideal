@@ -157,3 +157,5 @@ th, td { padding: 8px 12px; border-bottom: 1px solid #1e293b; }
 .more-info summary { cursor: pointer; color: #fdba74; font-weight: 700; padding: 6px 0; }
 .card ul { text-align: left; }
 .cards { align-items: start; }
+
+.logo { width: 180px; height: auto; }
