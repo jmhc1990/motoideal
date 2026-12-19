@@ -310,7 +310,7 @@ if (questions.every(q => params.get(q.id))) {
   app.innerHTML = `<main class="home">
     <img class="logo" src="logo.webp" alt="" />
     <h1 class="brand">Moto<span>Ideal</span></h1>
-    <p class="claim">Tu moto ideal en ${questions.length} pasos</p>
+    <p class="claim">Tu moto ideal en 1 minuto</p>
     <p>Deja de mirar anuncios. Empieza por ti.</p>
     <button id="start">Empezar el test</button>
     <p id="counter" class="note"></p>
