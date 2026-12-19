@@ -131,6 +131,7 @@ function bindFavorites(rerender: () => void) {
   }))
 }
 function showResult(secondHand = false) {
+  void countTest()
   const top = scored(secondHand).slice(0, 3)
   const brands = ['Todas', ...new Set(bikes.map(b => b.name.split(' ')[0]))].sort()
   if (top.length < 3 && !secondHand) {
@@ -166,6 +167,27 @@ function showResult(secondHand = false) {
     document.querySelector('#copy')!.textContent = 'Enlace copiado'
   })
 }
+
+const COUNTER_URL = 'https://abacus.jasoncameron.dev'
+async function countTest() {
+  if (localStorage.getItem('motoideal-counted')) return
+  try {
+    await fetch(`${COUNTER_URL}/hit/motoideal-es/tests`)
+    localStorage.setItem('motoideal-counted', '1')
+  } catch { /* el contador nunca debe romper el test */ }
+}
+async function showCounter() {
+  try {
+    const r = await fetch(`${COUNTER_URL}/get/motoideal-es/tests`)
+    const data = await r.json()
+    const total = Number(data.value ?? 0)
+    if (total > 50) {
+      const el = document.querySelector('#counter')
+      if (el) el.textContent = `${total} moteros ya hicieron el test`
+    }
+  } catch { /* sin contador, la portada sigue igual */ }
+}
+
 const params = new URLSearchParams(location.search)
 if (questions.every(q => params.get(q.id))) {
   questions.forEach(q => (answers[q.id] = params.get(q.id)!))
@@ -176,6 +198,8 @@ if (questions.every(q => params.get(q.id))) {
     <p class="claim">Tu moto ideal en ${questions.length} pasos</p>
     <p>Deja de mirar anuncios. Empieza por ti.</p>
     <button id="start">Empezar el test</button>
+    <p id="counter" class="note"></p>
   </main>`
   document.querySelector('#start')?.addEventListener('click', showQuestion)
+  void showCounter()
 }
