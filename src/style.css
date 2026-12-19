@@ -159,3 +159,5 @@ th, td { padding: 8px 12px; border-bottom: 1px solid #1e293b; }
 .cards { align-items: start; }
 
 .logo { width: 180px; height: auto; }
+
+.logo { width: 160px; border-radius: 28px; }

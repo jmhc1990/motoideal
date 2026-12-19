@@ -275,7 +275,7 @@ if (questions.every(q => params.get(q.id))) {
   showResult()
 } else {
   app.innerHTML = `<main class="home">
-    <img class="logo" src="favicon.svg" alt="" />
+    <img class="logo" src="logo.webp" alt="" />
     <h1 class="brand">Moto<span>Ideal</span></h1>
     <p class="claim">Tu moto ideal en ${questions.length} pasos</p>
     <p>Deja de mirar anuncios. Empieza por ti.</p>
