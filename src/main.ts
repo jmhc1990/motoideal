@@ -10,6 +10,7 @@ const questions = [
   { id: 'km', title: '¿Cuántos kilómetros al año?', options: ['Menos de 3.000', '3.000 a 8.000', '8.000 a 15.000', 'Más de 15.000'] },
   { id: 'budget', title: '¿Presupuesto?', options: ['Hasta 3.000 €', '3.000 a 7.000 €', '7.000 a 12.000 €', 'Más de 12.000 €'] },
   { id: 'condition', title: '¿Nueva o de segunda mano?', options: ['Nueva', 'Segunda mano', 'Me da igual'] },
+  { id: 'passenger', title: '¿Irás con acompañante?', options: ['Solo', 'Con acompañante'] },
 ]
 const answers: Answers = {}
 let step = 0
@@ -86,10 +87,17 @@ function scored(secondHand: boolean) {
       if (answers.experience === '1 a 3 años') score += b.power <= 75 ? 20 : 5
       if (answers.experience === 'Más de 3 años') score += b.power >= 70 ? 20 : 10
       score += b.seatCm <= maxSeat[answers.height] ? 15 : -20
+      if (answers.passenger === 'Con acompañante') score += ['Trail', 'Custom'].includes(b.type) ? 12 : -8
       return { bike: b, price: priceOf(b), score: Math.min(98, Math.max(0, Math.round(score))) }
     })
     .sort((a, b) => b.score - a.score)
 }
+
+function financeMonthly(price: number): number {
+  const r = 0.079 / 12, n = 48
+  return Math.round((price * r) / (1 - Math.pow(1 + r, -n)))
+}
+function insuranceYear(b: Bike): number { return Math.round(180 + b.power * 3.2) }
 function card(b: Bike, i: number, score: number, price: number, secondHand: boolean) {
   const initials = b.name.split(' ').slice(0, 2).map(w => w[0]).join('')
   const fav = favorites.has(b.name)
@@ -105,10 +113,16 @@ function card(b: Bike, i: number, score: number, price: number, secondHand: bool
       <li>Asiento ${b.seatCm} cm · ${b.weightKg} kg</li>
       <li>Mantenimiento ${b.maintenanceYear} €/año</li>
       ${b.limitableA2 ? '<li>Limitable para A2</li>' : ''}
+      <li>Financiación orientativa: desde ${financeMonthly(price)} €/mes a 48 meses</li>
+      <li>Seguro estimado: ${insuranceYear(b)} €/año</li>
+      <li>Revisión cada ${b.cc <= 400 ? '6.000' : '10.000'} km aprox.</li>
+      ${b.limitableA2 && answers.license === 'A2' ? '<li>Limitación A2: unos 250 € aprox.</li>' : ''}
+      <li>Equipamiento inicial: unos 450 € (casco, guantes, chaqueta)</li>
     </ul>
     <div class="reasons">${reasons(b).map(r => `<p>✓ ${r}</p>`).join('')}</div>
     ${warnings(b).map(w => `<p class="warning">⚠ ${w}</p>`).join('')}
     <button class="fav" data-fav="${b.name}" aria-pressed="${fav}">${fav ? '★ Favorita' : '☆ Guardar favorita'}</button>
+    <button class="fav" data-vote="${b.name}">¿Te encaja? Votar</button>
     ${usedLinks(b.name)}
   </article>`
 }
@@ -155,6 +169,13 @@ async function loadPhotos() {
 }
 
 function bindFavorites(rerender: () => void) {
+  app.querySelectorAll<HTMLButtonElement>('[data-vote]').forEach(btn => btn.addEventListener('click', async () => {
+    const slug = btn.dataset.vote!.toLowerCase().replace(/[^a-z0-9]+/g, '-')
+    try {
+      const data = await (await fetch(`https://abacus.jasoncameron.dev/hit/motoideal-votos/${slug}`)).json()
+      btn.textContent = `✓ Votada (${data.value} votos)`
+    } catch { btn.textContent = '✓ Votada' }
+  }))
   app.querySelectorAll<HTMLButtonElement>('[data-fav]').forEach(btn => btn.addEventListener('click', () => {
     const name = btn.dataset.fav!
     favorites.has(name) ? favorites.delete(name) : favorites.add(name)
@@ -191,6 +212,8 @@ function showResult(secondHand = answers.condition === 'Segunda mano', limit = 3
     <div class="options">
       <a class="button" target="_blank" rel="noopener" href="https://wa.me/?text=${shareText}">Compartir por WhatsApp</a>
       <button id="copy">Copiar enlace de mi resultado</button>
+      <button id="image">Descargar imagen de mi top 3</button>
+      <a class="button" target="_blank" rel="noopener" href="https://www.google.com/search?q=rutas+en+moto+cerca+de+mi">Rutas en moto cerca de ti</a>
       ${all.length > limit ? '<button id="more">Ver más opciones</button>' : ''}
       <button id="back" class="back">← Atrás</button>
       <button onclick="location.reload()">Repetir</button>
@@ -203,6 +226,17 @@ function showResult(secondHand = answers.condition === 'Segunda mano', limit = 3
   void loadPhotos()
   document.querySelector('#more')?.addEventListener('click', () => showResult(secondHand, limit + 3))
   document.querySelector('#brand')?.addEventListener('change', e => { brandFilter = (e.target as HTMLSelectElement).value; showResult(secondHand) })
+  document.querySelector('#image')?.addEventListener('click', () => {
+    const canvas = document.createElement('canvas'); canvas.width = 1080; canvas.height = 1350
+    const ctx = canvas.getContext('2d')!
+    ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, 1080, 1350)
+    ctx.fillStyle = '#f97316'; ctx.font = '900 90px system-ui'; ctx.fillText('MotoIdeal', 70, 150)
+    ctx.fillStyle = '#f8fafc'; ctx.font = '700 54px system-ui'; ctx.fillText('Mi top 3', 70, 260)
+    ctx.font = '48px system-ui'
+    top.slice(0, 3).forEach((x, i) => ctx.fillText(`${i + 1}. ${x.bike.name} · ${x.score}%`, 70, 400 + i * 110))
+    ctx.fillStyle = '#94a3b8'; ctx.font = '36px system-ui'; ctx.fillText('jmhc1990.github.io/motoideal', 70, 1250)
+    const a = document.createElement('a'); a.download = 'mi-top3-motoideal.png'; a.href = canvas.toDataURL('image/png'); a.click()
+  })
   document.querySelector('#copy')?.addEventListener('click', async () => {
     await navigator.clipboard.writeText(shareUrl)
     document.querySelector('#copy')!.textContent = 'Enlace copiado'
