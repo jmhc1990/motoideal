@@ -36,7 +36,7 @@ export const bikes: Bike[] = [
   { name: "Kawasaki Vulcan S", family: 'Custom', type: "Custom", cc: 649, power: 61, price: 8200, seatCm: 71, weightKg: 229, maintenanceYear: 520, limitableA2: true, use: { ciudad: 7, viaje: 7, campo: 0 } },
   { name: "Yamaha Ténéré 700", family: 'Trail', type: "Trail aventurera", cc: 689, power: 73, price: 10700, seatCm: 88, weightKg: 204, maintenanceYear: 560, limitableA2: true, use: { ciudad: 5, viaje: 8, campo: 10 } },
   { name: "Honda Transalp 750", family: 'Trail', type: "Trail viajera", cc: 755, power: 91, price: 10400, seatCm: 85, weightKg: 208, maintenanceYear: 580, limitableA2: true, use: { ciudad: 6, viaje: 9, campo: 6 } },
-  { name: "CFMoto 800MT-X", family: 'Trail', type: "Trail aventurera", cc: 799, power: 95, price: 9900, seatCm: 83, weightKg: 231, maintenanceYear: 640, limitableA2: true, use: { ciudad: 5, viaje: 9, campo: 8 } },
+  { name: "CFMoto 800MT-X", family: 'Trail', type: "Trail", cc: 799, power: 95, price: 7995, seatCm: 83, weightKg: 231, maintenanceYear: 640, limitableA2: true, use: { ciudad: 5, viaje: 9, campo: 8 } },
   { name: "Suzuki V-Strom 800DE", family: 'Trail', type: "Trail viajera", cc: 776, power: 84, price: 11300, seatCm: 86, weightKg: 230, maintenanceYear: 600, limitableA2: true, use: { ciudad: 5, viaje: 9, campo: 7 } },
   { name: "Yamaha Tracer 9", family: 'Deportiva', type: "Sport-turismo", cc: 890, power: 119, price: 12400, seatCm: 82, weightKg: 220, maintenanceYear: 700, limitableA2: false, use: { ciudad: 5, viaje: 10, campo: 0 } },
   { name: "Yamaha MT-09", family: 'Deportiva', type: "Naked deportiva", cc: 890, power: 119, price: 10800, seatCm: 83, weightKg: 193, maintenanceYear: 680, limitableA2: false, use: { ciudad: 6, viaje: 5, campo: 0 } },

@@ -89,9 +89,9 @@ function scored(secondHand: boolean) {
       if (answers.experience === '1 a 3 años') score += b.power <= 75 ? 20 : 5
       if (answers.experience === 'Más de 3 años') score += b.power >= 70 ? 20 : 10
       score += b.seatCm <= maxSeat[answers.height] ? 15 : -20
-      if (answers.passenger === 'Con acompañante') score += ['Trail', 'Custom'].includes(b.type) ? 12 : -8
-      if (answers.style && answers.style !== 'Me da igual') score += b.type === answers.style ? 15 : -10
-      if (answers.luggage === 'Sí') score += ['Trail', 'Custom', 'Scooter'].includes(b.type) ? 8 : -6
+      if (answers.passenger === 'Con acompañante') score += ['Trail', 'Custom'].includes(b.family) ? 12 : -8
+      if (answers.style && answers.style !== 'Me da igual') score += b.family === answers.style ? 15 : -10
+      if (answers.luggage === 'Sí') score += ['Trail', 'Custom', 'Scooter'].includes(b.family) ? 8 : -6
       return { bike: b, price: priceOf(b), score: Math.min(98, Math.max(0, Math.round(score))) }
     })
     .sort((a, b) => b.score - a.score)
