@@ -161,6 +161,7 @@ function showResult(secondHand = false, limit = 3) {
       <button onclick="location.reload()">Repetir</button>
     </div>
     <p class="note">Precios y costes orientativos, revisados el ${DATA_UPDATED}.</p>
+    <footer class="note">Creado por Jose María Holgado Carrasco · Versión beta, en desarrollo</footer>
   </main>`
   bindFavorites(() => showResult(secondHand, limit))
   document.querySelector('#more')?.addEventListener('click', () => showResult(secondHand, limit + 3))
@@ -202,6 +203,7 @@ if (questions.every(q => params.get(q.id))) {
     <p>Deja de mirar anuncios. Empieza por ti.</p>
     <button id="start">Empezar el test</button>
     <p id="counter" class="note"></p>
+    <footer class="note">Creado por Jose María Holgado Carrasco · Versión beta, en desarrollo</footer>
   </main>`
   document.querySelector('#start')?.addEventListener('click', showQuestion)
   void showCounter()
