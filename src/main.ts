@@ -1,5 +1,6 @@
 import './style.css'
 import { bikes, DATA_UPDATED, type Bike } from './bikes'
+import { saveAnonymous } from './firebase'
 
 type Answers = Record<string, string>
 const questions = [
@@ -221,6 +222,7 @@ function bindFavorites(rerender: () => void) {
     const slug = btn.dataset.vote!.toLowerCase().replace(/[^a-z0-9]+/g, '-')
     try {
       const data = await (await fetch(`https://abacus.jasoncameron.dev/hit/motoideal-votos/${slug}`)).json()
+      void saveAnonymous('votes', { model: btn.dataset.vote! })
       btn.textContent = `✓ Votada (${data.value} votos)`
     } catch { btn.textContent = '✓ Votada' }
   }))
@@ -231,8 +233,14 @@ function bindFavorites(rerender: () => void) {
     rerender()
   }))
 }
+let testSaved = false
 function showResult(secondHand = answers.condition === 'Segunda mano', limit = 3) {
   void countTest()
+  if (!testSaved) {
+    testSaved = true
+    const topNames = scored(secondHand).slice(0, 3).map(r => r.bike.name).join(' | ')
+    void saveAnonymous('tests', { ...answers, budgetMin, budgetMax, top: topNames })
+  }
   const all = scored(secondHand)
   const top = all.slice(0, limit)
   const brands = ['Todas', ...new Set(bikes.map(b => b.name.split(' ')[0]))].sort()
