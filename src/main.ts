@@ -135,12 +135,21 @@ async function loadPhotos() {
   for (const slot of slots) {
     const model = slot.dataset.model!
     try {
-      const url = `https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(model + ' motorcycle')}&gsrlimit=1&prop=pageimages&format=json&pithumbsize=640&origin=*`
-      const data = await (await fetch(url)).json()
-      const pages = Object.values(data.query?.pages ?? {}) as Array<{ thumbnail?: { source: string } }>
-      const src = pages[0]?.thumbnail?.source
+      // 1) Título exacto en Wikipedia: la foto es de ese modelo seguro.
+      const exact = `https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(model)}&prop=pageimages&format=json&pithumbsize=640&origin=*`
+      let data = await (await fetch(exact)).json()
+      let pages = Object.values(data.query?.pages ?? {}) as Array<{ title?: string; thumbnail?: { source: string } }>
+      let src = pages.find(pg => pg.title?.toLowerCase() === model.toLowerCase())?.thumbnail?.source
+      if (!src) {
+        // 2) Búsqueda, solo si el título encontrado contiene el modelo.
+        const search = `https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(model + ' motorcycle')}&gsrlimit=5&prop=pageimages&format=json&pithumbsize=640&origin=*`
+        data = await (await fetch(search)).json()
+        pages = Object.values(data.query?.pages ?? {}) as Array<{ title?: string; thumbnail?: { source: string } }>
+        const key = model.toLowerCase().replace(/[^a-z0-9]/g, '')
+        src = pages.find(pg => pg.title && pg.title.toLowerCase().replace(/[^a-z0-9]/g, '').includes(key))?.thumbnail?.source
+      }
       if (src) slot.innerHTML = `<img src="${src}" alt="${model}" loading="lazy" />`
-    } catch { /* sin foto, quedan las iniciales */ }
+    } catch { /* sin foto segura, quedan las iniciales */ }
   }
 }
 
