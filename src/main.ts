@@ -20,8 +20,8 @@ let step = 0
 let brandFilter = 'Todas'
 const app = document.querySelector<HTMLDivElement>('#app')!
 const favorites = new Set<string>(JSON.parse(localStorage.getItem('motoideal-favorites') ?? '[]'))
-let budgetMin = 0
-let budgetMax = 30000
+let budgetMin = 500
+let budgetMax = 40000
 const kmYear: Record<string, number> = { 'Menos de 3.000': 2000, '3.000 a 8.000': 5500, '8.000 a 15.000': 11000, 'Más de 15.000': 18000 }
 const maxSeat: Record<string, number> = { 'Menos de 1,65': 80, '1,65 a 1,75': 84, '1,75 a 1,85': 88, 'Más de 1,85': 100 }
 
@@ -54,12 +54,12 @@ function showQuestion() {
     <div class="bar" role="progressbar" aria-valuenow="${step + 1}" aria-valuemax="${questions.length}"><span style="width:${((step + 1) / questions.length) * 100}%"></span></div>
     <h1>${q.title}</h1>
     ${q.id === 'budget' ? `<div class="budget-slider">
-      <p class="budget-value">Desde <strong id="budget-min-label">${budgetMin.toLocaleString('es-ES')} €</strong> hasta <strong id="budget-max-label">${budgetMax >= 30000 ? 'sin límite' : budgetMax.toLocaleString('es-ES') + ' €'}</strong></p>
-      <label>Desde <input id="budget-min" type="range" min="0" max="30000" step="500" value="${budgetMin}" aria-label="Presupuesto mínimo"></label>
-      <label>Hasta <input id="budget-max" type="range" min="500" max="30000" step="500" value="${budgetMax}" aria-label="Presupuesto máximo"></label>
+      <p class="budget-value">Desde <strong id="budget-min-label">${budgetMin.toLocaleString('es-ES')} €</strong> hasta <strong id="budget-max-label">${budgetMax >= 40000 ? 'sin límite' : budgetMax.toLocaleString('es-ES') + ' €'}</strong></p>
+      <label>Desde <input id="budget-min" type="range" min="500" max="40000" step="500" value="${budgetMin}" aria-label="Presupuesto mínimo"></label>
+      <label>Hasta <input id="budget-max" type="range" min="1000" max="40000" step="500" value="${budgetMax}" aria-label="Presupuesto máximo"></label>
       <div class="budget-manual">
-        <label>Desde € <input id="budget-min-num" type="number" min="0" max="30000" step="100" value="${budgetMin}"></label>
-        <label>Hasta € <input id="budget-max-num" type="number" min="500" max="30000" step="100" value="${budgetMax}"></label>
+        <label>Desde € <input id="budget-min-num" type="number" min="500" max="40000" step="100" value="${budgetMin}"></label>
+        <label>Hasta € <input id="budget-max-num" type="number" min="1000" max="40000" step="100" value="${budgetMax}"></label>
       </div>
       <button id="budget-next" class="primary">Seguir</button>
     </div>` : `<div class="options">${q.options.map(o => `<button data-answer="${o}">${o}</button>`).join('')}</div>`}
@@ -73,7 +73,7 @@ function showQuestion() {
     budgetMin = Math.min(Number(minInput.value), Number(maxInput.value) - 500)
     budgetMax = Math.max(Number(maxInput.value), budgetMin + 500)
     document.querySelector('#budget-min-label')!.textContent = budgetMin.toLocaleString('es-ES') + ' €'
-    document.querySelector('#budget-max-label')!.textContent = budgetMax >= 30000 ? 'sin límite' : budgetMax.toLocaleString('es-ES') + ' €'
+    document.querySelector('#budget-max-label')!.textContent = budgetMax >= 40000 ? 'sin límite' : budgetMax.toLocaleString('es-ES') + ' €'
     const minNum = document.querySelector<HTMLInputElement>('#budget-min-num')
     const maxNum = document.querySelector<HTMLInputElement>('#budget-max-num')
     if (minNum && document.activeElement !== minNum) minNum.value = String(budgetMin)
@@ -83,8 +83,8 @@ function showQuestion() {
   maxInput?.addEventListener('input', syncBudget)
   const minNum = document.querySelector<HTMLInputElement>('#budget-min-num')
   const maxNum = document.querySelector<HTMLInputElement>('#budget-max-num')
-  minNum?.addEventListener('input', () => { if (minInput) { minInput.value = minNum.value || '0'; syncBudget() } })
-  maxNum?.addEventListener('input', () => { if (maxInput) { maxInput.value = maxNum.value || '30000'; syncBudget() } })
+  minNum?.addEventListener('input', () => { if (minInput) { minInput.value = minNum.value || '500'; syncBudget() } })
+  maxNum?.addEventListener('input', () => { if (maxInput) { maxInput.value = maxNum.value || '40000'; syncBudget() } })
   document.querySelector('#budget-next')?.addEventListener('click', () => { answers.budget = `${budgetMin}-${budgetMax}`; step++; step < questions.length ? showQuestion() : showResult() })
   app.querySelectorAll<HTMLButtonElement>('button[data-answer]').forEach(btn => btn.addEventListener('click', () => {
     btn.blur()
@@ -121,7 +121,7 @@ function scored(secondHand: boolean) {
       if (answers.license === 'A2') return b.power <= 47 || b.limitableA2
       return true
     })
-    .filter(b => priceOf(b) >= budgetMin && (budgetMax >= 30000 || priceOf(b) <= budgetMax))
+    .filter(b => priceOf(b) >= budgetMin && (budgetMax >= 40000 || priceOf(b) <= budgetMax))
     .map(b => {
       let score = (answers.use === 'Mixto' ? (b.use.ciudad + b.use.viaje + b.use.campo) / 3 : b.use[useKey[answers.use]]) * 6
       if (answers.experience === 'Empiezo ahora') score += b.power <= 35 ? 25 : b.power <= 47 ? 10 : -25
