@@ -91,7 +91,7 @@ function card(b: Bike, i: number, score: number, price: number, secondHand: bool
   const initials = b.name.split(' ').slice(0, 2).map(w => w[0]).join('')
   const fav = favorites.has(b.name)
   return `<article class="card">
-    <div class="photo" aria-hidden="true"><span>${initials}</span></div>
+    <div class="photo" data-model="${b.name}"><span>${initials}</span></div>
     <div class="rank">${i + 1}</div>
     <h2>${b.name}</h2>
     ${score ? `<div class="score">${score}% de encaje</div>` : ''}
@@ -122,6 +122,21 @@ function compareTable(top: ReturnType<typeof scored>) {
     ${row('Mantenimiento', x => `${x.bike.maintenanceYear} €/año`)}
   </table></section>`
 }
+
+async function loadPhotos() {
+  const slots = app.querySelectorAll<HTMLElement>('.photo[data-model]')
+  for (const slot of slots) {
+    const model = slot.dataset.model!
+    try {
+      const url = `https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(model + ' motorcycle')}&gsrlimit=1&prop=pageimages&format=json&pithumbsize=640&origin=*`
+      const data = await (await fetch(url)).json()
+      const pages = Object.values(data.query?.pages ?? {}) as Array<{ thumbnail?: { source: string } }>
+      const src = pages[0]?.thumbnail?.source
+      if (src) slot.innerHTML = `<img src="${src}" alt="${model}" loading="lazy" />`
+    } catch { /* sin foto, quedan las iniciales */ }
+  }
+}
+
 function bindFavorites(rerender: () => void) {
   app.querySelectorAll<HTMLButtonElement>('[data-fav]').forEach(btn => btn.addEventListener('click', () => {
     const name = btn.dataset.fav!
@@ -164,6 +179,7 @@ function showResult(secondHand = false, limit = 3) {
     <footer class="note">Creado por Jose María Holgado Carrasco · Versión beta, en desarrollo</footer>
   </main>`
   bindFavorites(() => showResult(secondHand, limit))
+  void loadPhotos()
   document.querySelector('#more')?.addEventListener('click', () => showResult(secondHand, limit + 3))
   document.querySelector('#brand')?.addEventListener('change', e => { brandFilter = (e.target as HTMLSelectElement).value; showResult(secondHand) })
   document.querySelector('#copy')?.addEventListener('click', async () => {
