@@ -130,9 +130,10 @@ function bindFavorites(rerender: () => void) {
     rerender()
   }))
 }
-function showResult(secondHand = false) {
+function showResult(secondHand = false, limit = 3) {
   void countTest()
-  const top = scored(secondHand).slice(0, 3)
+  const all = scored(secondHand)
+  const top = all.slice(0, limit)
   const brands = ['Todas', ...new Set(bikes.map(b => b.name.split(' ')[0]))].sort()
   if (top.length < 3 && !secondHand) {
     app.innerHTML = `<main>
@@ -149,18 +150,20 @@ function showResult(secondHand = false) {
   const shareUrl = `${location.origin}${location.pathname}?${new URLSearchParams(answers).toString()}`
   const shareText = encodeURIComponent(`Mi top 3 en MotoIdeal: ${top.map(x => x.bike.name).join(', ')}. Haz tu test: ${shareUrl}`)
   app.innerHTML = `<main>
-    <h1>Tu top 3${secondHand ? ' de segunda mano' : ''}</h1>
+    <h1>Tu top ${top.length}${secondHand ? ' de segunda mano' : ''}</h1>
     <label class="brand-filter">Marca <select id="brand">${brands.map(br => `<option ${br === brandFilter ? 'selected' : ''}>${br}</option>`).join('')}</select></label>
     <div class="cards">${top.map((x, i) => card(x.bike, i, x.score, x.price, secondHand)).join('')}</div>
     ${compareTable(top)}
     <div class="options">
       <a class="button" target="_blank" rel="noopener" href="https://wa.me/?text=${shareText}">Compartir por WhatsApp</a>
       <button id="copy">Copiar enlace de mi resultado</button>
+      ${all.length > limit ? '<button id="more">Ver más opciones</button>' : ''}
       <button onclick="location.reload()">Repetir</button>
     </div>
     <p class="note">Precios y costes orientativos, revisados el ${DATA_UPDATED}.</p>
   </main>`
-  bindFavorites(() => showResult(secondHand))
+  bindFavorites(() => showResult(secondHand, limit))
+  document.querySelector('#more')?.addEventListener('click', () => showResult(secondHand, limit + 3))
   document.querySelector('#brand')?.addEventListener('change', e => { brandFilter = (e.target as HTMLSelectElement).value; showResult(secondHand) })
   document.querySelector('#copy')?.addEventListener('click', async () => {
     await navigator.clipboard.writeText(shareUrl)
