@@ -110,19 +110,24 @@ function card(b: Bike, i: number, score: number, price: number, secondHand: bool
   </article>`
 }
 function compareTable(top: ReturnType<typeof scored>) {
+  const best = {
+    score: Math.max(...top.map(x => x.score)),
+    price: Math.min(...top.map(x => x.price)),
+    monthly: Math.min(...top.map(x => monthlyCost(x.bike))),
+  }
+  const cell = (value: string, isBest: boolean) => `<td class="${isBest ? 'best' : ''}">${value}${isBest ? ' <span class="badge">mejor</span>' : ''}</td>`
   const row = (label: string, fn: (x: (typeof top)[number]) => string) => `<tr><th>${label}</th>${top.map(x => `<td>${fn(x)}</td>`).join('')}</tr>`
-  return `<section class="compare" aria-label="Comparativa del top 3"><h2>Comparativa</h2><table>
-    <tr><th></th>${top.map(x => `<td><strong>${x.bike.name}</strong></td>`).join('')}</tr>
-    ${row('Encaje', x => `${x.score}%`)}
-    ${row('Precio', x => `${x.price.toLocaleString('es-ES')} €`)}
-    ${row('Coste mensual', x => `${monthlyCost(x.bike)} €/mes`)}
+  return `<section class="compare" aria-label="Comparativa"><h2>Comparativa</h2><div class="table-wrap"><table>
+    <tr><th></th>${top.map((x, i) => `<td><span class="rank-chip">${i + 1}</span> <strong>${x.bike.name}</strong></td>`).join('')}</tr>
+    <tr><th>Encaje</th>${top.map(x => cell(`<span class="fitbar"><span style="width:${x.score}%"></span></span> ${x.score}%`, x.score === best.score)).join('')}</tr>
+    <tr><th>Precio</th>${top.map(x => cell(`${x.price.toLocaleString('es-ES')} €`, x.price === best.price)).join('')}</tr>
+    <tr><th>Coste mensual</th>${top.map(x => cell(`${monthlyCost(x.bike)} €/mes`, monthlyCost(x.bike) === best.monthly)).join('')}</tr>
     ${row('Potencia', x => `${x.bike.power} CV`)}
     ${row('Asiento', x => `${x.bike.seatCm} cm`)}
     ${row('Peso', x => `${x.bike.weightKg} kg`)}
     ${row('Mantenimiento', x => `${x.bike.maintenanceYear} €/año`)}
-  </table></section>`
+  </table></div></section>`
 }
-
 async function loadPhotos() {
   const slots = app.querySelectorAll<HTMLElement>('.photo[data-model]')
   for (const slot of slots) {
