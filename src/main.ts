@@ -93,6 +93,7 @@ function showQuestion() {
     step < questions.length ? showQuestion() : showResult()
   }))
 }
+function dealerLink(name: string) { const brand = name.split(' ')[0]; const q = encodeURIComponent(`concesionario oficial ${brand} España`); return `<div class="links"><a href="https://www.google.com/search?q=${q}" target="_blank" rel="noreferrer">Concesionario oficial ${brand}</a></div>` }
 function usedLinks(name: string) {
   const q = encodeURIComponent(name)
   return `<div class="links">
@@ -172,7 +173,7 @@ function card(b: Bike, i: number, score: number, price: number, secondHand: bool
     ${warnings(b).map(w => `<p class="warning">⚠ ${w}</p>`).join('')}
     <button class="fav" data-fav="${b.name}" aria-pressed="${fav}">${fav ? '★ Favorita' : '☆ Guardar favorita'}</button>
     <button class="fav" data-vote="${b.name}">¿Te encaja? Votar</button>
-    ${usedLinks(b.name)}
+    ${secondHand ? usedLinks(b.name) : dealerLink(b.name)}
   </article>`
 }
 function compareTable(top: ReturnType<typeof scored>) {

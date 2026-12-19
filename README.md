@@ -38,7 +38,7 @@ Vite, TypeScript y Playwright con Page Object Model. CI con GitHub Actions: test
 | Perfil trail veterano: top 3 completo y dentro de presupuesto | ✅ PASS |
 | Carnet B: nunca recomienda motos de más de 15 CV | ✅ PASS |
 | Presupuesto bajo: pregunta segunda mano en vez de pasarse | ✅ PASS |
-| Cada moto del top 3 tiene enlaces de segunda mano | ✅ PASS |
+| Cada moto del top 3 nueva tiene enlace a concesionario y no de segunda mano | ✅ PASS |
 | Resultado con comparativa, coste mensual y motivos | ✅ PASS |
 | Botón «Atrás» vuelve al paso anterior | ✅ PASS |
 | Segunda mano directa desde el paso 7 | ✅ PASS |

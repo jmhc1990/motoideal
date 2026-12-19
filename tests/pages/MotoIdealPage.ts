@@ -58,7 +58,7 @@ export class MotoIdealPage {
     await expect(this.page.getByRole('heading', { name: /segunda mano/ })).toBeVisible()
   }
 
-  async expectUsedLinks() {
+  async expectDealerLinks() { await expect(this.page.getByRole('link', { name: /Concesionario oficial/ })).toHaveCount(3); await expect(this.page.getByRole('link', { name: 'Wallapop' })).toHaveCount(0); await expect(this.page.getByRole('link', { name: 'Coches.net' })).toHaveCount(0); await expect(this.page.getByRole('link', { name: 'Milanuncios' })).toHaveCount(0) } async expectUsedLinks() {
     await expect(this.page.getByRole('link', { name: 'Wallapop' })).toHaveCount(3)
     await expect(this.page.getByRole('link', { name: 'Coches.net' })).toHaveCount(3)
     await expect(this.page.getByRole('link', { name: 'Milanuncios' })).toHaveCount(3)
