@@ -12,6 +12,15 @@ export class MotoIdealPage {
   }
 
   async answer(option: string) {
+    if (option.includes('€')) {
+      const nums = option.replace(/\./g, '').match(/\d+/g)?.map(Number) ?? []
+      const min = option.startsWith('Hasta') ? 0 : nums[0] ?? 0
+      const max = option.startsWith('Más') ? 30000 : nums[nums.length - 1] ?? 30000
+      await this.page.locator('#budget-min').fill(String(min))
+      await this.page.locator('#budget-max').fill(String(max))
+      await this.page.getByRole('button', { name: 'Seguir' }).click()
+      return
+    }
     await this.page.getByRole('button', { name: option, exact: true }).click()
   }
 
