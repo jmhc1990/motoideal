@@ -7,7 +7,7 @@ const questions = [
   { id: 'license', title: '¿Qué carnet tienes?', options: ['B', 'A1', 'A2', 'A'] },
   { id: 'experience', title: '¿Cuánta experiencia tienes?', options: ['Empiezo ahora', '1 a 3 años', 'Más de 3 años'] },
   { id: 'height', title: '¿Cuánto mides?', options: ['Menos de 1,65', '1,65 a 1,75', '1,75 a 1,85', 'Más de 1,85'] },
-  { id: 'use', title: '¿Qué uso le vas a dar?', options: ['Ciudad', 'Viajes', 'Campo', 'Carretera', 'Curvas'] },
+  { id: 'use', title: '¿Qué uso le vas a dar?', options: ['Ciudad', 'Viajes', 'Campo', 'Carretera', 'Mixto'] },
   { id: 'km', title: '¿Cuántos kilómetros al año?', options: ['Menos de 3.000', '3.000 a 8.000', '8.000 a 15.000', 'Más de 15.000'] },
   { id: 'budget', title: '¿Presupuesto?', options: [] },
   { id: 'condition', title: '¿Nueva o de segunda mano?', options: ['Nueva', 'Segunda mano', 'Me da igual'] },
@@ -111,8 +111,8 @@ const popularBonus: Record<string, number> = {
 }
 function scored(secondHand: boolean) {
   const priceOf = (b: Bike) => secondHand ? Math.round(b.price * 0.65) : b.price
-  const families: Record<string, string[]> = { Ciudad: ['Scooter', 'Deportiva'], Viajes: ['Trail', 'Custom'], Campo: ['Trail'], Carretera: ['Trail', 'Deportiva', 'Custom'], Curvas: ['Deportiva', 'Trail'] }
-  const useKey: Record<string, 'ciudad' | 'viaje' | 'campo'> = { Ciudad: 'ciudad', Viajes: 'viaje', Campo: 'campo', Carretera: 'viaje', Curvas: 'viaje' }
+  const families: Record<string, string[]> = { Ciudad: ['Scooter', 'Deportiva'], Viajes: ['Trail', 'Custom'], Campo: ['Trail'], Carretera: ['Trail', 'Deportiva', 'Custom'], Mixto: ['Scooter', 'Deportiva', 'Trail', 'Custom'] }
+  const useKey: Record<string, 'ciudad' | 'viaje' | 'campo'> = { Ciudad: 'ciudad', Viajes: 'viaje', Campo: 'campo', Carretera: 'viaje', Mixto: 'viaje' }
   return bikes
     .filter(b => families[answers.use].includes(b.family))
     .filter(b => brandFilter === 'Todas' || b.name.startsWith(brandFilter))
@@ -123,7 +123,7 @@ function scored(secondHand: boolean) {
     })
     .filter(b => priceOf(b) >= budgetMin && (budgetMax >= 30000 || priceOf(b) <= budgetMax))
     .map(b => {
-      let score = b.use[useKey[answers.use]] * 6
+      let score = (answers.use === 'Mixto' ? (b.use.ciudad + b.use.viaje + b.use.campo) / 3 : b.use[useKey[answers.use]]) * 6
       if (answers.experience === 'Empiezo ahora') score += b.power <= 35 ? 25 : b.power <= 47 ? 10 : -25
       if (answers.experience === '1 a 3 años') score += b.power <= 75 ? 20 : 5
       if (answers.experience === 'Más de 3 años') score += b.power >= 70 ? 20 : 10
