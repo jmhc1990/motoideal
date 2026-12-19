@@ -1,0 +1,57 @@
+import { Page, expect } from '@playwright/test'
+
+export class MotoIdealPage {
+  constructor(private page: Page) {}
+
+  async goto() {
+    await this.page.goto('/')
+  }
+
+  async start() {
+    await this.page.getByRole('button', { name: 'Empezar el test' }).click()
+  }
+
+  async answer(option: string) {
+    await this.page.getByRole('button', { name: option, exact: true }).click()
+  }
+
+  async completeTest(answers: string[]) {
+    await this.goto()
+    await this.start()
+    for (const option of answers) {
+      await this.answer(option)
+    }
+  }
+
+  async expectHome() {
+    await expect(this.page.getByRole('heading', { name: 'MotoIdeal' })).toBeVisible()
+    await expect(this.page.getByText('Tu moto ideal en 5 pasos')).toBeVisible()
+  }
+
+  async expectTop3() {
+    await expect(this.page.getByRole('heading', { name: /Tu top 3/ })).toBeVisible()
+    await expect(this.page.locator('.card')).toHaveCount(3)
+  }
+
+  async prices(): Promise<number[]> {
+    const texts = await this.page.locator('.card .price').allTextContents()
+    return texts.map(t => Number(t.replace(/[^\d]/g, '')))
+  }
+
+  async powers(): Promise<number[]> {
+    const texts = await this.page.locator('.card').allTextContents()
+    return texts.map(t => Number(t.match(/(\d+) CV/)?.[1]))
+  }
+
+  async acceptSecondHand() {
+    await expect(this.page.getByRole('button', { name: 'Sí, segunda mano' })).toBeVisible()
+    await this.page.getByRole('button', { name: 'Sí, segunda mano' }).click()
+    await expect(this.page.getByRole('heading', { name: /segunda mano/ })).toBeVisible()
+  }
+
+  async expectUsedLinks() {
+    await expect(this.page.getByRole('link', { name: 'Wallapop' })).toHaveCount(3)
+    await expect(this.page.getByRole('link', { name: 'Coches.net' })).toHaveCount(3)
+    await expect(this.page.getByRole('link', { name: 'Milanuncios' })).toHaveCount(3)
+  }
+}

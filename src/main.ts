@@ -1,14 +1,14 @@
-﻿import './style.css'
+import './style.css'
 import { bikes, DATA_UPDATED } from './bikes'
 
 type Answers = Record<string, string>
 
 const questions = [
-  { id: 'license', title: 'Â¿QuÃ© carnet tienes?', options: ['B', 'A1', 'A2', 'A'] },
-  { id: 'experience', title: 'Â¿CuÃ¡nta experiencia tienes?', options: ['Empiezo ahora', '1 a 3 aÃ±os', 'MÃ¡s de 3 aÃ±os'] },
-  { id: 'height', title: 'Â¿CuÃ¡nto mides?', options: ['Menos de 1,65', '1,65 a 1,75', '1,75 a 1,85', 'MÃ¡s de 1,85'] },
-  { id: 'use', title: 'Â¿Para quÃ© la quieres?', options: ['Ciudad', 'Viajes', 'Campo', 'Carretera', 'Curvas'] },
-  { id: 'budget', title: 'Â¿Presupuesto?', options: ['Hasta 3.000 â‚¬', '3.000 a 7.000 â‚¬', '7.000 a 12.000 â‚¬', 'MÃ¡s de 12.000 â‚¬'] },
+  { id: 'license', title: '¿Qué carnet tienes?', options: ['B', 'A1', 'A2', 'A'] },
+  { id: 'experience', title: '¿Cuánta experiencia tienes?', options: ['Empiezo ahora', '1 a 3 años', 'Más de 3 años'] },
+  { id: 'height', title: '¿Cuánto mides?', options: ['Menos de 1,65', '1,65 a 1,75', '1,75 a 1,85', 'Más de 1,85'] },
+  { id: 'use', title: '¿Para qué la quieres?', options: ['Ciudad', 'Viajes', 'Campo', 'Carretera', 'Curvas'] },
+  { id: 'budget', title: '¿Presupuesto?', options: ['Hasta 3.000 €', '3.000 a 7.000 €', '7.000 a 12.000 €', 'Más de 12.000 €'] },
 ]
 
 const answers: Answers = {}
@@ -49,10 +49,10 @@ function usedLinks(name: string) {
 
 function showResult(secondHand = false) {
   const maxBudget: Record<string, number> = {
-    'Hasta 3.000 â‚¬': 3000,
-    '3.000 a 7.000 â‚¬': 7000,
-    '7.000 a 12.000 â‚¬': 12000,
-    'MÃ¡s de 12.000 â‚¬': Infinity,
+    'Hasta 3.000 €': 3000,
+    '3.000 a 7.000 €': 7000,
+    '7.000 a 12.000 €': 12000,
+    'Más de 12.000 €': Infinity,
   }
   const budget = maxBudget[answers.budget]
   const priceOf = (b: (typeof bikes)[number]) => secondHand ? Math.round(b.price * 0.65) : b.price
@@ -75,7 +75,7 @@ function showResult(secondHand = false) {
     'Menos de 1,65': 80,
     '1,65 a 1,75': 84,
     '1,75 a 1,85': 88,
-    'MÃ¡s de 1,85': 100,
+    'Más de 1,85': 100,
   }
 
   const scored = bikes
@@ -89,8 +89,8 @@ function showResult(secondHand = false) {
     .map(b => {
       let score = b.use[useKey[answers.use]] * 6
       if (answers.experience === 'Empiezo ahora') score += b.power <= 35 ? 25 : b.power <= 47 ? 10 : -25
-      if (answers.experience === '1 a 3 aÃ±os') score += b.power <= 75 ? 20 : 5
-      if (answers.experience === 'MÃ¡s de 3 aÃ±os') score += b.power >= 70 ? 20 : 10
+      if (answers.experience === '1 a 3 años') score += b.power <= 75 ? 20 : 5
+      if (answers.experience === 'Más de 3 años') score += b.power >= 70 ? 20 : 10
       score += b.seatCm <= maxSeat[answers.height] ? 15 : -20
       return { bike: b, score: Math.min(98, Math.max(0, Math.round(score))) }
     })
@@ -105,9 +105,9 @@ function showResult(secondHand = false) {
         <div class="cards">
           ${top.map(({ bike: b }, i) => card(b, i, 0, priceOf(b), false)).join('')}
         </div>
-        <p>Â¿Quieres que busque tambiÃ©n de segunda mano? AhÃ­ seguro que hay mÃ¡s.</p>
+        <p>¿Quieres que busque también de segunda mano? Ahí seguro que hay más.</p>
         <div class="options">
-          <button id="used">SÃ­, segunda mano</button>
+          <button id="used">Sí, segunda mano</button>
           <button id="new">No, la prefiero estrenar</button>
         </div>
       </main>
@@ -140,11 +140,11 @@ function card(b: (typeof bikes)[number], i: number, score: number, price: number
       <div class="rank">${i + 1}</div>
       <h2>${b.name}</h2>
       ${score ? `<div class="score">${score}% de encaje</div>` : ''}
-      <div class="price">${price.toLocaleString('es-ES')} â‚¬${secondHand ? ' aprox.' : ''}</div>
+      <div class="price">${price.toLocaleString('es-ES')} €${secondHand ? ' aprox.' : ''}</div>
       <ul>
-        <li>${b.power} CV Â· ${b.cc} cc</li>
-        <li>Asiento ${b.seatCm} cm Â· ${b.weightKg} kg</li>
-        <li>Mantenimiento ${b.maintenanceYear} â‚¬/aÃ±o</li>
+        <li>${b.power} CV · ${b.cc} cc</li>
+        <li>Asiento ${b.seatCm} cm · ${b.weightKg} kg</li>
+        <li>Mantenimiento ${b.maintenanceYear} €/año</li>
         ${b.limitableA2 ? '<li>Limitable para A2</li>' : ''}
       </ul>
       ${usedLinks(b.name)}
@@ -161,4 +161,3 @@ app.innerHTML = `
   </main>
 `
 document.querySelector('#start')?.addEventListener('click', showQuestion)
-
