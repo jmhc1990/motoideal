@@ -8,7 +8,7 @@
 
 **Deja de mirar anuncios. Empieza por ti.**
 
-Tu moto ideal en 10 pasos: carnet, experiencia, altura, uso, presupuesto y kilómetros al año.
+Tu moto ideal en 1 minuto: carnet, experiencia, altura, uso, presupuesto y kilómetros al año.
 
 🌐 **Web en vivo:** https://jmhc1990.github.io/motoideal/
 
@@ -34,7 +34,7 @@ Vite, TypeScript y Playwright con Page Object Model. CI con GitHub Actions: test
 
 | Test | Resultado |
 |---|---|
-| Inicio: tu moto ideal en 10 pasos | ✅ PASS |
+| Inicio: tu moto ideal en 1 minuto | ✅ PASS |
 | Perfil trail veterano: top 3 completo y dentro de presupuesto | ✅ PASS |
 | Carnet B: nunca recomienda motos de más de 15 CV | ✅ PASS |
 | Presupuesto bajo: pregunta segunda mano en vez de pasarse | ✅ PASS |
