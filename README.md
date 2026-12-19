@@ -8,7 +8,7 @@
 
 **Deja de mirar anuncios. Empieza por ti.**
 
-Tu moto ideal en 7 pasos: carnet, experiencia, altura, uso, presupuesto y kilómetros al año.
+Tu moto ideal en 10 pasos: carnet, experiencia, altura, uso, presupuesto y kilómetros al año.
 
 🌐 **Web en vivo:** https://jmhc1990.github.io/motoideal/
 
@@ -34,12 +34,16 @@ Vite, TypeScript y Playwright con Page Object Model. CI con GitHub Actions: test
 
 | Test | Resultado |
 |---|---|
-| Inicio: tu moto ideal en 7 pasos | ✅ PASS |
+| Inicio: tu moto ideal en 10 pasos | ✅ PASS |
 | Perfil trail veterano: top 3 completo y dentro de presupuesto | ✅ PASS |
 | Carnet B: nunca recomienda motos de más de 15 CV | ✅ PASS |
 | Presupuesto bajo: pregunta segunda mano en vez de pasarse | ✅ PASS |
 | Cada moto del top 3 tiene enlaces de segunda mano | ✅ PASS |
 | Resultado con comparativa, coste mensual y motivos | ✅ PASS |
+| Botón atrás vuelve al paso anterior | ✅ PASS |
+| Segunda mano directa desde el paso 7 | ✅ PASS |
+| Ver más opciones amplía el resultado | ✅ PASS |
+| Tarjeta con desplegable de costes y voto | ✅ PASS |
 
 ```bash
 npm install
