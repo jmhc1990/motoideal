@@ -7,7 +7,7 @@ const questions = [
   { id: 'license', title: '¿Qué carnet tienes?', options: ['B', 'A1', 'A2', 'A'] },
   { id: 'experience', title: '¿Cuánta experiencia tienes?', options: ['Empiezo ahora', '1 a 3 años', 'Más de 3 años'] },
   { id: 'height', title: '¿Cuánto mides?', options: ['Menos de 1,65', '1,65 a 1,75', '1,75 a 1,85', 'Más de 1,85'] },
-  { id: 'use', title: '¿Para qué la quieres?', options: ['Ciudad', 'Viajes', 'Campo', 'Carretera', 'Curvas'] },
+  { id: 'use', title: '¿Qué uso le vas a dar?', options: ['Ciudad', 'Viajes', 'Campo', 'Carretera', 'Curvas'] },
   { id: 'km', title: '¿Cuántos kilómetros al año?', options: ['Menos de 3.000', '3.000 a 8.000', '8.000 a 15.000', 'Más de 15.000'] },
   { id: 'budget', title: '¿Presupuesto?', options: [] },
   { id: 'condition', title: '¿Nueva o de segunda mano?', options: ['Nueva', 'Segunda mano', 'Me da igual'] },
