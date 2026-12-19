@@ -11,7 +11,7 @@ const questions = [
   { id: 'budget', title: '¿Presupuesto?', options: [] },
   { id: 'condition', title: '¿Nueva o de segunda mano?', options: ['Nueva', 'Segunda mano', 'Me da igual'] },
   { id: 'passenger', title: '¿Irás con acompañante?', options: ['Solo', 'Con acompañante'] },
-  { id: 'style', title: '¿Qué estilo te gusta?', options: ['Trail', 'Deportiva', 'Custom', 'Scooter', 'Me da igual'] },
+  { id: 'cc', title: '¿Qué cilindrada prefieres?', options: ['125', '300 a 500', '600 a 900', 'Más de 900', 'Me da igual'] },
   { id: 'luggage', title: '¿Necesitas maletas o baúl?', options: ['Sí', 'No'] },
 ]
 const answers: Answers = {}
@@ -86,6 +86,7 @@ function showQuestion() {
   maxNum?.addEventListener('input', () => { if (maxInput) { maxInput.value = maxNum.value || '30000'; syncBudget() } })
   document.querySelector('#budget-next')?.addEventListener('click', () => { answers.budget = `${budgetMin}-${budgetMax}`; step++; step < questions.length ? showQuestion() : showResult() })
   app.querySelectorAll<HTMLButtonElement>('button[data-answer]').forEach(btn => btn.addEventListener('click', () => {
+    btn.blur()
     answers[q.id] = btn.dataset.answer!
     step++
     step < questions.length ? showQuestion() : showResult()
@@ -119,7 +120,10 @@ function scored(secondHand: boolean) {
       if (answers.experience === 'Más de 3 años') score += b.power >= 70 ? 20 : 10
       score += b.seatCm <= maxSeat[answers.height] ? 15 : -20
       if (answers.passenger === 'Con acompañante') score += ['Trail', 'Custom'].includes(b.family) ? 12 : -8
-      if (answers.style && answers.style !== 'Me da igual') score += b.family === answers.style ? 15 : -10
+      if (answers.cc === '125') score += b.cc <= 125 ? 15 : -10
+      if (answers.cc === '300 a 500') score += b.cc >= 250 && b.cc <= 550 ? 15 : -10
+      if (answers.cc === '600 a 900') score += b.cc >= 550 && b.cc <= 950 ? 15 : -10
+      if (answers.cc === 'Más de 900') score += b.cc > 900 ? 15 : -10
       if (answers.luggage === 'Sí') score += ['Trail', 'Custom', 'Scooter'].includes(b.family) ? 8 : -6
       return { bike: b, price: priceOf(b), score: Math.min(98, Math.max(0, Math.round(score))) }
     })
