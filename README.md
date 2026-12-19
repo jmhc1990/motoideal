@@ -1,6 +1,6 @@
 # MotoIdeal
 
-**Tu moto ideal en 5 pasos. Deja de mirar anuncios. Empieza por ti.**
+**Tu moto ideal en 6 pasos. Deja de mirar anuncios. Empieza por ti.**
 
 MotoIdeal recomienda las 3 motos que mejor encajan con cada piloto a partir de cinco respuestas: carnet, experiencia, altura, uso y presupuesto.
 
