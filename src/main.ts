@@ -11,6 +11,8 @@ const questions = [
   { id: 'budget', title: '¿Presupuesto?', options: ['Hasta 3.000 €', '3.000 a 7.000 €', '7.000 a 12.000 €', 'Más de 12.000 €'] },
   { id: 'condition', title: '¿Nueva o de segunda mano?', options: ['Nueva', 'Segunda mano', 'Me da igual'] },
   { id: 'passenger', title: '¿Irás con acompañante?', options: ['Solo', 'Con acompañante'] },
+  { id: 'style', title: '¿Qué estilo te gusta?', options: ['Trail', 'Deportiva', 'Custom', 'Scooter', 'Me da igual'] },
+  { id: 'luggage', title: '¿Necesitas maletas o baúl?', options: ['Sí', 'No'] },
 ]
 const answers: Answers = {}
 let step = 0
@@ -88,6 +90,8 @@ function scored(secondHand: boolean) {
       if (answers.experience === 'Más de 3 años') score += b.power >= 70 ? 20 : 10
       score += b.seatCm <= maxSeat[answers.height] ? 15 : -20
       if (answers.passenger === 'Con acompañante') score += ['Trail', 'Custom'].includes(b.type) ? 12 : -8
+      if (answers.style && answers.style !== 'Me da igual') score += b.type === answers.style ? 15 : -10
+      if (answers.luggage === 'Sí') score += ['Trail', 'Custom', 'Scooter'].includes(b.type) ? 8 : -6
       return { bike: b, price: priceOf(b), score: Math.min(98, Math.max(0, Math.round(score))) }
     })
     .sort((a, b) => b.score - a.score)
@@ -111,6 +115,8 @@ function card(b: Bike, i: number, score: number, price: number, secondHand: bool
     <ul>
       <li>${b.power} CV · ${b.cc} cc</li>
       <li>Asiento ${b.seatCm} cm · ${b.weightKg} kg</li>
+    </ul>
+    <details class="more-info"><summary>Costes y detalles</summary><ul>
       <li>Mantenimiento ${b.maintenanceYear} €/año</li>
       ${b.limitableA2 ? '<li>Limitable para A2</li>' : ''}
       <li>Financiación orientativa: desde ${financeMonthly(price)} €/mes a 48 meses</li>
@@ -118,7 +124,7 @@ function card(b: Bike, i: number, score: number, price: number, secondHand: bool
       <li>Revisión cada ${b.cc <= 400 ? '6.000' : '10.000'} km aprox.</li>
       ${b.limitableA2 && answers.license === 'A2' ? '<li>Limitación A2: unos 250 € aprox.</li>' : ''}
       <li>Equipamiento inicial: unos 450 € (casco, guantes, chaqueta)</li>
-    </ul>
+    </ul></details>
     <div class="reasons">${reasons(b).map(r => `<p>✓ ${r}</p>`).join('')}</div>
     ${warnings(b).map(w => `<p class="warning">⚠ ${w}</p>`).join('')}
     <button class="fav" data-fav="${b.name}" aria-pressed="${fav}">${fav ? '★ Favorita' : '☆ Guardar favorita'}</button>
