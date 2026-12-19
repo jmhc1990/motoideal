@@ -25,7 +25,7 @@ export class MotoIdealPage {
 
   async expectHome() {
     await expect(this.page.getByRole('heading', { name: 'MotoIdeal' })).toBeVisible()
-    await expect(this.page.getByText('Tu moto ideal en 5 pasos')).toBeVisible()
+    await expect(this.page.getByText('Tu moto ideal en 6 pasos')).toBeVisible()
   }
 
   async expectTop3() {
