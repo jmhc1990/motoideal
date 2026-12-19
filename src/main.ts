@@ -148,8 +148,8 @@ async function loadPhotos() {
         const key = model.toLowerCase().replace(/[^a-z0-9]/g, '')
         src = pages.find(pg => pg.title && pg.title.toLowerCase().replace(/[^a-z0-9]/g, '').includes(key))?.thumbnail?.source
       }
-      if (src) slot.innerHTML = `<img src="${src}" alt="${model}" loading="lazy" />`
-    } catch { /* sin foto segura, quedan las iniciales */ }
+      slot.innerHTML = src ? `<img src="${src}" alt="${model}" loading="lazy" />` : '<span class="no-photo">Imagen no disponible</span>'
+    } catch { slot.innerHTML = '<span class="no-photo">Imagen no disponible</span>' }
   }
 }
 

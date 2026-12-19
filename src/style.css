@@ -150,3 +150,5 @@ th, td { padding: 8px 12px; border-bottom: 1px solid #1e293b; }
 
 .back { background: transparent; border: 1px solid #334155; color: #cbd5e1; box-shadow: none; }
 .back:hover { background: #1e293b; }
+
+.no-photo { color: #64748b; font-size: .95rem; font-weight: 600; letter-spacing: .02em; }
