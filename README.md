@@ -1,50 +1,62 @@
 # MotoIdeal
 
-**Tu moto ideal en 6 pasos. Deja de mirar anuncios. Empieza por ti.**
+![Playwright Tests](https://github.com/jmhc1990/motoideal/actions/workflows/playwright.yml/badge.svg)
+![Deploy to GitHub Pages](https://github.com/jmhc1990/motoideal/actions/workflows/deploy.yml/badge.svg)
+![License: MIT](https://img.shields.io/badge/license-MIT-orange.svg)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-blue.svg)
+![Vite](https://img.shields.io/badge/Vite-6-purple.svg)
 
-MotoIdeal recomienda las 3 motos que mejor encajan con cada piloto a partir de cinco respuestas: carnet, experiencia, altura, uso y presupuesto.
+**Deja de mirar anuncios. Empieza por ti.**
 
-## Cómo funciona
+Tu moto ideal en 6 pasos: carnet, experiencia, altura, uso, presupuesto y kilómetros al año.
 
-1. **Carnet** (B, A1, A2 o A): nunca recomienda una moto que no puedas llevar legalmente. Las limitables para A2 van marcadas.
-2. **Experiencia**: penaliza la potencia excesiva para quien empieza.
-3. **Altura**: penaliza asientos demasiado altos para el piloto.
-4. **Uso** (ciudad, viajes, campo, carretera o curvas): puntúa cada modelo según su uso real.
-5. **Presupuesto**: solo recomienda motos que puedas pagar. Si nuevas no hay 3 dentro del presupuesto, pregunta si quieres buscar de segunda mano.
+🌐 **Web en vivo:** https://jmhc1990.github.io/motoideal/
 
-## Base de datos
+> Versión beta, en desarrollo. Precios y costes orientativos.
 
-218 modelos de 43 marcas en [`src/bikes.ts`](src/bikes.ts): precio orientativo en España, potencia, cilindrada, altura de asiento, peso, coste de mantenimiento anual, limitación A2 y puntuación por uso. Datos contrastados con webs oficiales de fabricantes y fichas técnicas, con fecha de revisión en el propio archivo.
+## Qué hace
 
-## Resultado
+- Top 3 de motos que encajan contigo, con porcentaje de encaje y motivos.
+- Nunca recomienda motos fuera de tu presupuesto ni de tu carnet (regla A2: limitable solo si la potencia original no supera 95 CV).
+- Coste mensual estimado: gasolina, seguro y mantenimiento según tus kilómetros al año.
+- Comparativa visual con el mejor valor destacado.
+- Botón «Ver más opciones» para ampliar el resultado de 3 en 3.
+- Fotos de los modelos, favoritas guardadas y compartir por WhatsApp.
+- Si nuevas no hay 3 dentro de presupuesto, pregunta si quieres segunda mano, con enlaces a Wallapop, Coches.net y Milanuncios.
+- Contador de moteros que hicieron el test, visible a partir de 50.
+- Base de datos de 218 modelos de 43 marcas.
 
-Top 3 en tarjetas con porcentaje de encaje, precio, datos clave, enlaces de segunda mano (Wallapop, Coches.net y Milanuncios) y opción de compartir por WhatsApp.
+## Stack
 
-## Tecnología
-
-- TypeScript + Vite
-- Playwright para tests end-to-end
-- GitHub Actions para ejecutar los tests en cada push
+Vite, TypeScript y Playwright con Page Object Model. CI con GitHub Actions: tests y despliegue automático en GitHub Pages en cada subida a `main`.
 
 ## Tests
 
+| Test | Resultado |
+|---|---|
+| Inicio: tu moto ideal en 6 pasos | ✅ PASS |
+| Perfil trail veterano: top 3 completo y dentro de presupuesto | ✅ PASS |
+| Carnet B: nunca recomienda motos de más de 15 CV | ✅ PASS |
+| Presupuesto bajo: pregunta segunda mano en vez de pasarse | ✅ PASS |
+| Cada moto del top 3 tiene enlaces de segunda mano | ✅ PASS |
+| Resultado con comparativa, coste mensual y motivos | ✅ PASS |
+
 ```bash
 npm install
-npx playwright install chromium
 npx playwright test
 ```
 
-Los tests verifican que el top 3 siempre está completo y dentro de presupuesto, que con carnet B nunca se recomiendan motos de más de 15 CV, que con presupuesto bajo se ofrece segunda mano en vez de pasarse del presupuesto, y que cada moto enlaza a los portales de segunda mano.
-
-## Desarrollo
+## Ejecutar en local
 
 ```bash
+npm install
 npm run dev
 ```
 
 ## Autor
 
-Jose María Holgado Carrasco, QA Automation Tester. Proyecto personal que une automatización de pruebas y motos.
+Creado por **Jose María Holgado Carrasco**, QA Automation Tester Junior en Málaga.
+[LinkedIn](https://www.linkedin.com/in/jose-maria-holgado-carrasco) · [GitHub](https://github.com/jmhc1990)
 
 ## Licencia
 
