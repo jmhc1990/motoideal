@@ -100,6 +100,14 @@ function usedLinks(name: string) {
     <a target="_blank" rel="noopener" href="https://www.milanuncios.com/motos-de-segunda-mano/?q=${q}">Milanuncios</a>
   </div>`
 }
+// Bonus de popularidad: modelos entre los más vendidos en España (orientativo, revisar cada año con datos ANESDOR)
+const popularBonus: Record<string, number> = {
+  'Honda PCX 125': 8, 'Honda SH125i': 8, 'Yamaha NMAX 125': 7, 'Honda Forza 125': 7,
+  'Yamaha XMAX 300': 7, 'Honda ADV 350': 6, 'Honda Forza 350': 6, 'Yamaha TMAX 560': 6,
+  'Honda X-ADV 750': 7, 'Yamaha MT-07': 8, 'Kawasaki Z650': 7, 'Honda NC750X': 6,
+  'Yamaha Ténéré 700': 7, 'BMW R 1300 GS': 7, 'Honda CRF1100L Africa Twin': 6,
+  'Royal Enfield Himalayan 450': 5, 'Kawasaki Versys 650': 5, 'Yamaha Tracer 7': 5,
+}
 function scored(secondHand: boolean) {
   const priceOf = (b: Bike) => secondHand ? Math.round(b.price * 0.65) : b.price
   const families: Record<string, string[]> = { Ciudad: ['Scooter', 'Deportiva'], Viajes: ['Trail', 'Custom'], Campo: ['Trail'], Carretera: ['Trail', 'Deportiva', 'Custom'], Curvas: ['Deportiva', 'Trail'] }
@@ -124,6 +132,7 @@ function scored(secondHand: boolean) {
       if (answers.cc === '300 a 500') score += b.cc >= 250 && b.cc <= 550 ? 15 : -10
       if (answers.cc === '600 a 900') score += b.cc >= 550 && b.cc <= 950 ? 15 : -10
       if (answers.cc === 'Más de 900') score += b.cc > 900 ? 15 : -10
+      score += popularBonus[b.name] ?? 0
       if (answers.luggage === 'Sí') score += ['Trail', 'Custom', 'Scooter'].includes(b.family) ? 8 : -6
       return { bike: b, price: priceOf(b), score: Math.min(98, Math.max(0, Math.round(score))) }
     })
