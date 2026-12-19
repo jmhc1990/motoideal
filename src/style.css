@@ -123,3 +123,7 @@ button:active, .button:active { transform: translateY(0); }
 table { border-collapse: collapse; }
 th, td { padding: 8px 12px; border-bottom: 1px solid #1e293b; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+.logo { width: 96px; height: 96px; filter: drop-shadow(0 12px 28px rgba(249,115,22,.35)); }
+.brand { font-size: clamp(3.5rem, 12vw, 6.5rem); font-weight: 900; letter-spacing: -.04em; line-height: .95; }
+.brand span { background: linear-gradient(90deg,#f97316,#fdba74); -webkit-background-clip: text; background-clip: text; color: transparent; }
