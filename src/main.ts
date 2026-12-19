@@ -9,6 +9,7 @@ const questions = [
   { id: 'use', title: '¿Para qué la quieres?', options: ['Ciudad', 'Viajes', 'Campo', 'Carretera', 'Curvas'] },
   { id: 'km', title: '¿Cuántos kilómetros al año?', options: ['Menos de 3.000', '3.000 a 8.000', '8.000 a 15.000', 'Más de 15.000'] },
   { id: 'budget', title: '¿Presupuesto?', options: ['Hasta 3.000 €', '3.000 a 7.000 €', '7.000 a 12.000 €', 'Más de 12.000 €'] },
+  { id: 'condition', title: '¿Nueva o de segunda mano?', options: ['Nueva', 'Segunda mano', 'Me da igual'] },
 ]
 const answers: Answers = {}
 let step = 0
@@ -161,7 +162,7 @@ function bindFavorites(rerender: () => void) {
     rerender()
   }))
 }
-function showResult(secondHand = false, limit = 3) {
+function showResult(secondHand = answers.condition === 'Segunda mano', limit = 3) {
   void countTest()
   const all = scored(secondHand)
   const top = all.slice(0, limit)
