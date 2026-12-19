@@ -161,3 +161,11 @@ th, td { padding: 8px 12px; border-bottom: 1px solid #1e293b; }
 .logo { width: 180px; height: auto; }
 
 .logo { width: 160px; border-radius: 28px; }
+
+.budget-slider { display: grid; gap: 18px; max-width: 520px; margin: 24px auto; text-align: left; }
+.budget-slider label { display: grid; gap: 8px; font-weight: 700; }
+.budget-slider input[type=range] { width: 100%; accent-color: #f97316; height: 32px; }
+.budget-value { text-align: center; font-size: 1.15rem; }
+
+.budget-manual { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.budget-manual input { width: 100%; padding: 12px; border-radius: 12px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; font-size: 1rem; box-sizing: border-box; }

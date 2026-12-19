@@ -8,7 +8,7 @@ const questions = [
   { id: 'height', title: '¿Cuánto mides?', options: ['Menos de 1,65', '1,65 a 1,75', '1,75 a 1,85', 'Más de 1,85'] },
   { id: 'use', title: '¿Para qué la quieres?', options: ['Ciudad', 'Viajes', 'Campo', 'Carretera', 'Curvas'] },
   { id: 'km', title: '¿Cuántos kilómetros al año?', options: ['Menos de 3.000', '3.000 a 8.000', '8.000 a 15.000', 'Más de 15.000'] },
-  { id: 'budget', title: '¿Presupuesto?', options: ['Hasta 3.000 €', '3.000 a 7.000 €', '7.000 a 12.000 €', 'Más de 12.000 €'] },
+  { id: 'budget', title: '¿Presupuesto?', options: [] },
   { id: 'condition', title: '¿Nueva o de segunda mano?', options: ['Nueva', 'Segunda mano', 'Me da igual'] },
   { id: 'passenger', title: '¿Irás con acompañante?', options: ['Solo', 'Con acompañante'] },
   { id: 'style', title: '¿Qué estilo te gusta?', options: ['Trail', 'Deportiva', 'Custom', 'Scooter', 'Me da igual'] },
@@ -19,7 +19,8 @@ let step = 0
 let brandFilter = 'Todas'
 const app = document.querySelector<HTMLDivElement>('#app')!
 const favorites = new Set<string>(JSON.parse(localStorage.getItem('motoideal-favorites') ?? '[]'))
-const maxBudget: Record<string, number> = { 'Hasta 3.000 €': 3000, '3.000 a 7.000 €': 7000, '7.000 a 12.000 €': 12000, 'Más de 12.000 €': Infinity }
+let budgetMin = 0
+let budgetMax = 30000
 const kmYear: Record<string, number> = { 'Menos de 3.000': 2000, '3.000 a 8.000': 5500, '8.000 a 15.000': 11000, 'Más de 15.000': 18000 }
 const maxSeat: Record<string, number> = { 'Menos de 1,65': 80, '1,65 a 1,75': 84, '1,75 a 1,85': 88, 'Más de 1,85': 100 }
 
@@ -51,10 +52,39 @@ function showQuestion() {
     <p class="progress">Paso ${step + 1} de ${questions.length}</p>
     <div class="bar" role="progressbar" aria-valuenow="${step + 1}" aria-valuemax="${questions.length}"><span style="width:${((step + 1) / questions.length) * 100}%"></span></div>
     <h1>${q.title}</h1>
-    <div class="options">${q.options.map(o => `<button data-answer="${o}">${o}</button>`).join('')}</div>
+    ${q.id === 'budget' ? `<div class="budget-slider">
+      <p class="budget-value">Desde <strong id="budget-min-label">${budgetMin.toLocaleString('es-ES')} €</strong> hasta <strong id="budget-max-label">${budgetMax >= 30000 ? 'sin límite' : budgetMax.toLocaleString('es-ES') + ' €'}</strong></p>
+      <label>Desde <input id="budget-min" type="range" min="0" max="30000" step="500" value="${budgetMin}" aria-label="Presupuesto mínimo"></label>
+      <label>Hasta <input id="budget-max" type="range" min="500" max="30000" step="500" value="${budgetMax}" aria-label="Presupuesto máximo"></label>
+      <div class="budget-manual">
+        <label>Desde € <input id="budget-min-num" type="number" min="0" max="30000" step="100" value="${budgetMin}"></label>
+        <label>Hasta € <input id="budget-max-num" type="number" min="500" max="30000" step="100" value="${budgetMax}"></label>
+      </div>
+      <button id="budget-next" class="primary">Seguir</button>
+    </div>` : `<div class="options">${q.options.map(o => `<button data-answer="${o}">${o}</button>`).join('')}</div>`}
     ${step > 0 ? '<button id="back" class="back">← Atrás</button>' : '' }
   </main>`
   document.querySelector('#back')?.addEventListener('click', () => { step--; showQuestion() })
+  const minInput = document.querySelector<HTMLInputElement>('#budget-min')
+  const maxInput = document.querySelector<HTMLInputElement>('#budget-max')
+  const syncBudget = () => {
+    if (!minInput || !maxInput) return
+    budgetMin = Math.min(Number(minInput.value), Number(maxInput.value) - 500)
+    budgetMax = Math.max(Number(maxInput.value), budgetMin + 500)
+    document.querySelector('#budget-min-label')!.textContent = budgetMin.toLocaleString('es-ES') + ' €'
+    document.querySelector('#budget-max-label')!.textContent = budgetMax >= 30000 ? 'sin límite' : budgetMax.toLocaleString('es-ES') + ' €'
+    const minNum = document.querySelector<HTMLInputElement>('#budget-min-num')
+    const maxNum = document.querySelector<HTMLInputElement>('#budget-max-num')
+    if (minNum && document.activeElement !== minNum) minNum.value = String(budgetMin)
+    if (maxNum && document.activeElement !== maxNum) maxNum.value = String(budgetMax)
+  }
+  minInput?.addEventListener('input', syncBudget)
+  maxInput?.addEventListener('input', syncBudget)
+  const minNum = document.querySelector<HTMLInputElement>('#budget-min-num')
+  const maxNum = document.querySelector<HTMLInputElement>('#budget-max-num')
+  minNum?.addEventListener('input', () => { if (minInput) { minInput.value = minNum.value || '0'; syncBudget() } })
+  maxNum?.addEventListener('input', () => { if (maxInput) { maxInput.value = maxNum.value || '30000'; syncBudget() } })
+  document.querySelector('#budget-next')?.addEventListener('click', () => { answers.budget = `${budgetMin}-${budgetMax}`; step++; step < questions.length ? showQuestion() : showResult() })
   app.querySelectorAll<HTMLButtonElement>('button[data-answer]').forEach(btn => btn.addEventListener('click', () => {
     answers[q.id] = btn.dataset.answer!
     step++
@@ -70,7 +100,6 @@ function usedLinks(name: string) {
   </div>`
 }
 function scored(secondHand: boolean) {
-  const budget = maxBudget[answers.budget]
   const priceOf = (b: Bike) => secondHand ? Math.round(b.price * 0.65) : b.price
   const families: Record<string, string[]> = { Ciudad: ['Scooter', 'Deportiva'], Viajes: ['Trail', 'Custom'], Campo: ['Trail'], Carretera: ['Trail', 'Deportiva', 'Custom'], Curvas: ['Deportiva', 'Trail'] }
   const useKey: Record<string, 'ciudad' | 'viaje' | 'campo'> = { Ciudad: 'ciudad', Viajes: 'viaje', Campo: 'campo', Carretera: 'viaje', Curvas: 'viaje' }
@@ -82,7 +111,7 @@ function scored(secondHand: boolean) {
       if (answers.license === 'A2') return b.power <= 47 || b.limitableA2
       return true
     })
-    .filter(b => priceOf(b) <= budget)
+    .filter(b => priceOf(b) >= budgetMin && (budgetMax >= 30000 || priceOf(b) <= budgetMax))
     .map(b => {
       let score = b.use[useKey[answers.use]] * 6
       if (answers.experience === 'Empiezo ahora') score += b.power <= 35 ? 25 : b.power <= 47 ? 10 : -25
