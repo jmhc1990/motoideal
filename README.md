@@ -23,7 +23,7 @@ Tu moto ideal en 1 minuto: carnet, experiencia, altura, uso, presupuesto y kiló
 - Botón «Ver más opciones» para ampliar el resultado de 3 en 3.
 - Fotos de los modelos, favoritas guardadas y compartir por WhatsApp.
 - Si nuevas no hay 3 dentro de presupuesto, pregunta si quieres segunda mano, con enlaces a Wallapop, Coches.net y Milanuncios.
-- Contador de moteros que hicieron el test, visible a partir de 50.
+- Contador de moteros que han hecho el test, visible a partir de 50.
 - Base de datos de 218 modelos de 43 marcas.
 
 ## Stack
@@ -40,7 +40,7 @@ Vite, TypeScript y Playwright con Page Object Model. CI con GitHub Actions: test
 | Presupuesto bajo: pregunta segunda mano en vez de pasarse | ✅ PASS |
 | Cada moto del top 3 tiene enlaces de segunda mano | ✅ PASS |
 | Resultado con comparativa, coste mensual y motivos | ✅ PASS |
-| Botón atrás vuelve al paso anterior | ✅ PASS |
+| Botón «Atrás» vuelve al paso anterior | ✅ PASS |
 | Segunda mano directa desde el paso 7 | ✅ PASS |
 | Ver más opciones amplía el resultado | ✅ PASS |
 | Tarjeta con desplegable de costes y voto | ✅ PASS |
@@ -59,7 +59,7 @@ npm run dev
 
 ## Autor
 
-Creado por **Jose María Holgado Carrasco**, QA Automation Tester Junior en Málaga.
+Creado por **José María Holgado Carrasco**, QA Automation Tester Junior en Málaga.
 [LinkedIn](https://www.linkedin.com/in/jose-maria-holgado-carrasco) · [GitHub](https://github.com/jmhc1990)
 
 ## Licencia

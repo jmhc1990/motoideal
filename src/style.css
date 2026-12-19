@@ -179,4 +179,5 @@ th, td { padding: 8px 12px; border-bottom: 1px solid #1e293b; }
 .options button:focus:not(:focus-visible) { outline: none; }
 
 .options button:active { background: #f97316; border-color: #f97316; color: #fff; }
+@media (min-width: 769px) { .cards > .card:only-child { width: 100%; max-width: 360px; justify-self: center; } }
 @media (hover: hover) { .options button:hover { background: #f97316; border-color: #f97316; } }

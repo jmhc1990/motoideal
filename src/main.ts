@@ -246,13 +246,16 @@ function showResult(secondHand = answers.condition === 'Segunda mano', limit = 3
   const brands = ['Todas', ...new Set(bikes.map(b => b.name.split(' ')[0]))].sort()
   if (top.length < 3 && !secondHand) {
     app.innerHTML = `<main>
-      <h1>Con ese presupuesto, nuevas solo hay ${top.length}</h1>
+      <h1>Con ese presupuesto, ${top.length === 1 ? 'nueva solo hay 1' : `nuevas solo hay ${top.length}`}</h1>
+      <label class="brand-filter">Marca <select id="brand">${brands.map(br => `<option ${br === brandFilter ? 'selected' : ''}>${br}</option>`).join('')}</select></label>
       <div class="cards">${top.map((x, i) => card(x.bike, i, x.score, x.price, false)).join('')}</div>
       <p>¿Quieres que busque también de segunda mano? Ahí seguro que hay más.</p>
       <button id="back" class="back">← Atrás</button>
       <div class="options"><button id="used">Sí, segunda mano</button><button id="new">No, la prefiero estrenar</button></div>
     </main>`
     bindFavorites(() => showResult(secondHand))
+    void loadPhotos()
+    document.querySelector('#brand')?.addEventListener('change', e => { brandFilter = (e.target as HTMLSelectElement).value; showResult(secondHand) })
     document.querySelector('#back')?.addEventListener('click', () => { step = questions.length - 1; showQuestion() })
     document.querySelector('#used')?.addEventListener('click', () => showResult(true))
     document.querySelector('#new')?.addEventListener('click', () => location.reload())
@@ -264,7 +267,7 @@ function showResult(secondHand = answers.condition === 'Segunda mano', limit = 3
     <h1>Tu top ${top.length}${secondHand ? ' de segunda mano' : ''}</h1>
     <label class="brand-filter">Marca <select id="brand">${brands.map(br => `<option ${br === brandFilter ? 'selected' : ''}>${br}</option>`).join('')}</select></label>
     <div class="cards">${top.map((x, i) => card(x.bike, i, x.score, x.price, secondHand)).join('')}</div>
-    ${compareTable(top)}
+    ${top.length > 1 ? compareTable(top) : ''}
     <div class="options">
       <a class="button" target="_blank" rel="noopener" href="https://wa.me/?text=${shareText}">Compartir por WhatsApp</a>
       <button id="copy">Copiar enlace de mi resultado</button>
@@ -275,7 +278,7 @@ function showResult(secondHand = answers.condition === 'Segunda mano', limit = 3
       <button onclick="location.reload()">Repetir</button>
     </div>
     <p class="note">Precios y costes orientativos, revisados el ${DATA_UPDATED}.</p>
-    <footer class="note">Creado por Jose María Holgado Carrasco · Versión beta, en desarrollo</footer>
+    <footer class="note">Creado por José María Holgado Carrasco · Versión beta, en desarrollo</footer>
   </main>`
   bindFavorites(() => showResult(secondHand, limit))
   document.querySelector('#back')?.addEventListener('click', () => { step = questions.length - 1; showQuestion() })
@@ -314,7 +317,7 @@ async function showCounter() {
     const total = Number(data.value ?? 0)
     if (total > 50) {
       const el = document.querySelector('#counter')
-      if (el) el.textContent = `${total} moteros ya hicieron el test`
+      if (el) el.textContent = `${total} moteros ya han hecho el test`
     }
   } catch { /* sin contador, la portada sigue igual */ }
 }
@@ -331,7 +334,7 @@ if (questions.every(q => params.get(q.id))) {
     <p>Deja de mirar anuncios. Empieza por ti.</p>
     <button id="start">Empezar el test</button>
     <p id="counter" class="note"></p>
-    <footer class="note">Creado por Jose María Holgado Carrasco · Versión beta, en desarrollo</footer>
+    <footer class="note">Creado por José María Holgado Carrasco · Versión beta, en desarrollo</footer>
   </main>`
   document.querySelector('#start')?.addEventListener('click', showQuestion)
   void showCounter()
