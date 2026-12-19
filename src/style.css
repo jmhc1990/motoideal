@@ -105,3 +105,21 @@ button:hover, .button:hover { background: #ea580c; }
 .compare th,.compare td{padding:10px;border-bottom:1px solid #334155;color:#e2e8f0}
 .compare th{color:#94a3b8}
 button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #fdba74;outline-offset:2px}
+
+/* v4: vida y acabado profesional */
+body { background: radial-gradient(1200px 600px at 50% -10%, #1e293b 0%, #0f172a 55%); }
+main { animation: fadeUp .45s ease both; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+h1 { letter-spacing: -.02em; }
+.claim { background: linear-gradient(90deg,#fdba74,#f97316); -webkit-background-clip: text; background-clip: text; color: transparent; }
+button, .button { transition: transform .15s ease, background .15s ease, box-shadow .15s ease; box-shadow: 0 8px 24px rgba(249,115,22,.25); }
+button:hover, .button:hover { transform: translateY(-2px); }
+button:active, .button:active { transform: translateY(0); }
+.options button { background: rgba(30,41,59,.85); border: 1px solid #334155; box-shadow: none; }
+.options button:hover { background: #f97316; border-color: #f97316; }
+.card { background: linear-gradient(180deg, rgba(30,41,59,.9), rgba(15,23,42,.9)); border: 1px solid #334155; transition: transform .18s ease, border-color .18s ease; }
+.card:hover { transform: translateY(-4px); border-color: #f97316; }
+.bar span { background: linear-gradient(90deg,#f97316,#fdba74); }
+table { border-collapse: collapse; }
+th, td { padding: 8px 12px; border-bottom: 1px solid #1e293b; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
