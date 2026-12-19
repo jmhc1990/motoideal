@@ -147,3 +147,6 @@ th, td { padding: 8px 12px; border-bottom: 1px solid #1e293b; }
 .photo img { object-fit: contain; padding: 10px; }
 
 .photo { height: auto; }
+
+.back { background: transparent; border: 1px solid #334155; color: #cbd5e1; box-shadow: none; }
+.back:hover { background: #1e293b; }

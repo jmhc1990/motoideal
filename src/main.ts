@@ -48,8 +48,10 @@ function showQuestion() {
     <div class="bar" role="progressbar" aria-valuenow="${step + 1}" aria-valuemax="${questions.length}"><span style="width:${((step + 1) / questions.length) * 100}%"></span></div>
     <h1>${q.title}</h1>
     <div class="options">${q.options.map(o => `<button data-answer="${o}">${o}</button>`).join('')}</div>
+    ${step > 0 ? '<button id="back" class="back">← Atrás</button>' : '' }
   </main>`
-  app.querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => {
+  document.querySelector('#back')?.addEventListener('click', () => { step--; showQuestion() })
+  app.querySelectorAll<HTMLButtonElement>('button[data-answer]').forEach(btn => btn.addEventListener('click', () => {
     answers[q.id] = btn.dataset.answer!
     step++
     step < questions.length ? showQuestion() : showResult()
@@ -160,9 +162,11 @@ function showResult(secondHand = false, limit = 3) {
       <h1>Con ese presupuesto, nuevas solo hay ${top.length}</h1>
       <div class="cards">${top.map((x, i) => card(x.bike, i, x.score, x.price, false)).join('')}</div>
       <p>¿Quieres que busque también de segunda mano? Ahí seguro que hay más.</p>
+      <button id="back" class="back">← Atrás</button>
       <div class="options"><button id="used">Sí, segunda mano</button><button id="new">No, la prefiero estrenar</button></div>
     </main>`
     bindFavorites(() => showResult(secondHand))
+    document.querySelector('#back')?.addEventListener('click', () => { step = questions.length - 1; showQuestion() })
     document.querySelector('#used')?.addEventListener('click', () => showResult(true))
     document.querySelector('#new')?.addEventListener('click', () => location.reload())
     return
@@ -178,12 +182,14 @@ function showResult(secondHand = false, limit = 3) {
       <a class="button" target="_blank" rel="noopener" href="https://wa.me/?text=${shareText}">Compartir por WhatsApp</a>
       <button id="copy">Copiar enlace de mi resultado</button>
       ${all.length > limit ? '<button id="more">Ver más opciones</button>' : ''}
+      <button id="back" class="back">← Atrás</button>
       <button onclick="location.reload()">Repetir</button>
     </div>
     <p class="note">Precios y costes orientativos, revisados el ${DATA_UPDATED}.</p>
     <footer class="note">Creado por Jose María Holgado Carrasco · Versión beta, en desarrollo</footer>
   </main>`
   bindFavorites(() => showResult(secondHand, limit))
+  document.querySelector('#back')?.addEventListener('click', () => { step = questions.length - 1; showQuestion() })
   void loadPhotos()
   document.querySelector('#more')?.addEventListener('click', () => showResult(secondHand, limit + 3))
   document.querySelector('#brand')?.addEventListener('change', e => { brandFilter = (e.target as HTMLSelectElement).value; showResult(secondHand) })
