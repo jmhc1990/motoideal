@@ -275,11 +275,15 @@ test('portada estilo espacio en móvil: título, chips y sin scroll lateral', as
   expect(overflow).toBeLessThanOrEqual(1)
 })
 
-test('sin foto verificada: silueta, fondo uniforme y enlace ficha en pestaña nueva', async ({ page }) => {
+test('sin foto verificada: silueta sólida naranja/azul y enlace ficha en pestaña nueva', async ({ page }) => {
   const motoideal = new MotoIdealPage(page)
   await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85', 'Campo', '8.000 a 15.000', '7.000 a 12.000 €', 'Nueva', 'Solo', '600 a 900', 'Sí'])
-  await expect(page.locator('.card .silhouette').first()).toBeVisible()
-  await expect(page.locator('.card .no-photo').first()).toContainText('Imagen no disponible')
+  await expect(page.locator('.card .sil-black').first()).toBeVisible()
+  // Silueta sólida original naranja/azul por estilo, fondo claro
+  await expect(page.locator('.card .sil-black').first()).toHaveAttribute('data-style', 'Trail')
+  await expect(page.locator('.card .sil-black').first()).toContainText('Imagen no disponible')
+  await expect(page.locator('.card .sil-black img.sil-img').first()).toBeVisible()
+  await expect(page.locator('.card .sil-black img.sil-img').first()).toHaveAttribute('src', '/siluetas/trail.webp')
   const ficha = page.getByRole('link', { name: 'Ver ficha y fotos' }).first()
   await expect(ficha).toBeVisible()
   await expect(ficha).toHaveAttribute('target', '_blank')
@@ -301,4 +305,10 @@ test('modo claro/oscuro: deslizable sol/luna recuerda preferencia', async ({ pag
   expect(after).not.toBe(before)
   await page.reload()
   await expect.poll(() => page.evaluate(() => document.documentElement.dataset.theme)).toBe(after)
+  // En modo claro los encabezados de herramientas no van en blanco sobre crema
+  await page.evaluate(() => { document.documentElement.dataset.theme = 'light' })
+  for (const heading of ['Buscar un modelo', 'Comparar dos motos']) {
+    const color = await page.getByRole('heading', { name: heading }).evaluate(el => getComputedStyle(el).color)
+    expect(color).toBe('rgb(4, 18, 31)')
+  }
 })

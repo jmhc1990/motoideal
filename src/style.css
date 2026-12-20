@@ -550,7 +550,7 @@ main.home > footer, main.home > .note { max-width: 760px; }
   padding: clamp(20px, 4vw, 34px); box-shadow: 0 24px 60px rgba(0,0,0,.32);
   backdrop-filter: blur(10px);
 }
-.tools h2 { margin: 8px 0 2px; color: #fff; }
+.tools h2 { margin: 8px 0 2px; color: var(--ink); }
 .tools input, .tools select, .brand-filter select, .compare-sort select, .budget-manual input {
   background: rgba(3,18,31,.78); color: var(--ink);
   border: 1px solid rgba(255,255,255,.30); border-radius: 999px;
@@ -633,8 +633,28 @@ main.home > footer, main.home > .note { max-width: 760px; }
 .photo{background:radial-gradient(120% 130% at 50% 0%,#1d2b4a 0%,#0b1220 62%);border:1px solid rgba(249,115,22,.35);position:relative}
 .photo.has-photo img{width:100%;height:100%;object-fit:contain;padding:8px;box-sizing:border-box}
 .photo-credit{position:absolute;left:8px;bottom:6px;font-size:.62rem;color:#cbd5e1;background:rgba(11,18,32,.72);padding:2px 6px;border-radius:999px;text-decoration:none}
-.silhouette{display:grid;place-items:center;gap:2px;width:100%;height:100%;padding:10px;box-sizing:border-box}
-.silhouette svg{width:min(82%,300px);height:auto;fill:none;stroke:#f97316;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
+.silhouette{display:grid;place-items:center;gap:2px;width:100%;height:100%;padding:8px;box-sizing:border-box}
+.silhouette svg{width:min(97%,360px);height:auto}
+.silhouette .sil-body{fill:#f97316;stroke:#f97316;stroke-width:5;stroke-linejoin:round}
+.silhouette .sil-dark{fill:#16283f;stroke:#16283f;stroke-width:5;stroke-linejoin:round}
+.silhouette .sil-seatline{fill:none;stroke:#0b1220;stroke-width:12;stroke-linecap:round}
+.silhouette .sil-engine{fill:#2b3d57;stroke:#7d8ea6;stroke-width:3}
+.silhouette .sil-case{fill:#334155;stroke:#cbd5e1;stroke-width:3}
+.silhouette .sil-accent{fill:#fdba74;stroke:#fdba74;stroke-width:4;stroke-linejoin:round}
+.silhouette .sil-screen{fill:rgba(186,230,253,.9);stroke:#e0f2fe;stroke-width:3;stroke-linejoin:round}
+.silhouette .sil-light{fill:#fef3c7;stroke:#f97316;stroke-width:4;stroke-linejoin:round}
+.silhouette .sil-plate{fill:#16283f;stroke:#f97316;stroke-width:4;stroke-linejoin:round}
+.silhouette .sil-tyre{fill:#0b1220;stroke:#3b4c66;stroke-width:13}
+.silhouette .sil-knobby{stroke-dasharray:8 6}
+.silhouette .sil-rim{fill:none;stroke:#f97316;stroke-width:4}
+.silhouette .sil-hub{fill:#f97316}
+.silhouette .sil-line{fill:none;stroke:#dbe4ef;stroke-width:8;stroke-linecap:round;stroke-linejoin:round}
+.silhouette .sil-arm{fill:none;stroke:#7d8ea6;stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
+.silhouette .sil-vtwin{fill:none;stroke:#16283f;stroke-width:13;stroke-linecap:round}
+.silhouette .sil-fins{fill:none;stroke:#94a3b8;stroke-width:4;stroke-linecap:round}
+.silhouette .sil-fender{fill:none;stroke:#f97316;stroke-width:10;stroke-linecap:round}
+.silhouette .sil-exhaust{fill:none;stroke:#aebdd0;stroke-width:9;stroke-linecap:round}
+.silhouette .sil-ground{stroke:rgba(249,115,22,.6);stroke-width:4;stroke-linecap:round}
 .silhouette .no-photo{font-size:.82rem;font-weight:600;color:#94a3b8}
 .ficha-link a{font-size:.85rem;opacity:.92}
 /* Variantes de fondo segun color dominante, siempre paleta azul noche/naranja */
@@ -657,3 +677,93 @@ html[data-theme="light"] body{background:linear-gradient(180deg,#fff7ed 0%,#ffed
 html[data-theme="light"] body::before{background:rgba(255,247,237,.94)}
 html[data-theme="light"] .lang-menu{background:rgba(255,255,255,.98)}
 html[data-theme="light"] .card,html[data-theme="light"] .compare{background:var(--panel)}
+html[data-theme="light"] .tools h2{color:#04121f}
+html[data-theme="light"] .tools label{color:#04121f}
+html[data-theme="light"] .tools input,html[data-theme="light"] .tools select,html[data-theme="light"] .brand-filter select,html[data-theme="light"] .compare-sort select,html[data-theme="light"] .budget-manual input{background:#fff;color:#04121f;border-color:rgba(4,18,31,.35)}
+html[data-theme="light"] .tools input::placeholder{color:#475569}
+html[data-theme="light"] .score,html[data-theme="light"] .monthly,html[data-theme="light"] .progress{color:#9a3412}
+html[data-theme="light"] .table-wrap{background:rgba(255,255,255,.95)}
+html[data-theme="light"] .compare-table tbody th{color:#334155}
+html[data-theme="light"] .compare-table td{color:#04121f}
+html[data-theme="light"] .compare-table thead th{background:#e0f2fe;color:#04121f}
+html[data-theme="light"] .kit{background:linear-gradient(180deg,#fff7ed,#ffedd5);color:#04121f}
+
+/* Ajuste Jose 2026-12-20: botones uniformes y siluetas claras */
+button,.button{min-height:52px;padding:13px 24px;display:inline-flex;align-items:center;justify-content:center;text-align:center;line-height:1.15;box-sizing:border-box}
+.options{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));width:min(720px,100%);margin-inline:auto}
+.options button{width:100%}
+.hero-chips li{display:inline-flex;align-items:center;min-height:44px}
+.theme-toggle{width:68px;padding:0 9px}
+.theme-toggle .theme-icon{color:#ffd9b3;position:relative;z-index:2;width:18px;text-align:center}
+.theme-toggle .theme-knob{z-index:1;left:36px;width:28px;height:28px;top:5px}
+html[data-theme="light"] .theme-toggle .theme-icon{color:#7c2d12}
+html[data-theme="light"] .theme-toggle .theme-knob{left:4px}
+.silhouette .sil-body{fill:rgba(249,115,22,.18);stroke:#f97316;stroke-width:7}
+.silhouette .sil-dark{fill:rgba(22,40,63,.55);stroke:#dbe4ef;stroke-width:5}
+.silhouette .no-photo{color:#cbd5e1}
+.more-info summary{display:flex;align-items:center;justify-content:space-between;gap:12px;list-style:none}
+.more-info summary::-webkit-details-marker{display:none}
+.more-info summary::after{content:"▾";font-size:1rem}
+.more-info[open] summary::after{content:"▴"}
+@media(max-width:640px){.options{grid-template-columns:1fr 1fr}.hero-chips{display:grid;grid-template-columns:1fr 1fr}.hero-chips li{justify-content:center;text-align:center}}
+
+/* Captura Jose 17:41: barra alineada, Marca con aire, silueta moto sólida */
+.home-btn,.lang-toggle,.theme-toggle{height:40px;min-height:40px;top:6px;box-sizing:border-box}
+.home-btn{left:8px;padding:0 14px}
+.lang-picker{top:6px;right:8px}
+.lang-toggle{width:76px;padding:0 10px}
+.theme-toggle{right:92px;width:68px;padding:0 9px}
+.theme-toggle .theme-knob{top:5px;width:28px;height:28px}
+.filters{margin:22px 0 14px}
+.brand-filter{display:inline-flex;align-items:center;gap:10px}
+.brand-filter select{margin-left:0;min-height:44px}
+.silhouette .sil-body{fill:#f97316;stroke:#fdba74;stroke-width:4}
+.silhouette .sil-dark{fill:#16283f;stroke:#dbe4ef;stroke-width:4}
+.silhouette .sil-engine{fill:#334155;stroke:#cbd5e1;stroke-width:3}
+.silhouette .sil-seatline{stroke:#0b1220;stroke-width:14}
+@media(max-width:640px){main{padding-top:72px}.filters{margin-top:24px}}
+
+.silhouette{position:relative}.sil-style-badge{position:absolute;top:10px;left:10px;background:#f97316;color:#111827;font-weight:800;padding:4px 10px;border-radius:999px;font-size:13px}
+/* Sin foto: icono pequeño y limpio, no dibujo grande */
+.photo:not(.has-photo){aspect-ratio:auto;height:104px;max-height:104px;background:linear-gradient(135deg,#111c2e,#0b1220)}
+.silhouette{padding:6px;gap:0}
+.silhouette svg{width:168px;max-width:62%;opacity:.92}
+.silhouette .sil-body{fill:#334155;stroke:#94a3b8;stroke-width:3}
+.silhouette .sil-dark,.silhouette .sil-plate{fill:#1e293b;stroke:#64748b;stroke-width:3}
+.silhouette .sil-engine,.silhouette .sil-case{fill:#1e293b;stroke:#64748b;stroke-width:2}
+.silhouette .sil-seatline{stroke:#cbd5e1;stroke-width:7}
+.silhouette .sil-accent,.silhouette .sil-fender{fill:none;stroke:#f97316;stroke-width:5}
+.silhouette .sil-screen{fill:rgba(148,163,184,.25);stroke:#94a3b8;stroke-width:2}
+.silhouette .sil-light{fill:#e2e8f0;stroke:#94a3b8;stroke-width:2}
+.silhouette .sil-tyre{fill:none;stroke:#cbd5e1;stroke-width:7}
+.silhouette .sil-rim{stroke:#64748b;stroke-width:2}
+.silhouette .sil-hub{fill:#f97316}
+.silhouette .sil-line,.silhouette .sil-arm,.silhouette .sil-exhaust{stroke:#94a3b8;stroke-width:5}
+.silhouette .sil-ground{display:none}
+.sil-style-badge{top:8px;left:8px;background:rgba(249,115,22,.14);color:#fdba74;border:1px solid rgba(249,115,22,.45);font-size:11px;padding:2px 8px}
+.silhouette .no-photo{font-size:.72rem;color:#7d8ea6}
+.sil-style-badge{font-size:11px!important;line-height:1.2!important;letter-spacing:.02em}
+
+/* Sin foto v3 (Jose 2026-12-20): editorial mínimo, sin franja ni dibujo.
+   Referencias: Shopify Polaris empty state (icono opcional/pequeño),
+   NN/g (estado claro, poco texto), listados de coches "No photo". */
+.photo:not(.has-photo){aspect-ratio:auto;height:auto;max-height:none;background:transparent;border:0;border-radius:0;margin:0 0 14px;overflow:visible}
+.no-photo-min{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 0 12px;border-bottom:1px solid rgba(148,163,184,.28);color:#94a3b8;font-size:.72rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase}
+.np-left{display:inline-flex;align-items:center;gap:8px}
+.no-photo-min svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+.np-style{color:#fdba74;letter-spacing:.16em}
+html[data-theme="light"] .no-photo-min{color:#64748b;border-bottom-color:rgba(4,18,31,.16)}
+html[data-theme="light"] .np-style{color:#c2410c}
+.no-photo-min span{font-size:.72rem!important;font-weight:600;letter-spacing:.16em;color:inherit}
+.no-photo-min .np-style{color:#fdba74}
+html[data-theme="light"] .no-photo-min .np-style{color:#c2410c}
+.photo:not(.has-photo){display:block;width:100%}
+.no-photo-min{width:100%;box-sizing:border-box}
+
+
+/* Sin foto v4 (Jose 2026-12-20): silueta sólida naranja/azul, fondo claro, contenida */
+.photo:not(.has-photo){margin:0 0 14px}
+.sil-black{background:#f4f4f2;border-radius:16px;padding:14px 16px 10px;text-align:center}
+.sil-black .sil-img{width:min(300px,92%);height:auto;display:block;margin:0 auto}
+.sil-black-label{display:block;margin-top:6px;font-size:.72rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#64748b}
+.sil-black .sil-black-label{font-size:.72rem!important;color:#64748b!important;line-height:1.3}
