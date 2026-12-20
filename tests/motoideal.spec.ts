@@ -245,3 +245,16 @@ test('móvil: sugerencias y repetir visibles tras comparativa, barra superior si
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
   expect(overflow).toBeLessThanOrEqual(1)
 })
+
+
+test('portada estilo espacio en móvil: título, chips y sin scroll lateral', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  const motoideal = new MotoIdealPage(page)
+  await motoideal.goto()
+  await motoideal.expectHome()
+  await expect(page.getByText('Deja de mirar anuncios. Empieza por ti.')).toBeVisible()
+  await expect(page.locator('.hero-chips li')).toHaveCount(4)
+  await expect(page.getByRole('button', { name: 'Empezar el test' })).toBeVisible()
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+  expect(overflow).toBeLessThanOrEqual(1)
+})
