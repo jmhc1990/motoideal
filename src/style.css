@@ -246,3 +246,8 @@ main{padding-top:64px}
 main{animation:none}
 
 .compare-close{width:44px!important;height:44px;min-height:44px;padding:0!important;display:grid;place-items:center;box-sizing:border-box}
+
+.compare table{table-layout:fixed;width:100%}
+.compare th,.compare td{overflow-wrap:anywhere;word-break:break-word}
+.compare th:first-child{width:28%}
+@media (max-width:640px){.compare table,.compare-full table{min-width:0;width:100%}.compare{padding:12px 8px}.compare th,.compare td{padding:10px 6px;font-size:.9rem}}
