@@ -863,3 +863,26 @@ html[data-theme="light"] .options button.pressed{background:linear-gradient(180d
 .more-info[open] summary::after{content:"⌄";transform:rotate(180deg)}
 @media(prefers-reduced-motion:reduce){.more-info summary::after{transition:none}}
 .more-info summary::after{box-sizing:border-box;padding-bottom:9px}
+
+/* Jose 2026-12-20: estilo sin resultados, aviso claro sin saltar al kit */
+.empty-results{width:100%;max-width:720px;margin:4px auto 18px;padding:24px 20px;border:1px solid rgba(249,115,22,.55);border-radius:20px;background:rgba(249,115,22,.08);text-align:center;box-sizing:border-box}
+.empty-results h2{margin:0 0 10px}
+.empty-results p{margin:0 auto 18px}
+.empty-results .primary{min-height:52px;padding:12px 26px}
+html[data-theme="light"] .empty-results{background:linear-gradient(180deg,#fff7ed,#ffedd5);border-color:#c2410c;color:#04121f}
+@media(max-width:640px){.empty-results{padding:20px 16px}.empty-results .primary{width:100%}}
+
+/* Jose 2026-12-20: frase corta dentro de cada opción del test */
+.options.question-options{grid-template-columns:1fr;width:min(560px,100%)}
+.options.question-options button{flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;gap:2px;min-height:64px;padding:12px 18px}
+.option-title{font-weight:800;font-size:1.05rem;line-height:1.2}
+.option-hint{font-size:.9rem;font-weight:500;line-height:1.25;opacity:.78}
+.options.question-options button.pressed .option-hint{opacity:.92}
+
+/* Jose 2026-12-20: en modo día una opción quedaba con borde naranja y parecía
+   marcada en cada pregunta (hover pegajoso tras pulsar la anterior).
+   Sin preselección visual: todas iguales hasta pulsar; foco solo con teclado. */
+.options button:not(.pressed):hover{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.34)}
+html[data-theme="light"] .options button:not(.pressed):hover{background:rgba(255,255,255,.72);border-color:rgba(4,18,31,.38)}
+.options button:focus{outline:none}
+.options button:focus-visible{outline:3px solid #f97316;outline-offset:2px}
