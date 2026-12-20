@@ -523,10 +523,10 @@ if (questions.every(q => params.get(q.id))) {
         <p class="hero-lead"><strong>Deja de mirar anuncios. Empieza por ti.</strong> Tu moto ideal en 1 minuto, según carnet, experiencia, altura, uso y presupuesto. Tu top 3 de la misma familia, con porcentaje de encaje y consumo estimado.</p>
         <button id="start" class="hero-start">Empezar el test</button>
         <ul class="hero-chips">
-          <li><strong>1 minuto</strong> de test</li>
+          <li><strong>1 min</strong></li>
           <li><strong>${modelCount}</strong> modelos</li>
           <li><strong>${brandCount}</strong> marcas</li>
-          <li>Top 3 de la <strong>misma familia</strong></li>
+          
         </ul>
       </div>
     </section>
