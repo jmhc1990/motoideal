@@ -184,7 +184,7 @@ function compareTable(top: ReturnType<typeof scored>) {
   }
   const cell = (value: string, isBest: boolean) => `<td class="${isBest ? 'best' : ''}">${value}${isBest ? ' <span class="badge">mejor</span>' : ''}</td>`
   const row = (label: string, fn: (x: (typeof top)[number]) => string) => `<tr class="${compareSort === label.toLowerCase() ? 'sort-active' : ''}"><th><button type="button" class="sort-btn" data-sort="${label.toLowerCase()}" aria-pressed="${compareSort === label.toLowerCase()}">${label} ${compareSort === label.toLowerCase() ? '▼' : ''}</button></th>${top.map(x => `<td>${fn(x)}</td>`).join('')}</tr>`
-  return `<section class="compare" aria-label="Comparativa"><h2>Comparativa</h2><div class="table-wrap"><table>
+  return `<section class="compare" aria-label="Comparativa"><div class="compare-head"><h2>Comparativa</h2><button type="button" class="compare-full-btn" data-compare-full aria-label="Ver comparativa en pantalla completa">Pantalla completa</button></div><div class="table-wrap"><table>
     <tr><th></th>${top.map((x, i) => `<td><span class="rank-chip">${i + 1}</span> <strong>${x.bike.name}</strong></td>`).join('')}</tr>
     <tr class="${compareSort === 'encaje' ? 'sort-active' : ''}"><th><button type="button" class="sort-btn" data-sort="encaje" aria-pressed="${compareSort === 'encaje'}">Encaje ${compareSort === 'encaje' ? '▼' : ''}</button></th>${top.map(x => cell(`<span class="fitbar"><span style="width:${x.score}%"></span></span> ${x.score}%`, x.score === best.score && top.filter(y => y.score === best.score).length === 1)).join('')}</tr>
     <tr class="${compareSort === 'precio' ? 'sort-active' : ''}"><th><button type="button" class="sort-btn" data-sort="precio" aria-pressed="${compareSort === 'precio'}">Precio ${compareSort === 'precio' ? '▼' : ''}</button></th>${top.map(x => cell(`${x.price.toLocaleString('es-ES')} €`, x.price === best.price && top.filter(y => y.price === best.price).length === 1)).join('')}</tr>
@@ -219,6 +219,18 @@ async function loadPhotos() {
 }
 
 function bindFavorites(rerender: () => void) {
+  app.querySelector<HTMLButtonElement>('[data-compare-full]')?.addEventListener('click', () => {
+    const section = app.querySelector<HTMLElement>('.compare'); if (!section) return
+    const overlay = document.createElement('div'); overlay.className = 'compare-overlay'; overlay.setAttribute('role', 'dialog'); overlay.setAttribute('aria-label', 'Comparativa en pantalla completa')
+    overlay.innerHTML = `<button type="button" class="compare-close" aria-label="Cerrar pantalla completa">×</button><div class="compare-full">${section.innerHTML}</div>`
+    document.body.appendChild(overlay); document.body.style.overflow = 'hidden'
+    const close = () => { overlay.remove(); document.body.style.overflow = ''; document.removeEventListener('keydown', onKey) }
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') close() }
+    overlay.querySelector('.compare-close')?.addEventListener('click', close)
+    overlay.addEventListener('click', e => { if (e.target === overlay) close() })
+    document.addEventListener('keydown', onKey)
+    overlay.querySelector<HTMLButtonElement>('.compare-close')?.focus()
+  })
   app.querySelectorAll<HTMLAnchorElement>('[data-event]').forEach(a => a.addEventListener('click', () => { void saveAnonymous('events', { type: a.dataset.event!, model: a.dataset.model ?? '', lang: currentLang() }) }))
   app.querySelectorAll<HTMLButtonElement>('[data-sort]').forEach(btn => btn.onclick = () => { compareSort = btn.dataset.sort!; rerender() })
   app.querySelectorAll<HTMLButtonElement>('[data-price-alert]').forEach(btn => btn.onclick = async () => { const name = btn.dataset.priceAlert!; const active = !priceAlerts.has(name); if (active) priceAlerts.add(name); else priceAlerts.delete(name); localStorage.setItem('motoideal-price-alerts', JSON.stringify([...priceAlerts])); btn.classList.toggle('voted', active); btn.setAttribute('aria-pressed', String(active)); btn.textContent = active ? '✓ Interés guardado localmente' : 'Avisarme si baja el precio'; if (active) { void saveAnonymous('events', { type: 'price-alert', model: name, lang: currentLang() }); try { await navigator.clipboard.writeText(`Me interesa ${name}: avísame si baja el precio.`) } catch {} } })
