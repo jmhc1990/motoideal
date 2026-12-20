@@ -6,7 +6,7 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-blue.svg)
 ![Vite](https://img.shields.io/badge/Vite-6-purple.svg)
 
-Desarrollé y publiqué MotoIdeal (motoideal.es), probado con Playwright y CI en GitHub Actions en cada cambio. Autor: [José María Holgado Carrasco](https://www.linkedin.com/in/jose-maria-holgado-carrasco/), QA Automation Tester Junior en Málaga.
+Desarrollé y publiqué MotoIdeal (motoideal.es), Beta 0.9, probado con 32 tests Playwright y CI en GitHub Actions en cada cambio. Autor: [José María Holgado Carrasco](https://www.linkedin.com/in/jose-maria-holgado-carrasco/), QA Automation Tester Junior en Málaga.
 
 ![MotoIdeal](public/hero.webp)
 
