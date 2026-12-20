@@ -264,3 +264,4 @@ main{animation:none}
 .compare tr.sort-active .sort-btn { background: #f97316; color: #fff; }
 .compare .nowrap { white-space: nowrap; }
 @media (max-width: 640px) { .compare .sort-btn { font-size: .75rem; padding: 8px 4px; } .compare th, .compare td { font-size: .88rem; } }
+.used-only { display: inline-block; background: #f97316; color: #111827; font-weight: 800; border-radius: 999px; padding: 2px 10px; font-size: .8rem; margin: 4px 0; }
