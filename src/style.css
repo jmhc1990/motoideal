@@ -251,3 +251,7 @@ main{animation:none}
 .compare th,.compare td{overflow-wrap:anywhere;word-break:break-word}
 .compare th:first-child{width:28%}
 @media (max-width:640px){.compare table,.compare-full table{min-width:0;width:100%}.compare{padding:12px 8px}.compare th,.compare td{padding:10px 6px;font-size:.9rem}}
+
+.compare-overlay .compare-full,.compare-overlay table{width:100%;max-width:100%;min-width:0!important;table-layout:fixed}
+.compare-overlay th,.compare-overlay td{overflow-wrap:anywhere}
+.compare-overlay{overflow-x:hidden}
