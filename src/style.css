@@ -278,3 +278,26 @@ main{animation:none}
   .compare .sort-btn { font-size: .70rem; padding: 8px 3px; }
   .compare-overlay th:first-child { width: 34%; }
 }
+
+/* Comparativa nueva: cabecera fija, grupos y ganador por fila */
+.compare-verdict{margin:4px 0 12px;color:#fdba74;font-size:1rem}
+.compare-sort{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-weight:700;color:#cbd5e1}
+.compare-sort select{min-height:44px;border-radius:999px;padding:8px 14px;font:inherit}
+.compare-table thead th{position:sticky;top:0;z-index:2;background:#1e293b;color:#f8fafc;text-transform:none;letter-spacing:0;font-size:.95rem;vertical-align:top}
+.compare-table tbody th{white-space:nowrap}
+.compare-group th{background:rgba(249,115,22,.16)!important;color:#fdba74!important;text-transform:uppercase;letter-spacing:.08em;font-size:.78rem;padding:8px 12px!important}
+.compare td.best{background:rgba(249,115,22,.14);color:#fdba74;font-weight:800}
+.compare-delta{display:block;font-size:.78rem;color:#94a3b8;font-weight:600;margin-top:2px}
+.compare-sub{display:block;font-size:.78rem;color:#fdba74;font-weight:700;margin-top:2px}
+.compare-overlay .compare-table thead th{top:0}
+@media (max-width:640px){.compare-table tbody th{white-space:normal}.compare-sort select{flex:1}.fitbar{width:44px}}
+.compare-sort{flex-wrap:wrap}
+.compare-sort-btn{width:auto!important;min-height:40px;padding:8px 14px;border-radius:999px;background:rgba(15,23,42,.85);color:#f8fafc;font-weight:700;cursor:pointer}
+.compare-sort-btn.active{background:#f97316;color:#fff}
+.compare-controls{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:0 0 12px}
+.compare-check{display:flex;align-items:center;gap:8px;font-weight:700;color:#e2e8f0;cursor:pointer;min-height:44px}
+.compare-check input{width:22px;height:22px;accent-color:#f97316}
+.compare-col-label{width:30%}
+@media (max-width:640px){.compare-col-label{width:36%}.compare-table tbody th{font-size:.78rem;padding:10px 4px}}
+.compare-table tbody th{text-transform:none;letter-spacing:0}
+@media (max-width:640px){.compare-table tbody th{font-size:.72rem}}
