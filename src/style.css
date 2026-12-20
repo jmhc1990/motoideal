@@ -804,3 +804,62 @@ html[data-theme="light"] .options button:active,html[data-theme="light"] .style-
 html[data-theme="light"] .lang-menu button:hover{background:#ffedd5}
 html[data-theme="light"] .sil-black-label,html[data-theme="light"] .sil-black .sil-black-label{color:#475569!important}
 html[data-theme="light"] .table-wrap{border-color:rgba(4,18,31,.22)}
+
+/* Captura Jose 19:57: márgenes respetados en móvil y PC.
+   Tarjeta con ritmo único: 12px entre bloques, acciones a todo el ancho
+   alineadas con el padding de la tarjeta, nada pegado ni desalineado. */
+.card{display:flex;flex-direction:column;gap:12px}
+.card>*{margin-top:0;margin-bottom:0}
+.card .photo{margin:0}
+.card h2,.card .price,.card .monthly,.card ul,.card .fav,.card .note,.card .warning,.card .used-only{margin:0}
+.card .reasons{display:grid;gap:4px}
+.card .reasons p{margin:0}
+.card .more-info{padding-top:12px}
+.card .more-info summary{padding:2px 0}
+.card .more-info ul{margin-top:8px}
+.card .fav{width:100%;min-height:52px}
+.card .links{display:grid;gap:12px;width:100%}
+.card .links a{display:flex;align-items:center;justify-content:center;text-align:center;width:100%;min-height:48px;padding:11px 18px;box-sizing:border-box;line-height:1.2}
+/* Mismo ritmo fuera de la tarjeta: bloques principales con aire uniforme */
+.cards{gap:20px}
+.filters{margin:20px 0 12px}
+.style-row{padding:2px 2px 12px}
+.result-actions{gap:12px}
+.kit,.compare{margin-top:4px}
+@media(max-width:640px){
+  .card{padding:22px 18px;gap:12px}
+  .cards{gap:18px}
+}
+@media(min-width:641px){
+  .card{padding:26px 22px}
+}
+
+/* Jose 2026-12-20: sin etiqueta MEJOR, solo color en el mejor valor */
+.compare-table td.best{background:rgba(249,115,22,.14);color:#ffa14f;font-weight:850;text-align:center}
+.compare-table td.best .compare-delta{color:#fdba74;text-align:center}
+html[data-theme="light"] .compare-table td.best{background:rgba(249,115,22,.16);color:#9a3412}
+html[data-theme="light"] .compare-table td.best .compare-delta{color:#9a3412}
+
+/* Jose 2026-12-20: ninguna opción parece marcada sin estarlo.
+   Fondo uniforme sin marcar (el hover pegajoso táctil ya no tiñe una),
+   y al pulsar efecto naranja con escala breve antes de avanzar. */
+.options button:not(.pressed){background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.34);color:var(--ink);box-shadow:none;transform:none}
+.options button:not(.pressed):hover{background:rgba(255,255,255,.07);border-color:rgba(255,161,79,.8);transform:none}
+.options button{transition:transform .16s ease,background .16s ease,border-color .16s ease}
+.options button.pressed,.options button:active{background:linear-gradient(180deg,var(--orange-2),var(--orange));border-color:transparent;color:#211005;transform:scale(.96);box-shadow:0 10px 26px rgba(249,115,22,.38)}
+html[data-theme="light"] .options button:not(.pressed){background:rgba(255,255,255,.72);border-color:rgba(4,18,31,.38);color:#04121f}
+html[data-theme="light"] .options button:not(.pressed):hover{background:rgba(255,255,255,.72);border-color:#c2410c}
+html[data-theme="light"] .options button.pressed{background:linear-gradient(180deg,var(--orange-2),var(--orange));color:#211005;border-color:transparent}
+@media(prefers-reduced-motion:reduce){.options button.pressed{transform:none}}
+
+/* Jose 2026-12-20: flecha de «Costes y detalles» grande y clara */
+.more-info summary{min-height:48px;padding:8px 4px;align-items:center;cursor:pointer}
+.more-info summary::after{
+  content:"⌄";flex:0 0 auto;width:36px;height:36px;border-radius:50%;
+  display:grid;place-items:center;font-size:28px;font-weight:900;line-height:1;
+  color:#211005;background:linear-gradient(180deg,var(--orange-2),var(--orange));
+  transition:transform .2s ease;
+}
+.more-info[open] summary::after{content:"⌄";transform:rotate(180deg)}
+@media(prefers-reduced-motion:reduce){.more-info summary::after{transition:none}}
+.more-info summary::after{box-sizing:border-box;padding-bottom:9px}
