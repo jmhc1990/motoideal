@@ -48,9 +48,11 @@ function warnings(b: Bike): string[] {
   if (b.weightKg > 220) list.push(`Pesada en parado (${b.weightKg} kg)`)
   return list
 }
+const homeBtn = '<button type="button" class="home-btn" data-go-home aria-label="Volver a la página principal">⌂ Inicio</button>'
+function bindHome() { app.querySelectorAll<HTMLButtonElement>('[data-go-home]').forEach(btn => btn.onclick = () => { location.href = location.pathname }) }
 function showQuestion() {
   const q = questions[step]
-  app.innerHTML = `<main>
+  app.innerHTML = `<main>${homeBtn}
     <p class="progress">Paso ${step + 1} de ${questions.length}</p>
     <div class="bar" role="progressbar" aria-valuenow="${step + 1}" aria-valuemax="${questions.length}"><span style="width:${((step + 1) / questions.length) * 100}%"></span></div>
     <h1>${q.title}</h1>
@@ -66,7 +68,7 @@ function showQuestion() {
     </div>` : `<div class="options">${q.options.map(o => `<button data-answer="${o}">${o}</button>`).join('')}</div>`}
     ${step > 0 ? '<button id="back" class="back">← Atrás</button>' : '' }
   </main>`
-  document.querySelector('#back')?.addEventListener('click', () => { step--; showQuestion() })
+  bindHome(); document.querySelector('#back')?.addEventListener('click', () => { step--; showQuestion() })
   const minInput = document.querySelector<HTMLInputElement>('#budget-min')
   const maxInput = document.querySelector<HTMLInputElement>('#budget-max')
   const syncBudget = () => {
@@ -218,7 +220,7 @@ async function loadPhotos() {
   }
 }
 
-function bindFavorites(rerender: () => void) {
+function bindFavorites(rerender: () => void) { bindHome()
   app.querySelector<HTMLButtonElement>('[data-compare-full]')?.addEventListener('click', () => {
     const section = app.querySelector<HTMLElement>('.compare'); if (!section) return
     const overlay = document.createElement('div'); overlay.className = 'compare-overlay'; overlay.setAttribute('role', 'dialog'); overlay.setAttribute('aria-label', 'Comparativa en pantalla completa')
@@ -273,7 +275,7 @@ function showResult(secondHand = answers.condition === 'Segunda mano', limit = 3
   localStorage.setItem('motoideal-result', JSON.stringify({ answers, secondHand, limit, budgetMin, budgetMax, top: top.map(x => x.bike.name), savedAt: Date.now() }))
   const brands = ['Todas', ...new Set(bikes.map(b => b.name.split(' ')[0]))].sort()
   if (top.length < 3 && !secondHand) {
-    app.innerHTML = `<main>
+    app.innerHTML = `<main>${homeBtn}
       <h1>Con ese presupuesto, ${top.length === 1 ? 'nueva solo hay 1' : `nuevas solo hay ${top.length}`}</h1>
       <label class="brand-filter">Marca <select id="brand">${brands.map(br => `<option ${br === brandFilter ? 'selected' : ''}>${br}</option>`).join('')}</select></label>
       <div class="cards">${top.map((x, i) => card(x.bike, i, x.score, x.price, false)).join('')}</div>
@@ -293,7 +295,7 @@ function showResult(secondHand = answers.condition === 'Segunda mano', limit = 3
   const shareMessages: Record<string, [string, string]> = { es: ['Mi top 3 en MotoIdeal', 'Haz tu test'], en: ['My top 3 on MotoIdeal', 'Take your quiz'], fr: ['Mon top 3 sur MotoIdeal', 'Faites votre test'], pt: ['O meu top 3 no MotoIdeal', 'Faça o seu teste'], de: ['Meine Top 3 bei MotoIdeal', 'Mach deinen Test'], it: ['La mia top 3 su MotoIdeal', 'Fai il tuo test'] }
   const shareMessage = shareMessages[currentLang()] ?? shareMessages.es
   const shareText = encodeURIComponent(`${shareMessage[0]}: ${top.map(x => x.bike.name).join(', ')}. ${shareMessage[1]}: ${shareUrl}`)
-  app.innerHTML = `<main>
+  app.innerHTML = `<main>${homeBtn}
     <h1>Tu top ${top.length}${secondHand ? ' de segunda mano' : ''}</h1>
     <label class="brand-filter">Marca <select id="brand">${brands.map(br => `<option ${br === brandFilter ? 'selected' : ''}>${br}</option>`).join('')}</select></label>
     <div class="cards">${top.map((x, i) => card(x.bike, i, x.score, x.price, secondHand)).join('')}</div>
