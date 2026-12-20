@@ -244,3 +244,5 @@ main{padding-top:64px}
 .photo{aspect-ratio:4/3;height:auto;max-height:220px}
 .photo img{width:100%;height:100%;object-fit:cover}
 main{animation:none}
+
+.compare-close{width:44px!important;height:44px;min-height:44px;padding:0!important;display:grid;place-items:center;box-sizing:border-box}

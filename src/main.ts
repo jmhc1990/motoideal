@@ -246,6 +246,8 @@ function bindFavorites(rerender: () => void) { bindHome()
     const close = () => { overlay.remove(); document.body.style.overflow = ''; document.removeEventListener('keydown', onKey) }
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') close() }
     overlay.querySelector('.compare-close')?.addEventListener('click', close)
+    overlay.querySelector<HTMLButtonElement>('[data-compare-full]')?.remove()
+    overlay.querySelectorAll<HTMLButtonElement>('[data-sort]').forEach(btn => btn.addEventListener('click', () => { const y = window.scrollY; compareSort = btn.dataset.sort!; close(); rerender(); window.scrollTo(0, y) }))
     overlay.addEventListener('click', e => { if (e.target === overlay) close() })
     document.addEventListener('keydown', onKey)
     overlay.querySelector<HTMLButtonElement>('.compare-close')?.focus()
