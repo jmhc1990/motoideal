@@ -20,16 +20,17 @@ let step = 0
 let brandFilter = 'Todas'
 const app = document.querySelector<HTMLDivElement>('#app')!
 const favorites = new Set<string>(JSON.parse(localStorage.getItem('motoideal-favorites') ?? '[]'))
+const voted = new Set<string>(JSON.parse(localStorage.getItem('motoideal-voted') ?? '[]'))
+const voteSent = new Set<string>(JSON.parse(localStorage.getItem('motoideal-vote-sent') ?? '[]'))
+let compareSort = 'encaje'
+function sortedTop(top: ReturnType<typeof scored>) { const value = (x: (typeof top)[number]) => compareSort === 'precio' ? x.price : compareSort === 'consumo' ? consumption(x.bike) : compareSort === 'potencia' ? -x.bike.power : compareSort === 'asiento' ? x.bike.seatCm : compareSort === 'peso' ? x.bike.weightKg : compareSort === 'mantenimiento' ? x.bike.maintenanceYear : -x.score; return [...top].sort((a, b) => value(a) - value(b)) }
 let budgetMin = 500
 let budgetMax = 40000
 const kmYear: Record<string, number> = { 'Menos de 3.000': 2000, '3.000 a 8.000': 5500, '8.000 a 15.000': 11000, 'Más de 15.000': 18000 }
 const maxSeat: Record<string, number> = { 'Menos de 1,65': 80, '1,65 a 1,75': 84, '1,75 a 1,85': 88, 'Más de 1,85': 100 }
 
-function monthlyCost(b: Bike): number {
-  const consumption = b.cc <= 125 ? 2.2 : b.cc <= 400 ? 3.4 : b.cc <= 700 ? 4.3 : 5.2
-  const fuel = (kmYear[answers.km] / 100) * consumption * 1.65
-  const insurance = 180 + b.power * 3.2
-  return Math.round((fuel + b.maintenanceYear + insurance) / 12)
+function consumption(b: Bike): number {
+  return b.cc <= 125 ? 2.2 : b.cc <= 400 ? 3.4 : b.cc <= 700 ? 4.3 : 5.2
 }
 function reasons(b: Bike): string[] {
   const list: string[] = []
@@ -141,10 +142,7 @@ function scored(secondHand: boolean) {
     .sort((a, b) => b.score - a.score)
 }
 
-function financeMonthly(price: number): number {
-  const r = 0.079 / 12, n = 48
-  return Math.round((price * r) / (1 - Math.pow(1 + r, -n)))
-}
+
 function insuranceYear(b: Bike): number { return Math.round(180 + b.power * 3.2) }
 function card(b: Bike, i: number, score: number, price: number, secondHand: boolean) {
   const initials = b.name.split(' ').slice(0, 2).map(w => w[0]).join('')
@@ -155,7 +153,7 @@ function card(b: Bike, i: number, score: number, price: number, secondHand: bool
     <h2>${b.name}</h2>
     ${score ? `<div class="score">${score}% de encaje</div>` : ''}
     <div class="price">${price.toLocaleString('es-ES')} €${secondHand ? ' aprox.' : ''}</div>
-    <div class="monthly">${monthlyCost(b)} €/mes de uso estimado</div>
+    <div class="monthly">Consumo estimado: ${consumption(b).toFixed(1).replace('.', ',')} l/100 km</div>
     <ul>
       <li>${b.power} CV · ${b.cc} cc</li>
       <li>Asiento ${b.seatCm} cm · ${b.weightKg} kg</li>
@@ -163,7 +161,6 @@ function card(b: Bike, i: number, score: number, price: number, secondHand: bool
     <details class="more-info"><summary>Costes y detalles</summary><ul>
       <li>Mantenimiento ${b.maintenanceYear} €/año</li>
       ${b.limitableA2 ? '<li>Limitable para A2</li>' : ''}
-      <li>Financiación orientativa: desde ${financeMonthly(price)} €/mes a 48 meses</li>
       <li>Seguro estimado: ${insuranceYear(b)} €/año</li>
       <li>Revisión cada ${b.cc <= 400 ? '6.000' : '10.000'} km aprox.</li>
       ${b.limitableA2 && answers.license === 'A2' ? '<li>Limitación A2: unos 250 € aprox.</li>' : ''}
@@ -172,7 +169,10 @@ function card(b: Bike, i: number, score: number, price: number, secondHand: bool
     <div class="reasons">${reasons(b).map(r => `<p>✓ ${r}</p>`).join('')}</div>
     ${warnings(b).map(w => `<p class="warning">⚠ ${w}</p>`).join('')}
     <button class="fav" data-fav="${b.name}" aria-pressed="${fav}">${fav ? '★ Favorita' : '☆ Guardar favorita'}</button>
-    <button class="fav" data-vote="${b.name}">¿Te encaja? Votar</button>
+    <button class="fav vote-btn ${voted.has(b.name) ? 'voted' : ''}" data-vote="${b.name}" aria-pressed="${voted.has(b.name)}">¿Te encaja? ${voted.has(b.name) ? '✓ Votada' : 'Votar'}</button>
+    <button type="button" class="fav price-alert ${priceAlerts.has(b.name) ? 'voted' : ''}" data-price-alert="${b.name}" aria-pressed="${priceAlerts.has(b.name)}">${priceAlerts.has(b.name) ? '✓ Interés guardado localmente' : 'Avisarme si baja el precio'}</button>
+    <p class="note">Aviso de precio local en tu navegador, sin correo ni datos personales.</p>
+    <button type="button" class="fav report-error" data-report-error="${b.name}">Informar de un error</button>
     ${secondHand ? usedLinks(b.name) : dealerLink(b.name)}
   </article>`
 }
@@ -180,15 +180,15 @@ function compareTable(top: ReturnType<typeof scored>) {
   const best = {
     score: Math.max(...top.map(x => x.score)),
     price: Math.min(...top.map(x => x.price)),
-    monthly: Math.min(...top.map(x => monthlyCost(x.bike))),
+    consumption: Math.min(...top.map(x => consumption(x.bike))),
   }
   const cell = (value: string, isBest: boolean) => `<td class="${isBest ? 'best' : ''}">${value}${isBest ? ' <span class="badge">mejor</span>' : ''}</td>`
-  const row = (label: string, fn: (x: (typeof top)[number]) => string) => `<tr><th>${label}</th>${top.map(x => `<td>${fn(x)}</td>`).join('')}</tr>`
+  const row = (label: string, fn: (x: (typeof top)[number]) => string) => `<tr class="${compareSort === label.toLowerCase() ? 'sort-active' : ''}"><th><button type="button" class="sort-btn" data-sort="${label.toLowerCase()}" aria-pressed="${compareSort === label.toLowerCase()}">${label} ${compareSort === label.toLowerCase() ? '▼' : ''}</button></th>${top.map(x => `<td>${fn(x)}</td>`).join('')}</tr>`
   return `<section class="compare" aria-label="Comparativa"><h2>Comparativa</h2><div class="table-wrap"><table>
     <tr><th></th>${top.map((x, i) => `<td><span class="rank-chip">${i + 1}</span> <strong>${x.bike.name}</strong></td>`).join('')}</tr>
-    <tr><th>Encaje</th>${top.map(x => cell(`<span class="fitbar"><span style="width:${x.score}%"></span></span> ${x.score}%`, x.score === best.score)).join('')}</tr>
-    <tr><th>Precio</th>${top.map(x => cell(`${x.price.toLocaleString('es-ES')} €`, x.price === best.price)).join('')}</tr>
-    <tr><th>Coste mensual</th>${top.map(x => cell(`${monthlyCost(x.bike)} €/mes`, monthlyCost(x.bike) === best.monthly)).join('')}</tr>
+    <tr class="${compareSort === 'encaje' ? 'sort-active' : ''}"><th><button type="button" class="sort-btn" data-sort="encaje" aria-pressed="${compareSort === 'encaje'}">Encaje ${compareSort === 'encaje' ? '▼' : ''}</button></th>${top.map(x => cell(`<span class="fitbar"><span style="width:${x.score}%"></span></span> ${x.score}%`, x.score === best.score && top.filter(y => y.score === best.score).length === 1)).join('')}</tr>
+    <tr class="${compareSort === 'precio' ? 'sort-active' : ''}"><th><button type="button" class="sort-btn" data-sort="precio" aria-pressed="${compareSort === 'precio'}">Precio ${compareSort === 'precio' ? '▼' : ''}</button></th>${top.map(x => cell(`${x.price.toLocaleString('es-ES')} €`, x.price === best.price && top.filter(y => y.price === best.price).length === 1)).join('')}</tr>
+    <tr class="${compareSort === 'consumo' ? 'sort-active' : ''}"><th><button type="button" class="sort-btn" data-sort="consumo" aria-pressed="${compareSort === 'consumo'}">Consumo estimado ${compareSort === 'consumo' ? '▼' : ''}</button></th>${top.map(x => cell(`${consumption(x.bike).toFixed(1).replace('.', ',')} l/100 km`, consumption(x.bike) === best.consumption && top.filter(y => consumption(y.bike) === best.consumption).length === 1)).join('')}</tr>
     ${row('Potencia', x => `${x.bike.power} CV`)}
     ${row('Asiento', x => `${x.bike.seatCm} cm`)}
     ${row('Peso', x => `${x.bike.weightKg} kg`)}
@@ -219,13 +219,26 @@ async function loadPhotos() {
 }
 
 function bindFavorites(rerender: () => void) {
+  app.querySelectorAll<HTMLButtonElement>('[data-sort]').forEach(btn => btn.onclick = () => { compareSort = btn.dataset.sort!; rerender() })
+  app.querySelectorAll<HTMLButtonElement>('[data-price-alert]').forEach(btn => btn.onclick = async () => { const name = btn.dataset.priceAlert!; const active = !priceAlerts.has(name); if (active) priceAlerts.add(name); else priceAlerts.delete(name); localStorage.setItem('motoideal-price-alerts', JSON.stringify([...priceAlerts])); btn.classList.toggle('voted', active); btn.setAttribute('aria-pressed', String(active)); btn.textContent = active ? '✓ Interés guardado localmente' : 'Avisarme si baja el precio'; if (active) { try { await navigator.clipboard.writeText(`Me interesa ${name}: avísame si baja el precio.`) } catch {} } })
+  app.querySelectorAll<HTMLButtonElement>('[data-report-error]').forEach(btn => btn.onclick = async () => { const name = btn.dataset.reportError!; void saveAnonymous('reports', { model: name, lang: currentLang() }); try { await navigator.clipboard.writeText(`Error en ${name}: `) } catch {} btn.textContent = 'Aviso anónimo preparado para copiar' })
   app.querySelectorAll<HTMLButtonElement>('[data-vote]').forEach(btn => btn.addEventListener('click', async () => {
     const slug = btn.dataset.vote!.toLowerCase().replace(/[^a-z0-9]+/g, '-')
+    const name = btn.dataset.vote!
+    const nowVoted = !voted.has(name)
+    if (nowVoted) voted.add(name); else voted.delete(name)
+    localStorage.setItem('motoideal-voted', JSON.stringify([...voted]))
+    btn.classList.toggle('voted', nowVoted)
+    btn.setAttribute('aria-pressed', String(nowVoted))
+    btn.textContent = nowVoted ? '¿Te encaja? ✓ Votada' : '¿Te encaja? Votar'
+    if (!nowVoted || voteSent.has(name)) return
+    voteSent.add(name)
+    localStorage.setItem('motoideal-vote-sent', JSON.stringify([...voteSent]))
     try {
       const data = await (await fetch(`https://abacus.jasoncameron.dev/hit/motoideal-votos/${slug}`)).json()
-      void saveAnonymous('votes', { model: btn.dataset.vote! })
-      btn.textContent = `✓ Votada (${data.value} votos)`
-    } catch { btn.textContent = '✓ Votada' }
+      void saveAnonymous('votes', { model: name, lang: currentLang() })
+      btn.textContent = `¿Te encaja? ✓ Votada (${data.value} votos)`
+    } catch { btn.textContent = '¿Te encaja? ✓ Votada' }
   }))
   app.querySelectorAll<HTMLButtonElement>('[data-fav]').forEach(btn => btn.addEventListener('click', () => {
     const name = btn.dataset.fav!
@@ -240,10 +253,11 @@ function showResult(secondHand = answers.condition === 'Segunda mano', limit = 3
   if (!testSaved) {
     testSaved = true
     const topNames = scored(secondHand).slice(0, 3).map(r => r.bike.name).join(' | ')
-    void saveAnonymous('tests', { ...answers, budgetMin, budgetMax, top: topNames })
+    void saveAnonymous('tests', { ...answers, budgetMin, budgetMax, top: topNames, lang: currentLang() })
   }
   const all = scored(secondHand)
-  const top = all.slice(0, limit)
+  const top = sortedTop(all.slice(0, limit))
+  localStorage.setItem('motoideal-result', JSON.stringify({ answers, secondHand, limit, budgetMin, budgetMax, top: top.map(x => x.bike.name), savedAt: Date.now() }))
   const brands = ['Todas', ...new Set(bikes.map(b => b.name.split(' ')[0]))].sort()
   if (top.length < 3 && !secondHand) {
     app.innerHTML = `<main>
@@ -262,8 +276,10 @@ function showResult(secondHand = answers.condition === 'Segunda mano', limit = 3
     document.querySelector('#new')?.addEventListener('click', () => location.reload())
     return
   }
-  const shareUrl = `${location.origin}${location.pathname}?${new URLSearchParams(answers).toString()}`
-  const shareText = encodeURIComponent(`Mi top 3 en MotoIdeal: ${top.map(x => x.bike.name).join(', ')}. Haz tu test: ${shareUrl}`)
+  const shareUrl = location.origin + location.pathname + String.fromCharCode(63) + new URLSearchParams({ ...answers, lang: currentLang() }).toString()
+  const shareMessages: Record<string, [string, string]> = { es: ['Mi top 3 en MotoIdeal', 'Haz tu test'], en: ['My top 3 on MotoIdeal', 'Take your quiz'], fr: ['Mon top 3 sur MotoIdeal', 'Faites votre test'], pt: ['O meu top 3 no MotoIdeal', 'Faça o seu teste'], de: ['Meine Top 3 bei MotoIdeal', 'Mach deinen Test'], it: ['La mia top 3 su MotoIdeal', 'Fai il tuo test'] }
+  const shareMessage = shareMessages[currentLang()] ?? shareMessages.es
+  const shareText = encodeURIComponent(`${shareMessage[0]}: ${top.map(x => x.bike.name).join(', ')}. ${shareMessage[1]}: ${shareUrl}`)
   app.innerHTML = `<main>
     <h1>Tu top ${top.length}${secondHand ? ' de segunda mano' : ''}</h1>
     <label class="brand-filter">Marca <select id="brand">${brands.map(br => `<option ${br === brandFilter ? 'selected' : ''}>${br}</option>`).join('')}</select></label>
@@ -279,7 +295,7 @@ function showResult(secondHand = answers.condition === 'Segunda mano', limit = 3
       <button onclick="location.reload()">Repetir</button>
     </div>
     <p class="note">Precios y costes orientativos, revisados el ${DATA_UPDATED}.</p>
-    <footer class="note">Creado por José María Holgado Carrasco · Versión beta, en desarrollo</footer>
+    <footer class="note">Creado por José María Holgado Carrasco · Versión beta, en desarrollo</footer><p class="note">Privacidad: guardamos tus respuestas y votos de forma anónima, sin nombre ni correo, solo para mejorar las recomendaciones.</p>
   </main>`
   bindFavorites(() => showResult(secondHand, limit))
   document.querySelector('#back')?.addEventListener('click', () => { step = questions.length - 1; showQuestion() })
@@ -323,6 +339,17 @@ async function showCounter() {
   } catch { /* sin contador, la portada sigue igual */ }
 }
 
+const priceAlerts = new Set<string>(JSON.parse(localStorage.getItem('motoideal-price-alerts') ?? '[]'))
+const LANGS: Record<string, { flag: string; label: string; title: string; description: string }> = { es: { flag: '🇪🇸', label: 'Español', title: 'MotoIdeal · Tu moto ideal en 1 minuto', description: 'Encuentra tu moto ideal con un test rápido y anónimo.' }, en: { flag: '🇬🇧', label: 'English', title: 'MotoIdeal · Your ideal motorbike in 1 minute', description: 'Find your ideal motorbike with a quick anonymous quiz.' }, fr: { flag: '🇫🇷', label: 'Français', title: 'MotoIdeal · Votre moto idéale en 1 minute', description: 'Trouvez votre moto idéale avec un test rapide et anonyme.' }, pt: { flag: '🇵🇹', label: 'Português', title: 'MotoIdeal · A sua moto ideal em 1 minuto', description: 'Encontre a sua moto ideal com um teste rápido e anónimo.' }, de: { flag: '🇩🇪', label: 'Deutsch', title: 'MotoIdeal · Dein ideales Motorrad in 1 Minute', description: 'Finde dein ideales Motorrad mit einem schnellen anonymen Test.' }, it: { flag: '🇮🇹', label: 'Italiano', title: 'MotoIdeal · La tua moto ideale in 1 minuto', description: 'Trova la tua moto ideale con un test rapido e anonimo.' } }
+const I18N: Record<string, string[]> = { 'Tu moto ideal en 1 minuto': ['Your ideal motorbike in 1 minute', 'Votre moto idéale en 1 minute', 'A sua moto ideal em 1 minuto', 'Dein ideales Motorrad in 1 Minute', 'La tua moto ideale in 1 minuto'], 'Deja de mirar anuncios. Empieza por ti.': ['Stop scrolling adverts. Start with you.', 'Arrêtez de regarder les annonces. Commencez par vous.', 'Pare de ver anúncios. Comece por si.', 'Hör auf, Anzeigen zu durchsuchen. Fang bei dir an.', 'Smetti di guardare annunci. Parti da te.'], 'Empezar el test': ['Start', 'Commencer le test', 'Começar o teste', 'Test starten', 'Inizia il test'], 'moteros ya han hecho el test': ['riders have already taken the quiz', 'motards ont déjà fait le test', 'motociclistas já fizeram o teste', 'Motorradfahrer haben den Test schon gemacht', 'motociclisti hanno già fatto il test'], 'Buscar un modelo': ['Search a model', 'Rechercher un modèle', 'Procurar um modelo', 'Modell suchen', 'Cerca un modello'], 'Modelo': ['Model', 'Modèle', 'Modelo', 'Modell', 'Modello'], 'Comparar dos motos': ['Compare two motorbikes', 'Comparer deux motos', 'Comparar duas motos', 'Zwei Motorräder vergleichen', 'Confronta due moto'], 'Primera moto': ['First motorbike', 'Première moto', 'Primeira moto', 'Erstes Motorrad', 'Prima moto'], 'Segunda moto': ['Second motorbike', 'Deuxième moto', 'Segunda moto', 'Zweites Motorrad', 'Seconda moto'], 'Comparar': ['Compare', 'Comparer', 'Comparar', 'Vergleichen', 'Confronta'], 'Recuperar último resultado': ['Recover last result', 'Récupérer le dernier résultat', 'Recuperar último resultado', 'Letztes Ergebnis abrufen', 'Recupera ultimo risultato'], 'Sin resultados en el catálogo.': ['No results in the catalogue.', 'Aucun résultat dans le catalogue.', 'Sem resultados no catálogo.', 'Keine Treffer im Katalog.', 'Nessun risultato nel catalogo.'], 'Privacidad: guardamos tus respuestas y votos de forma anónima, sin nombre ni correo, solo para mejorar las recomendaciones.': ['Privacy: we store your answers and votes anonymously, with no name or email, only to improve recommendations.', 'Confidentialité : nous conservons vos réponses et votes de façon anonyme, sans nom ni e-mail, uniquement pour améliorer les recommandations.', 'Privacidade: guardamos as suas respostas e votos de forma anónima, sem nome nem e-mail, apenas para melhorar as recomendações.', 'Datenschutz: Wir speichern deine Antworten und Stimmen anonym, ohne Name oder E-Mail, nur zur Verbesserung der Empfehlungen.', 'Privacy: conserviamo le tue risposte e i voti in modo anonimo, senza nome né e-mail, solo per migliorare i consigli.'], 'Creado por': ['Created by', 'Créé par', 'Criado por', 'Erstellt von', 'Creato da'], 'Versión beta, en desarrollo': ['Beta version, in development', 'Version bêta, en développement', 'Versão beta, em desenvolvimento', 'Beta-Version, in Entwicklung', 'Versione beta, in sviluppo'], 'Paso': ['Step', 'Étape', 'Passo', 'Schritt', 'Passo'], 'Desde': ['From', 'De', 'Desde', 'Von', 'Da'], 'Hasta': ['To', 'À', 'Até', 'Bis', 'A'], 'Enlace copiado': ['Link copied', 'Lien copié', 'Ligação copiada', 'Link kopiert', 'Link copiato'], 'Atrás': ['Back', 'Retour', 'Voltar', 'Zurück', 'Indietro'], 'Siguiente': ['Next', 'Suivant', 'Seguinte', 'Weiter', 'Avanti'], 'Ver resultados': ['See results', 'Voir les résultats', 'Ver resultados', 'Ergebnisse ansehen', 'Vedi risultati'], '¿Qué carnet tienes?': ['Which licence do you have?', 'Quel permis avez-vous ?', 'Que carta tem?', 'Welchen Führerschein hast du?', 'Che patente hai?'], '¿Cuánta experiencia tienes?': ['How much experience do you have?', 'Quelle expérience avez-vous ?', 'Quanta experiência tem?', 'Wie viel Erfahrung hast du?', 'Quanta esperienza hai?'], '¿Cuánto mides?': ['How tall are you?', 'Combien mesurez-vous ?', 'Quanto mede?', 'Wie groß bist du?', 'Quanto sei alto?'], '¿Qué uso le vas a dar?': ['What will you use it for?', 'Quel usage en ferez-vous ?', 'Que uso lhe vai dar?', 'Wofür wirst du es nutzen?', 'Che uso ne farai?'], '¿Cuántos kilómetros al año?': ['How many kilometres a year?', 'Combien de kilomètres par an ?', 'Quantos quilómetros por ano?', 'Wie viele Kilometer pro Jahr?', 'Quanti chilometri all’anno?'], '¿Presupuesto?': ['Budget?', 'Budget ?', 'Orçamento?', 'Budget?', 'Budget?'], '¿Nueva o de segunda mano?': ['New or used?', 'Neuve ou d’occasion ?', 'Nova ou usada?', 'Neu oder gebraucht?', 'Nuova o usata?'], '¿Irás con acompañante?': ['Will you ride with a passenger?', 'Roulerez-vous avec un passager ?', 'Vai andar com acompanhante?', 'Fährst du mit Beifahrer?', 'Andrai con un passeggero?'], '¿Qué cilindrada prefieres?': ['Which engine size do you prefer?', 'Quelle cylindrée préférez-vous ?', 'Que cilindrada prefere?', 'Welchen Hubraum bevorzugst du?', 'Che cilindrata preferisci?'], '¿Necesitas maletas o baúl?': ['Do you need panniers or a top box?', 'Avez-vous besoin de valises ou d’un top-case ?', 'Precisa de malas ou top case?', 'Brauchst du Koffer oder Topcase?', 'Hai bisogno di borse o bauletto?'], 'B (coche)': ['B (car)', 'B (voiture)', 'B (carro)', 'B (Auto)', 'B (auto)'], 'Empiezo ahora': ['Just starting', 'Je débute', 'Estou a começar', 'Ich fange gerade an', 'Sto iniziando ora'], '1 a 3 años': ['1 to 3 years', '1 à 3 ans', '1 a 3 anos', '1 bis 3 Jahre', 'Da 1 a 3 anni'], 'Más de 3 años': ['More than 3 years', 'Plus de 3 ans', 'Mais de 3 anos', 'Mehr als 3 Jahre', 'Più di 3 anni'], 'Ciudad': ['City', 'Ville', 'Cidade', 'Stadt', 'Città'], 'Viajes': ['Trips', 'Voyages', 'Viagens', 'Reisen', 'Viaggi'], 'Campo': ['Off-road', 'Tout-terrain', 'Campo', 'Gelände', 'Fuoristrada'], 'Carretera': ['Road', 'Route', 'Estrada', 'Straße', 'Strada'], 'Mixto': ['Mixed', 'Mixte', 'Misto', 'Gemischt', 'Misto'], 'Nueva': ['New', 'Neuve', 'Nova', 'Neu', 'Nuova'], 'Segunda mano': ['Used', 'Occasion', 'Usada', 'Gebraucht', 'Usata'], 'Me da igual': ['Either', 'Peu importe', 'Tanto faz', 'Egal', 'Indifferente'], 'Solo': ['Solo', 'Seul', 'Sozinho', 'Alleine', 'Da solo'], 'Con acompañante': ['With a passenger', 'Avec passager', 'Com acompanhante', 'Mit Beifahrer', 'Con passeggero'], 'Sí, segunda mano': ['Yes, used', 'Oui, occasion', 'Sim, usada', 'Ja, gebraucht', 'Sì, usata'], 'No, la prefiero estrenar': ['No, I prefer brand new', 'Non, je la préfère neuve', 'Não, prefiro nova', 'Nein, lieber neu', 'No, la preferisco nuova'], 'Sí': ['Yes', 'Oui', 'Sim', 'Ja', 'Sì'], 'No': ['No', 'Non', 'Não', 'Nein', 'No'], 'Con ese presupuesto, nueva solo hay 1': ['With that budget, there is only 1 new one', 'Avec ce budget, il n’y en a qu’une neuve', 'Com esse orçamento, nova só há 1', 'Mit diesem Budget gibt es nur 1 neue', 'Con quel budget, nuova ce n’è solo 1'], 'Con ese presupuesto, nuevas solo hay': ['With that budget, there are only this many new ones:', 'Avec ce budget, en neuves il n’y en a que', 'Com esse orçamento, novas só há', 'Mit diesem Budget gibt es nur so viele neue:', 'Con quel budget, nuove ce ne sono solo'], '¿Quieres que busque también de segunda mano? Ahí seguro que hay más.': ['Shall I also look at used ones? There will surely be more.', 'Voulez-vous que je cherche aussi en occasion ? Il y en aura sûrement plus.', 'Quer que procure também usadas? Certamente há mais.', 'Soll ich auch gebrauchte suchen? Da gibt es sicher mehr.', 'Vuoi che cerchi anche usate? Sicuramente ce ne sono di più.'], 'Marca': ['Brand', 'Marque', 'Marca', 'Marke', 'Marca'], 'Todas': ['All', 'Toutes', 'Todas', 'Alle', 'Tutte'], 'Tu top': ['Your top', 'Votre top', 'O seu top', 'Deine Top', 'La tua top'], 'de segunda mano': ['used', 'd’occasion', 'usadas', 'gebraucht', 'usate'], 'Comparativa': ['Comparison', 'Comparatif', 'Comparativo', 'Vergleich', 'Confronto'], 'Encaje': ['Fit', 'Adéquation', 'Adequação', 'Passung', 'Compatibilità'], 'Precio': ['Price', 'Prix', 'Preço', 'Preis', 'Prezzo'], 'Consumo estimado': ['Estimated consumption', 'Consommation estimée', 'Consumo estimado', 'Geschätzter Verbrauch', 'Consumo stimato'], 'Potencia': ['Power', 'Puissance', 'Potência', 'Leistung', 'Potenza'], 'Asiento': ['Seat', 'Selle', 'Assento', 'Sitz', 'Sella'], 'Peso': ['Weight', 'Poids', 'Peso', 'Gewicht', 'Peso'], 'Mantenimiento': ['Maintenance', 'Entretien', 'Manutenção', 'Wartung', 'Manutenzione'], 'mejor': ['best', 'meilleur', 'melhor', 'beste', 'migliore'], '¿Te encaja? ✓ Votada': ['Does it fit you? ✓ Voted', 'Elle vous convient ? ✓ Votée', 'Serve para si? ✓ Votada', 'Passt sie zu dir? ✓ Gewählt', 'Fa per te? ✓ Votata'], '¿Te encaja? Votar': ['Does it fit you? Vote', 'Elle vous convient ? Voter', 'Serve para si? Votar', 'Passt sie zu dir? Abstimmen', 'Fa per te? Vota'], 'Avisarme si baja el precio': ['Tell me if the price drops', 'Me prévenir si le prix baisse', 'Avisar-me se o preço baixar', 'Mich informieren, wenn der Preis sinkt', 'Avvisami se il prezzo scende'], '✓ Interés guardado localmente': ['✓ Interest saved locally', '✓ Intérêt enregistré localement', '✓ Interesse guardado localmente', '✓ Interesse lokal gespeichert', '✓ Interesse salvato localmente'], 'Aviso de precio local en tu navegador, sin correo ni datos personales.': ['Price alert stored locally in your browser, with no email or personal data.', 'Alerte prix locale dans votre navigateur, sans e-mail ni données personnelles.', 'Aviso de preço local no seu navegador, sem e-mail nem dados pessoais.', 'Preisalarm lokal in deinem Browser, ohne E-Mail oder persönliche Daten.', 'Avviso prezzo locale nel browser, senza e-mail né dati personali.'], 'Informar de un error': ['Report an error', 'Signaler une erreur', 'Reportar um erro', 'Fehler melden', 'Segnala un errore'], 'Aviso anónimo preparado para copiar': ['Anonymous report ready to copy', 'Signalement anonyme prêt à copier', 'Aviso anónimo pronto para copiar', 'Anonyme Meldung zum Kopieren bereit', 'Segnalazione anonima pronta da copiare'], 'Costes y detalles': ['Costs and details', 'Coûts et détails', 'Custos e detalhes', 'Kosten und Details', 'Costi e dettagli'], 'Seguro': ['Insurance', 'Assurance', 'Seguro', 'Versicherung', 'Assicurazione'], 'Revisión': ['Service', 'Révision', 'Revisão', 'Inspektion', 'Tagliando'], 'Equipamiento': ['Equipment', 'Équipement', 'Equipamento', 'Ausrüstung', 'Equipaggiamento'], 'Limitable a A2': ['Can be restricted to A2', 'Bridable en A2', 'Limitável a A2', 'Auf A2 drosselbar', 'Depotenziabile ad A2'], 'Guardar favorita': ['Save favourite', 'Enregistrer en favori', 'Guardar favorita', 'Als Favorit speichern', 'Salva preferita'], 'Favorita': ['Favourite', 'Favori', 'Favorita', 'Favorit', 'Preferita'], 'Compartir por WhatsApp': ['Share on WhatsApp', 'Partager sur WhatsApp', 'Partilhar no WhatsApp', 'Per WhatsApp teilen', 'Condividi su WhatsApp'], 'Copiar enlace de mi resultado': ['Copy my result link', 'Copier le lien de mon résultat', 'Copiar ligação do meu resultado', 'Link zu meinem Ergebnis kopieren', 'Copia link del mio risultato'], 'Descargar imagen de mi top 3': ['Download image of my top 3', 'Télécharger l’image de mon top 3', 'Transferir imagem do meu top 3', 'Bild meiner Top 3 herunterladen', 'Scarica immagine della mia top 3'], 'Rutas en moto cerca de ti': ['Motorbike routes near you', 'Itinéraires moto près de chez vous', 'Rotas de moto perto de si', 'Motorradrouten in deiner Nähe', 'Itinerari in moto vicino a te'], 'Ver más opciones': ['See more options', 'Voir plus d’options', 'Ver mais opções', 'Mehr Optionen ansehen', 'Vedi altre opzioni'], 'Repetir': ['Start again', 'Recommencer', 'Repetir', 'Wiederholen', 'Ripeti'], 'Precios y costes orientativos, revisados el': ['Indicative prices and costs, checked on', 'Prix et coûts indicatifs, vérifiés le', 'Preços e custos orientativos, revistos em', 'Richtpreise und -kosten, geprüft am', 'Prezzi e costi indicativi, verificati il'], 'votos': ['votes', 'votes', 'votos', 'Stimmen', 'voti'], '/año': ['/year', '/an', '/ano', '/Jahr', '/anno'], 'Idioma': ['Language', 'Langue', 'Idioma', 'Sprache', 'Lingua'] }
+function currentLang() { const fromUrl = new URLSearchParams(location.search).get('lang'); if (fromUrl && LANGS[fromUrl]) return fromUrl; const saved = localStorage.getItem('motoideal-lang'); if (saved && LANGS[saved]) return saved; const browserLang = (navigator.language || 'es').slice(0, 2).toLowerCase(); return LANGS[browserLang] ? browserLang : 'es' }
+function translateText(text: string, lang: string) { if (lang === 'es') return text; const index = ['en', 'fr', 'pt', 'de', 'it'].indexOf(lang); let out = text; Object.keys(I18N).sort((a, b) => b.length - a.length).forEach(key => { out = out.split(key).join(I18N[key][index]) }); if (lang === 'en') { out = out.replace(/(\d+),(\d) l\/100 km/g, (_m, a, b) => `${Math.round(235.214 / Number(`${a}.${b}`))} mpg`); out = out.replace(/(\d+) cm/g, (_m, cm) => `${(Number(cm) / 2.54).toFixed(1)} in`); out = out.replace(/(\d[\d.]*) km/g, (_m, km) => `${Math.round(Number(String(km).replaceAll('.', '')) * 0.621371)} mi`) } return out }
+function initLanguage() { const lang = currentLang(); localStorage.setItem('motoideal-lang', lang); document.documentElement.lang = lang; document.title = LANGS[lang].title; const setMeta = (selector: string, value: string) => { const meta = document.querySelector<HTMLMetaElement>(selector); if (meta) meta.content = value }; setMeta('meta[name="description"]', LANGS[lang].description); setMeta('meta[property="og:title"]', LANGS[lang].title); setMeta('meta[property="og:description"]', LANGS[lang].description); if (!document.querySelector('.lang-picker')) { const picker = document.createElement('div'); picker.className = 'lang-picker'; picker.innerHTML = `<button type="button" class="lang-toggle" aria-label="Idioma" aria-expanded="false">${LANGS[lang].flag} ${lang.toUpperCase()}</button><div class="lang-menu" hidden>${Object.entries(LANGS).map(([code, item]) => `<button type="button" data-lang-choice="${code}">${item.flag} ${item.label}</button>`).join('')}</div>`; document.body.appendChild(picker); const toggle = picker.querySelector<HTMLButtonElement>('.lang-toggle')!; const menu = picker.querySelector<HTMLElement>('.lang-menu')!; toggle.onclick = () => { menu.hidden = !menu.hidden; toggle.setAttribute('aria-expanded', String(!menu.hidden)) }; picker.querySelectorAll<HTMLButtonElement>('[data-lang-choice]').forEach(btn => btn.onclick = () => { const chosen = btn.dataset.langChoice!; localStorage.setItem('motoideal-lang', chosen); location.search = `?lang=${chosen}` }) } if (lang === 'es') return; let translating = false; const translateNode = (root: Node) => { const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); const nodes: Text[] = []; while (walker.nextNode()) nodes.push(walker.currentNode as Text); nodes.forEach(node => { if (node.parentElement?.closest('.lang-picker')) return; const next = translateText(node.textContent ?? '', lang); if (next !== node.textContent) node.textContent = next }); if (root instanceof Element) root.querySelectorAll('[placeholder], [aria-label], [title]').forEach(el => { if (el.closest('.lang-picker')) return; ['placeholder', 'aria-label', 'title'].forEach(attr => { const value = el.getAttribute(attr); if (value) el.setAttribute(attr, translateText(value, lang)) }) }) }; const run = () => { if (translating) return; translating = true; translateNode(document.body); translating = false }; run(); new MutationObserver(run).observe(document.body, { childList: true, subtree: true, characterData: true }) }
+function bikeOptions() { return bikes.map(b => `<option value="${b.name}">${b.name}</option>`).join('') }
+function manualCompareHtml(aName: string, bName: string) { const chosen = [bikes.find(b => b.name === aName) ?? bikes[0], bikes.find(b => b.name === bName) ?? bikes[1]]; const row = (label: string, fn: (b: (typeof chosen)[number]) => string) => `<tr><th>${label}</th>${chosen.map(b => `<td>${fn(b)}</td>`).join('')}</tr>`; return `<table class="compare"><tr><th></th>${chosen.map(b => `<th>${b.name}</th>`).join('')}</tr>${row('Precio', b => `${b.price.toLocaleString('es-ES')} €`)}${row('Consumo estimado', b => `${consumption(b).toFixed(1).replace('.', ',')} l/100 km`)}${row('Potencia', b => `${b.power} CV`)}${row('Peso', b => `${b.weightKg} kg`)}${row('Asiento', b => `${b.seatCm} cm`)}${row('Mantenimiento', b => `${b.maintenanceYear.toLocaleString('es-ES')} €/año`)}</table>` }
+function homeTools() { return `<section class="tools"><h2>Buscar un modelo</h2><label>Modelo<input id="model-search" type="search" placeholder="Ej. Honda CB125F"></label><div id="model-results" class="model-results"></div><h2>Comparar dos motos</h2><label>Primera moto<select id="compare-a">${bikeOptions()}</select></label><label>Segunda moto<select id="compare-b">${bikeOptions()}</select></label><button type="button" id="manual-compare">Comparar</button><div id="manual-compare-result"></div>${localStorage.getItem('motoideal-result') ? '<button type="button" id="recover-result">Recuperar último resultado</button>' : ''}</section>` }
+function bindHomeTools() { const search = document.querySelector<HTMLInputElement>('#model-search'); const results = document.querySelector<HTMLElement>('#model-results'); const normalise = (value: string) => value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); search?.addEventListener('input', () => { const query = normalise(search.value.trim()); if (!results) return; if (!query) { results.innerHTML = ''; return } const found = bikes.filter(b => normalise(b.name).includes(query)).slice(0, 8); results.innerHTML = found.length ? found.map(b => `<button type="button" class="model-result" data-model="${b.name}">${b.name} · ${b.price.toLocaleString('es-ES')} € · Consumo estimado: ${consumption(b).toFixed(1).replace('.', ',')} l/100 km</button>`).join('') : '<p>Sin resultados en el catálogo.</p>'; results.querySelectorAll<HTMLButtonElement>('[data-model]').forEach(btn => btn.onclick = () => { const select = document.querySelector<HTMLSelectElement>('#compare-a'); if (select) select.value = btn.dataset.model! }) }); document.querySelector('#manual-compare')?.addEventListener('click', () => { const a = document.querySelector<HTMLSelectElement>('#compare-a')?.value ?? ''; const b = document.querySelector<HTMLSelectElement>('#compare-b')?.value ?? ''; const target = document.querySelector<HTMLElement>('#manual-compare-result'); if (target) target.innerHTML = manualCompareHtml(a, b) }); document.querySelector('#recover-result')?.addEventListener('click', () => { try { const saved = JSON.parse(localStorage.getItem('motoideal-result') ?? 'null'); if (saved?.answers) { Object.assign(answers, saved.answers); if (typeof saved.budgetMin === 'number') budgetMin = saved.budgetMin; if (typeof saved.budgetMax === 'number') budgetMax = saved.budgetMax; showResult(saved.secondHand, saved.limit ?? 3) } } catch {} }) }
+initLanguage()
 const params = new URLSearchParams(location.search)
 if (questions.every(q => params.get(q.id))) {
   questions.forEach(q => (answers[q.id] = params.get(q.id)!))
@@ -334,9 +361,11 @@ if (questions.every(q => params.get(q.id))) {
     <p class="claim">Tu moto ideal en 1 minuto</p>
     <p>Deja de mirar anuncios. Empieza por ti.</p>
     <button id="start">Empezar el test</button>
+    ${homeTools()}
     <p id="counter" class="note"></p>
-    <footer class="note">Creado por José María Holgado Carrasco · Versión beta, en desarrollo</footer>
+    <footer class="note">Creado por José María Holgado Carrasco · Versión beta, en desarrollo</footer><p class="note">Privacidad: guardamos tus respuestas y votos de forma anónima, sin nombre ni correo, solo para mejorar las recomendaciones.</p>
   </main>`
   document.querySelector('#start')?.addEventListener('click', showQuestion)
+  bindHomeTools()
   void showCounter()
 }
