@@ -143,3 +143,24 @@ test('descatalogados: en segunda mano salen marcados, en nueva y me da igual no'
   await page.getByLabel(/Marca/).selectOption('BMW')
   await expect(page.locator('.card .used-only')).toHaveCount(0)
 })
+
+
+
+test('filtro de estilo en resultados, combinado con marca y ver más', async ({ page }) => {
+  const motoideal = new MotoIdealPage(page)
+  await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85', 'Mixto', '8.000 a 15.000', 'Más de 12.000 €', 'Nueva', 'Solo', 'Me da igual', 'No'])
+  await expect(page.getByRole('button', { name: 'Enduro', exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Enduro', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Enduro', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+  expect(overflow).toBeLessThanOrEqual(1)
+  await expect(page.locator('.card')).toHaveCount(3)
+  await expect(page.locator('.card').first()).toContainText(/enduro|supermotard|motocross|trial/i)
+  await page.getByLabel(/Marca/).selectOption('KTM')
+  await expect(page.locator('.card h2').first()).toContainText('KTM')
+  await expect(page.getByRole('button', { name: 'Enduro', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  const more = page.getByRole('button', { name: 'Ver más opciones' })
+  if (await more.count()) { await more.click(); expect(await page.locator('.card').count()).toBeGreaterThan(3) }
+  await page.getByRole('button', { name: 'Todos', exact: true }).click()
+  await expect(page.locator('.card')).toHaveCount(3)
+})
