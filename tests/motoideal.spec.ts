@@ -526,7 +526,7 @@ test('frases cortas en cada opción del test, en los 6 idiomas', async ({ page }
 test('costes: flecha circular centrada con el título y pegada al margen derecho interior en móvil', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   const motoideal = new MotoIdealPage(page)
-  await motoideal.completeTest(['B', 'Empiezo ahora', 'Menos de 90 km/h', 'Ciudad', 'Hasta 3.000 €', 'Nueva', 'Solo', '125', 'No'])
+  await motoideal.completeTest(['B', 'Empiezo ahora', '1,65 a 1,75', 'Ciudad', '3.000 a 8.000', '3.000 a 7.000 €', 'Nueva', 'Solo', '125', 'Sí'])
   const summary = page.locator('.card .more-info summary').first()
   await expect(summary).toBeVisible()
   const alignment = await summary.evaluate((el) => {
