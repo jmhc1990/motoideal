@@ -18,7 +18,7 @@ Tu moto ideal en 1 minuto: carnet, experiencia, altura, uso, presupuesto y kiló
 
 - Top 3 de motos que encajan contigo, con porcentaje de encaje y motivos.
 - Nunca recomienda motos fuera de tu presupuesto ni de tu carnet (regla A2: limitable solo si la potencia original no supera 95 CV).
-- Coste mensual estimado: gasolina, seguro y mantenimiento según tus kilómetros al año.
+- Consumo estimado según cilindrada, sin coste mensual. Privacidad anónima, voto interruptor, buscador, comparativa manual y ordenable, resultado guardado, aviso de precio local, informe de error e idiomas (es, en, fr, pt, de, it).
 - Comparativa visual con el mejor valor destacado.
 - Botón «Ver más opciones» para ampliar el resultado de 3 en 3.
 - Fotos de los modelos, favoritas guardadas y compartir por WhatsApp.
@@ -39,7 +39,7 @@ Vite, TypeScript y Playwright con Page Object Model. CI con GitHub Actions: test
 | Carnet B: nunca recomienda motos de más de 15 CV | ✅ PASS |
 | Presupuesto bajo: pregunta segunda mano en vez de pasarse | ✅ PASS |
 | Cada moto del top 3 nueva tiene enlace a concesionario y no de segunda mano | ✅ PASS |
-| Resultado con comparativa, coste mensual y motivos | ✅ PASS |
+| Resultado con comparativa, consumo estimado y motivos | ✅ PASS |
 | Botón «Atrás» vuelve al paso anterior | ✅ PASS |
 | Segunda mano directa desde el paso 7 | ✅ PASS |
 | Ver más opciones amplía el resultado | ✅ PASS |
