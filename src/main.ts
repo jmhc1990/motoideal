@@ -322,8 +322,6 @@ function showResult(secondHand = answers.condition === 'Segunda mano', limit = 3
     ${kitBlock()}
     <div class="options">
       <a class="button" data-event="share-whatsapp" data-model="${top[0]?.bike.name ?? ''}" target="_blank" rel="noopener" href="https://wa.me/?text=${shareText}">Compartir por WhatsApp</a>
-      <button id="copy">Copiar enlace de mi resultado</button>
-      <button id="image">Descargar imagen de mi top 3</button>
       <a class="button" target="_blank" rel="noopener" href="https://www.google.com/search?q=rutas+en+moto+cerca+de+mi">Rutas en moto cerca de ti</a>
       ${all.length > limit ? '<button id="more">Ver más opciones</button>' : ''}
       <button id="back" class="back">← Atrás</button>
@@ -337,21 +335,6 @@ function showResult(secondHand = answers.condition === 'Segunda mano', limit = 3
   void loadPhotos()
   document.querySelector('#more')?.addEventListener('click', () => showResult(secondHand, limit + 3))
   document.querySelector('#brand')?.addEventListener('change', e => { brandFilter = (e.target as HTMLSelectElement).value; showResult(secondHand) })
-  document.querySelector('#image')?.addEventListener('click', () => {
-    const canvas = document.createElement('canvas'); canvas.width = 1080; canvas.height = 1350
-    const ctx = canvas.getContext('2d')!
-    ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, 1080, 1350)
-    ctx.fillStyle = '#f97316'; ctx.font = '900 90px system-ui'; ctx.fillText('MotoIdeal', 70, 150)
-    ctx.fillStyle = '#f8fafc'; ctx.font = '700 54px system-ui'; ctx.fillText('Mi top 3', 70, 260)
-    ctx.font = '48px system-ui'
-    top.slice(0, 3).forEach((x, i) => ctx.fillText(`${i + 1}. ${x.bike.name} · ${x.score}%`, 70, 400 + i * 110))
-    ctx.fillStyle = '#94a3b8'; ctx.font = '36px system-ui'; ctx.fillText('jmhc1990.github.io/motoideal', 70, 1250)
-    const a = document.createElement('a'); a.download = 'mi-top3-motoideal.png'; a.href = canvas.toDataURL('image/png'); a.click()
-  })
-  document.querySelector('#copy')?.addEventListener('click', async () => {
-    await navigator.clipboard.writeText(shareUrl)
-    document.querySelector('#copy')!.textContent = 'Enlace copiado'
-  })
 }
 
 const COUNTER_URL = 'https://abacus.jasoncameron.dev'
