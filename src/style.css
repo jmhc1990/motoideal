@@ -374,3 +374,9 @@ main{animation:none}
 .compare-table tbody th, .compare-table .compare-group th { text-align: left; }
 #manual-compare-result .compare-check input { width: 22px; height: 22px; flex: 0 0 auto; }
 #manual-compare-result .compare-controls { margin-top: 14px; }
+
+/* Margen de seguridad CI: Mantenimiento lejos del borde de la primera celda */
+@media (max-width: 640px) {
+  .compare-col-label { width: 36%; }
+  .compare-table tbody th { font-size: .70rem; padding: 11px 6px; }
+}
