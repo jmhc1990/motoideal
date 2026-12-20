@@ -944,7 +944,7 @@ html[data-theme="light"] .options button:not(.pressed):hover{background:rgba(255
 /* ===== Revision PC + SEO visual (2026-12-20) ===== */
 .lang-picker button{min-width:44px;text-align:center;font-weight:700;letter-spacing:.04em}
 h1,h2{text-wrap:balance}
-html[lang="es"] .hero-title::first-letter{margin-right:.14em;color:#f97316}
+html[lang="es"] .hero-title::first-letter{margin-right:0;color:#f97316}
 .hero-title{letter-spacing:-.02em}
 html[lang="es"] main:has(> .progress) h1::first-letter{margin-right:.1em;color:#f97316}
 #start,.hero-start{animation:startPulse 2.4s ease-in-out infinite}
@@ -978,3 +978,4 @@ html[lang="es"] main:has(> .progress) h1::first-letter{margin-right:.1em;color:#
 .home{background-image:linear-gradient(90deg,rgba(15,23,42,.88) 0%,rgba(15,23,42,.62) 46%,rgba(15,23,42,.14) 78%),linear-gradient(rgba(15,23,42,.06),rgba(15,23,42,.38)),url("../hero.webp");background-position:center,center,72% 12%;background-size:cover,cover,132% auto;background-repeat:no-repeat}
 @media (max-width:760px){.home{background-position:center,center,68% 8%;background-size:cover,cover,auto 122%}}
 @media (max-width:760px){.home{background-image:linear-gradient(180deg,rgba(15,23,42,.72) 0%,rgba(15,23,42,.42) 52%,rgba(15,23,42,.68) 100%),linear-gradient(rgba(15,23,42,.05),rgba(15,23,42,.25)),url("../hero.webp");background-position:center,center,70% 18%;background-size:cover,cover,cover}}
+html[lang="es"] .hero-title{letter-spacing:-.01em}
