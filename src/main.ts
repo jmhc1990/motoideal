@@ -113,14 +113,13 @@ function showQuestion() {
   }))
 }
 
-// Silueta por familia cuando no hay foto verificada. Fondo uniforme azul
-// noche/naranja, el mismo para todas las tarjetas (foto entera, sin recortar).
-function silhouette(family: string) {
-  const label = family === 'Scooter' ? 'Scooter' : family
-  return `<div class="silhouette" role="img" aria-label="Silueta ${label}, imagen no disponible">
-    <svg viewBox="0 0 320 180" aria-hidden="true"><circle cx="72" cy="132" r="34"/><circle cx="248" cy="132" r="34"/>
-    <path d="M72 132 L128 78 L188 78 L248 132 M128 78 L104 132 M188 78 L214 52 L238 52 M104 64 L150 64 L176 84 L128 96 Z"/></svg>
-    <span class="no-photo">Imagen no disponible</span></div>`
+// Sin foto verificada: silueta aprobada por Jose (naranja/azul, sin piloto), recortada sin etiqueta.
+const SIL_FILE: Record<string,string> = { Trail:'trail', Naked:'naked', Scooter:'scooter', Custom:'custom', Deportiva:'deportiva', Touring:'touring', Enduro:'enduro', 'Clásica':'clasica' }
+function noPhotoPlaceholder(style: string) {
+  const file = SIL_FILE[style] ?? 'naked'
+  return `<div class="sil-black" data-style="${style}" role="img" aria-label="Imagen no disponible, ${style}">
+    <img class="sil-img" src="/siluetas/${file}.webp" alt="" loading="lazy" />
+    <span class="sil-black-label">Imagen no disponible · ${style}</span></div>`
 }
 function fichaLink(name: string) {
   const q = encodeURIComponent(`site:motofichas.com ${name}`)
@@ -128,7 +127,7 @@ function fichaLink(name: string) {
 }
 function photoHtml(b: Bike) {
   const photo = verifiedPhotos[b.name]
-  if (!photo) return `<div class="photo" data-model="${b.name}">${silhouette(b.family)}</div>`
+  if (!photo) return `<div class="photo" data-model="${b.name}">${noPhotoPlaceholder(styleOf(b))}</div>`
   return `<div class="photo has-photo bg-${photo.bg ?? 'noche'}" data-model="${b.name}"><img src="${photo.file}" alt="${b.name}" loading="lazy" />
     <a class="photo-credit" href="${photo.sourceUrl}" target="_blank" rel="noopener noreferrer">Foto: ${photo.author} · ${photo.license}</a></div>`
 }
