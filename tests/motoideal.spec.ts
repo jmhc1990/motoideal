@@ -128,3 +128,18 @@ test('kit cambia según uso ciudad', async ({ page }) => {
   await expect(page.locator('.kit')).toContainText('Antirrobo de disco con alarma')
   await expect(page.locator('.kit')).toContainText('94,90 €')
 })
+
+test('descatalogados: en segunda mano salen marcados, en nueva y me da igual no', async ({ page }) => {
+  const motoideal = new MotoIdealPage(page)
+  await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85', 'Viajes', '8.000 a 15.000', 'Más de 12.000 €', 'Segunda mano', 'Con acompañante', 'Más de 900', 'Sí'])
+  await page.getByLabel(/Marca/).selectOption('BMW')
+  await expect(page.locator('.card .used-only').first()).toHaveText('Solo segunda mano')
+  await expect(page.locator('.card h2', { hasText: 'BMW R 1250 GS' }).first()).toBeVisible()
+  await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85', 'Viajes', '8.000 a 15.000', 'Más de 12.000 €', 'Nueva', 'Con acompañante', 'Más de 900', 'Sí'])
+  await page.getByLabel(/Marca/).selectOption('BMW')
+  await expect(page.locator('.card .used-only')).toHaveCount(0)
+  await expect(page.locator('.card h2', { hasText: 'BMW R 1250 GS' })).toHaveCount(0)
+  await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85', 'Viajes', '8.000 a 15.000', 'Más de 12.000 €', 'Me da igual', 'Con acompañante', 'Más de 900', 'Sí'])
+  await page.getByLabel(/Marca/).selectOption('BMW')
+  await expect(page.locator('.card .used-only')).toHaveCount(0)
+})
