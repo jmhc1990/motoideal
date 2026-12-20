@@ -1,6 +1,8 @@
 import { test, expect } from '@playwright/test'
 import { MotoIdealPage } from './pages/MotoIdealPage'
 
+test.use({ locale: 'es-ES' })
+
 test('inicio: tu moto ideal en 1 minuto', async ({ page }) => {
   const motoideal = new MotoIdealPage(page)
   await motoideal.goto()
