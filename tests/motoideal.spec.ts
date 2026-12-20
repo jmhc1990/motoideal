@@ -552,3 +552,28 @@ test('costes: flecha circular centrada con el título y pegada al margen derecho
   expect(alignment.rightGap).toBeLessThanOrEqual(1)
   expect(alignment.leftGap).toBeLessThanOrEqual(1)
 })
+
+test('portada: chips compactos en una fila en móvil y PC, día y noche', async ({ page }) => {
+  const motoideal = new MotoIdealPage(page)
+  for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 800 }]) {
+    await page.setViewportSize(viewport)
+    await motoideal.goto()
+    for (const theme of ['dark', 'light']) {
+      await page.evaluate((value) => { document.documentElement.dataset.theme = value }, theme)
+      const chips = page.locator('.hero-chips li')
+      await expect(chips).toHaveCount(3)
+      await expect(chips.nth(0)).toHaveText('1 min')
+      await expect(chips.nth(1)).toHaveText(/1\.052 modelos/)
+      await expect(chips.nth(2)).toHaveText(/62 marcas/)
+      await expect(page.locator('.hero-chips')).not.toContainText('Top 3')
+      const boxes = []
+      for (let i = 0; i < 3; i++) boxes.push(await chips.nth(i).boundingBox())
+      expect(boxes.every(Boolean)).toBe(true)
+      const tops = boxes.map((box) => box!.y)
+      expect(Math.max(...tops) - Math.min(...tops)).toBeLessThanOrEqual(1)
+      expect(Math.max(...boxes.map((box) => box!.height))).toBeLessThanOrEqual(40)
+      const row = await page.locator('.hero-chips').boundingBox()
+      expect(row!.width).toBeLessThanOrEqual(viewport.width)
+    }
+  }
+})
