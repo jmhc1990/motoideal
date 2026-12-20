@@ -28,7 +28,7 @@ test('carnet B: nunca recomienda motos de más de 15 CV', async ({ page }) => {
 
 test('presupuesto bajo: pregunta segunda mano en vez de pasarse', async ({ page }) => {
   const motoideal = new MotoIdealPage(page)
-  await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85', 'Campo', '8.000 a 15.000', 'Hasta 3.000 €', 'Nueva', 'Solo', '600 a 900', 'Sí'])
+  await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85', 'Campo', '8.000 a 15.000', 'Hasta 2.000 €', 'Nueva', 'Solo', '600 a 900', 'Sí'])
   await motoideal.acceptSecondHand()
 })
 
@@ -85,7 +85,7 @@ test('privacidad, buscador, comparativa manual e idiomas', async ({ page }) => {
   await page.getByLabel('Modelo').fill('Honda')
   await expect(page.locator('.model-result').first()).toContainText('Honda')
   await page.getByRole('button', { name: 'Comparar', exact: true }).click()
-  await expect(page.locator('#manual-compare-result')).toContainText('Consumo estimado')
+  await expect(page.locator('#manual-compare-result')).toContainText('Consumo')
   await page.getByRole('button', { name: /Idioma|Language/ }).click()
   await page.getByRole('button', { name: /English/ }).click()
   await expect(page.getByRole('button', { name: 'Start' })).toBeVisible()

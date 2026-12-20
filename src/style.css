@@ -255,3 +255,12 @@ main{animation:none}
 .compare-overlay .compare-full,.compare-overlay table{width:100%;max-width:100%;min-width:0!important;table-layout:fixed}
 .compare-overlay th,.compare-overlay td{overflow-wrap:anywhere}
 .compare-overlay{overflow-x:hidden}
+
+/* Comparativa: píldoras de fila uniformes, sin partir palabras (fix Consumo) */
+.compare th, .compare td, .compare-overlay th, .compare-overlay td { overflow-wrap: normal; word-break: normal; hyphens: none; }
+.compare .sort-btn { width: 100%; min-height: 44px; padding: 8px 6px; border-radius: 999px; background: rgba(15,23,42,.85); color: #f8fafc; font-size: .82rem; font-weight: 800; line-height: 1.15; letter-spacing: 0; text-transform: none; white-space: normal; overflow-wrap: normal; word-break: normal; hyphens: none; box-shadow: none; }
+.compare .sort-btn:hover { background: #334155; transform: none; }
+.compare tr.sort-active th, .compare tr.sort-active td { background: rgba(249,115,22,.14); }
+.compare tr.sort-active .sort-btn { background: #f97316; color: #fff; }
+.compare .nowrap { white-space: nowrap; }
+@media (max-width: 640px) { .compare .sort-btn { font-size: .75rem; padding: 8px 4px; } .compare th, .compare td { font-size: .88rem; } }

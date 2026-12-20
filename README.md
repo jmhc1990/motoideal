@@ -24,7 +24,7 @@ Tu moto ideal en 1 minuto: carnet, experiencia, altura, uso, presupuesto y kiló
 - Fotos de los modelos, favoritas guardadas y compartir por WhatsApp.
 - Si nuevas no hay 3 dentro de presupuesto, pregunta si quieres segunda mano, con enlaces a Wallapop, Coches.net y Milanuncios.
 - Contador de moteros que han hecho el test, visible a partir de 50.
-- Base de datos de 218 modelos de 43 marcas.
+- Base de datos de 288 modelos de 48 marcas.
 
 ## Stack
 
