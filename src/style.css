@@ -977,3 +977,4 @@ html[lang="es"] main:has(> .progress) h1::first-letter{margin-right:.1em;color:#
 /* Hero: moto y motero más visibles; recorte superior deja la patilla fuera */
 .home{background-image:linear-gradient(90deg,rgba(15,23,42,.88) 0%,rgba(15,23,42,.62) 46%,rgba(15,23,42,.14) 78%),linear-gradient(rgba(15,23,42,.06),rgba(15,23,42,.38)),url("../hero.webp");background-position:center,center,72% 12%;background-size:cover,cover,132% auto;background-repeat:no-repeat}
 @media (max-width:760px){.home{background-position:center,center,68% 8%;background-size:cover,cover,auto 122%}}
+@media (max-width:760px){.home{background-image:linear-gradient(180deg,rgba(15,23,42,.72) 0%,rgba(15,23,42,.42) 52%,rgba(15,23,42,.68) 100%),linear-gradient(rgba(15,23,42,.05),rgba(15,23,42,.25)),url("../hero.webp");background-position:center,center,70% 18%;background-size:cover,cover,cover}}
