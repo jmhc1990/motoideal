@@ -17,6 +17,11 @@ const questions = [
   { id: 'luggage', title: '¿Necesitas maletas o baúl?', options: ['Sí', 'No'] },
 ]
 const answers: Answers = {}
+function ccOptions(): string[] {
+  if (answers.license === 'B' || answers.license === 'A1') return ['125', 'Me da igual']
+  if (answers.license === 'A2') return ['125', '300 a 500', '600 a 900 limitable', 'Me da igual']
+  return ['125', '300 a 500', '600 a 900', 'Más de 900', 'Me da igual']
+}
 let step = 0
 let brandFilter = 'Todas'
 let styleFilter = 'Todos'
@@ -81,7 +86,7 @@ function showQuestion() {
         <label>Hasta € <input id="budget-max-num" type="number" min="1000" max="40000" step="100" value="${budgetMax}"></label>
       </div>
       <button id="budget-next" class="primary">Seguir</button>
-    </div>` : `<div class="options">${q.options.map(o => `<button data-answer="${o}">${o}</button>`).join('')}</div>`}
+    </div>` : `<div class="options">${(q.id === 'cc' ? ccOptions() : q.options).map(o => `<button data-answer="${o}">${o}</button>`).join('')}</div>`}
     ${step > 0 ? '<button id="back" class="back">← Atrás</button>' : '' }
   </main>`
   bindHome(); document.querySelector('#back')?.addEventListener('click', () => { step--; showQuestion() })
@@ -108,6 +113,7 @@ function showQuestion() {
   app.querySelectorAll<HTMLButtonElement>('button[data-answer]').forEach(btn => btn.addEventListener('click', () => {
     btn.blur()
     answers[q.id] = btn.dataset.answer!
+    if (q.id === 'license') delete answers.cc
     step++
     step < questions.length ? showQuestion() : showResult()
   }))
@@ -158,7 +164,7 @@ function scored(secondHand: boolean) {
     .filter(b => brandFilter === 'Todas' || b.name.startsWith(brandFilter))
     .filter(b => styleFilter === 'Todos' || styleOf(b) === styleFilter)
     .filter(b => {
-      if (answers.license === 'B' || answers.license === 'A1') return b.power <= 15
+      if (answers.license === 'B' || answers.license === 'A1') return b.power <= 15 && b.cc <= 125
       if (answers.license === 'A2') return b.power <= 47 || b.limitableA2
       return true
     })
@@ -173,7 +179,7 @@ function scored(secondHand: boolean) {
       if (answers.passenger === 'Con acompañante') score += ['Trail', 'Custom'].includes(b.family) ? 12 : -8
       if (answers.cc === '125') score += b.cc <= 125 ? 15 : -10
       if (answers.cc === '300 a 500') score += b.cc >= 250 && b.cc <= 550 ? 15 : -10
-      if (answers.cc === '600 a 900') score += b.cc >= 550 && b.cc <= 950 ? 15 : -10
+      if (answers.cc?.startsWith('600 a 900')) score += b.cc >= 550 && b.cc <= 950 ? 15 : -10
       if (answers.cc === 'Más de 900') score += b.cc > 900 ? 15 : -10
       score += popularBonus[b.name] ?? 0
       if ((answers.use === 'Campo' || answers.use === 'Mixto') && b.family === 'Trail') score += b.weightKg <= 160 ? 8 : b.weightKg <= 185 ? 4 : b.weightKg >= 230 ? -6 : 0
