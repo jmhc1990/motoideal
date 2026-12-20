@@ -238,10 +238,26 @@ test('móvil: sugerencias y repetir visibles tras comparativa, barra superior si
   await expect(page.locator('.card')).toHaveCount(6)
   const badges = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.compare td.best .badge')].map(b => {
     const br = b.getBoundingClientRect(); const td = b.closest('td')!.getBoundingClientRect()
-    return { inside: br.left >= td.left - 1 && br.right <= td.right + 1, text: b.textContent }
+    return { inside: br.left >= td.left - 1 && br.right <= td.right + 1, centered: Math.abs((br.left + br.right) / 2 - (td.left + td.right) / 2) <= 2, text: b.textContent }
   }))
   expect(badges.length).toBeGreaterThan(0)
-  for (const b of badges) expect(b.inside, b.text ?? '').toBe(true)
+  for (const b of badges) { expect(b.inside, b.text ?? '').toBe(true); expect(b.centered, b.text ?? '').toBe(true) }
+  // Barra superior centrada en sus 52px y X de pantalla completa centrada y táctil
+  const topBar = await page.evaluate(() => {
+    const home = document.querySelector('.home-btn')!.getBoundingClientRect()
+    const lang = document.querySelector('.lang-toggle')!.getBoundingClientRect()
+    return { homeCenter: (home.top + home.bottom) / 2, langCenter: (lang.top + lang.bottom) / 2, homeH: home.height, langH: lang.height, homeLeft: home.left, langRight: innerWidth - lang.right }
+  })
+  expect(Math.abs(topBar.homeCenter - 26)).toBeLessThanOrEqual(1)
+  expect(Math.abs(topBar.langCenter - 26)).toBeLessThanOrEqual(1)
+  expect(topBar.homeH).toBeGreaterThanOrEqual(40)
+  expect(topBar.langH).toBeGreaterThanOrEqual(40)
+  expect(Math.abs(topBar.homeLeft - topBar.langRight)).toBeLessThanOrEqual(1)
+  await page.getByRole('button', { name: 'Pantalla completa' }).click()
+  const closeBox = await page.locator('.compare-close').boundingBox()
+  expect(closeBox!.width).toBeGreaterThanOrEqual(44)
+  expect(closeBox!.height).toBeGreaterThanOrEqual(44)
+  expect(Math.abs(closeBox!.width - closeBox!.height)).toBeLessThanOrEqual(1)
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
   expect(overflow).toBeLessThanOrEqual(1)
 })
