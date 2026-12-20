@@ -94,13 +94,13 @@ function showQuestion() {
     step < questions.length ? showQuestion() : showResult()
   }))
 }
-function dealerLink(name: string) { const brand = name.split(' ')[0]; const q = encodeURIComponent(`concesionario oficial ${brand} España`); return `<div class="links"><a href="https://www.google.com/search?q=${q}" target="_blank" rel="noreferrer">Concesionario oficial ${brand}</a></div>` }
+function dealerLink(name: string) { const brand = name.split(' ')[0]; const q = encodeURIComponent(`concesionario oficial ${brand} España`); return `<div class="links"><a data-event="dealer" data-model="${name}" href="https://www.google.com/search?q=${q}" target="_blank" rel="noreferrer">Concesionario oficial ${brand}</a></div>` }
 function usedLinks(name: string) {
   const q = encodeURIComponent(name)
   return `<div class="links">
-    <a target="_blank" rel="noopener" href="https://es.wallapop.com/app/search?keywords=${q}">Wallapop</a>
-    <a target="_blank" rel="noopener" href="https://motos.coches.net/segunda-mano/?q=${q}">Coches.net</a>
-    <a target="_blank" rel="noopener" href="https://www.milanuncios.com/motos-de-segunda-mano/?q=${q}">Milanuncios</a>
+    <a data-event="used-wallapop" data-model="${name}" target="_blank" rel="noopener" href="https://es.wallapop.com/app/search?keywords=${q}">Wallapop</a>
+    <a data-event="used-cochesnet" data-model="${name}" target="_blank" rel="noopener" href="https://motos.coches.net/segunda-mano/?q=${q}">Coches.net</a>
+    <a data-event="used-milanuncios" data-model="${name}" target="_blank" rel="noopener" href="https://www.milanuncios.com/motos-de-segunda-mano/?q=${q}">Milanuncios</a>
   </div>`
 }
 // Bonus de popularidad: modelos entre los más vendidos en España (orientativo, revisar cada año con datos ANESDOR)
@@ -219,8 +219,9 @@ async function loadPhotos() {
 }
 
 function bindFavorites(rerender: () => void) {
+  app.querySelectorAll<HTMLAnchorElement>('[data-event]').forEach(a => a.addEventListener('click', () => { void saveAnonymous('events', { type: a.dataset.event!, model: a.dataset.model ?? '', lang: currentLang() }) }))
   app.querySelectorAll<HTMLButtonElement>('[data-sort]').forEach(btn => btn.onclick = () => { compareSort = btn.dataset.sort!; rerender() })
-  app.querySelectorAll<HTMLButtonElement>('[data-price-alert]').forEach(btn => btn.onclick = async () => { const name = btn.dataset.priceAlert!; const active = !priceAlerts.has(name); if (active) priceAlerts.add(name); else priceAlerts.delete(name); localStorage.setItem('motoideal-price-alerts', JSON.stringify([...priceAlerts])); btn.classList.toggle('voted', active); btn.setAttribute('aria-pressed', String(active)); btn.textContent = active ? '✓ Interés guardado localmente' : 'Avisarme si baja el precio'; if (active) { try { await navigator.clipboard.writeText(`Me interesa ${name}: avísame si baja el precio.`) } catch {} } })
+  app.querySelectorAll<HTMLButtonElement>('[data-price-alert]').forEach(btn => btn.onclick = async () => { const name = btn.dataset.priceAlert!; const active = !priceAlerts.has(name); if (active) priceAlerts.add(name); else priceAlerts.delete(name); localStorage.setItem('motoideal-price-alerts', JSON.stringify([...priceAlerts])); btn.classList.toggle('voted', active); btn.setAttribute('aria-pressed', String(active)); btn.textContent = active ? '✓ Interés guardado localmente' : 'Avisarme si baja el precio'; if (active) { void saveAnonymous('events', { type: 'price-alert', model: name, lang: currentLang() }); try { await navigator.clipboard.writeText(`Me interesa ${name}: avísame si baja el precio.`) } catch {} } })
   app.querySelectorAll<HTMLButtonElement>('[data-report-error]').forEach(btn => btn.onclick = async () => { const name = btn.dataset.reportError!; void saveAnonymous('reports', { model: name, lang: currentLang() }); try { await navigator.clipboard.writeText(`Error en ${name}: `) } catch {} btn.textContent = 'Aviso anónimo preparado para copiar' })
   app.querySelectorAll<HTMLButtonElement>('[data-vote]').forEach(btn => btn.addEventListener('click', async () => {
     const slug = btn.dataset.vote!.toLowerCase().replace(/[^a-z0-9]+/g, '-')
@@ -242,7 +243,7 @@ function bindFavorites(rerender: () => void) {
   }))
   app.querySelectorAll<HTMLButtonElement>('[data-fav]').forEach(btn => btn.addEventListener('click', () => {
     const name = btn.dataset.fav!
-    favorites.has(name) ? favorites.delete(name) : favorites.add(name)
+    const adding = !favorites.has(name); adding ? favorites.add(name) : favorites.delete(name); if (adding) void saveAnonymous('events', { type: 'favorite', model: name, lang: currentLang() })
     localStorage.setItem('motoideal-favorites', JSON.stringify([...favorites]))
     rerender()
   }))
@@ -286,7 +287,7 @@ function showResult(secondHand = answers.condition === 'Segunda mano', limit = 3
     <div class="cards">${top.map((x, i) => card(x.bike, i, x.score, x.price, secondHand)).join('')}</div>
     ${top.length > 1 ? compareTable(top) : ''}
     <div class="options">
-      <a class="button" target="_blank" rel="noopener" href="https://wa.me/?text=${shareText}">Compartir por WhatsApp</a>
+      <a class="button" data-event="share-whatsapp" data-model="${top[0]?.bike.name ?? ''}" target="_blank" rel="noopener" href="https://wa.me/?text=${shareText}">Compartir por WhatsApp</a>
       <button id="copy">Copiar enlace de mi resultado</button>
       <button id="image">Descargar imagen de mi top 3</button>
       <a class="button" target="_blank" rel="noopener" href="https://www.google.com/search?q=rutas+en+moto+cerca+de+mi">Rutas en moto cerca de ti</a>
