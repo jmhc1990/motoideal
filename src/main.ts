@@ -1,6 +1,7 @@
 import './style.css'
 import { bikes, DATA_UPDATED, type Bike } from './bikes'
 import { saveAnonymous } from './firebase'
+import { verifiedPhotos } from './photos'
 
 type Answers = Record<string, string>
 const questions = [
@@ -111,6 +112,26 @@ function showQuestion() {
     step < questions.length ? showQuestion() : showResult()
   }))
 }
+
+// Silueta por familia cuando no hay foto verificada. Fondo uniforme azul
+// noche/naranja, el mismo para todas las tarjetas (foto entera, sin recortar).
+function silhouette(family: string) {
+  const label = family === 'Scooter' ? 'Scooter' : family
+  return `<div class="silhouette" role="img" aria-label="Silueta ${label}, imagen no disponible">
+    <svg viewBox="0 0 320 180" aria-hidden="true"><circle cx="72" cy="132" r="34"/><circle cx="248" cy="132" r="34"/>
+    <path d="M72 132 L128 78 L188 78 L248 132 M128 78 L104 132 M188 78 L214 52 L238 52 M104 64 L150 64 L176 84 L128 96 Z"/></svg>
+    <span class="no-photo">Imagen no disponible</span></div>`
+}
+function fichaLink(name: string) {
+  const q = encodeURIComponent(`site:motofichas.com ${name}`)
+  return `<div class="links ficha-link"><a data-event="ficha-fotos" data-model="${name}" href="https://www.google.com/search?q=${q}" target="_blank" rel="noopener noreferrer">Ver ficha y fotos</a></div>`
+}
+function photoHtml(b: Bike) {
+  const photo = verifiedPhotos[b.name]
+  if (!photo) return `<div class="photo" data-model="${b.name}">${silhouette(b.family)}</div>`
+  return `<div class="photo has-photo bg-${photo.bg ?? 'noche'}" data-model="${b.name}"><img src="${photo.file}" alt="${b.name}" loading="lazy" />
+    <a class="photo-credit" href="${photo.sourceUrl}" target="_blank" rel="noopener noreferrer">Foto: ${photo.author} · ${photo.license}</a></div>`
+}
 function dealerLink(name: string) { const brand = name.split(' ')[0]; const q = encodeURIComponent(`concesionario oficial ${brand} España`); return `<div class="links"><a data-event="dealer" data-model="${name}" href="https://www.google.com/search?q=${q}" target="_blank" rel="noreferrer">Concesionario oficial ${brand}</a></div>` }
 function usedLinks(name: string) {
   const q = encodeURIComponent(name)
@@ -166,10 +187,9 @@ function scored(secondHand: boolean) {
 
 function insuranceYear(b: Bike): number { return Math.round(180 + b.power * 3.2) }
 function card(b: Bike, i: number, score: number, price: number, secondHand: boolean) {
-  const initials = b.name.split(' ').slice(0, 2).map(w => w[0]).join('')
   const fav = favorites.has(b.name)
   return `<article class="card">
-    <div class="photo" data-model="${b.name}"><span>${initials}</span></div>
+    ${photoHtml(b)}
     <div class="rank">${i + 1}</div>
     <h2>${b.name}</h2>
     ${b.secondHandOnly ? '<div class="used-only">Solo segunda mano</div>' : ''}
@@ -195,6 +215,7 @@ function card(b: Bike, i: number, score: number, price: number, secondHand: bool
     <button type="button" class="fav price-alert ${priceAlerts.has(b.name) ? 'voted' : ''}" data-price-alert="${b.name}" aria-pressed="${priceAlerts.has(b.name)}">${priceAlerts.has(b.name) ? '✓ Interés guardado localmente' : 'Avisarme si baja el precio'}</button>
     <p class="note">Aviso de precio local en tu navegador, sin correo ni datos personales.</p>
     <button type="button" class="fav report-error" data-report-error="${b.name}">Informar de un error</button>
+    ${fichaLink(b.name)}
     ${secondHand ? usedLinks(b.name) : dealerLink(b.name)}
   </article>`
 }
@@ -255,29 +276,6 @@ function compareTable(top: ReturnType<typeof scored>) {
   const items = top.map(x => ({ name: x.bike.name, sub: x.bike.secondHandOnly ? 'Solo segunda mano' : undefined, score: x.score, price: x.price, bike: x.bike }))
   return `<section class="compare" aria-label="Comparativa"><div class="compare-head"><h2>Comparativa</h2><button type="button" class="compare-full-btn" data-compare-full aria-label="Ver comparativa en pantalla completa">Pantalla completa</button></div>${compareHtml(items, true)}</section>`
 }
-async function loadPhotos() {
-  const slots = app.querySelectorAll<HTMLElement>('.photo[data-model]')
-  for (const slot of slots) {
-    const model = slot.dataset.model!
-    try {
-      // 1) Título exacto en Wikipedia: la foto es de ese modelo seguro.
-      const exact = `https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(model)}&prop=pageimages&format=json&pithumbsize=640&origin=*`
-      let data = await (await fetch(exact)).json()
-      let pages = Object.values(data.query?.pages ?? {}) as Array<{ title?: string; thumbnail?: { source: string } }>
-      let src = pages.find(pg => pg.title?.toLowerCase() === model.toLowerCase())?.thumbnail?.source
-      if (!src) {
-        // 2) Búsqueda, solo si el título encontrado contiene el modelo.
-        const search = `https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(model + ' motorcycle')}&gsrlimit=5&prop=pageimages&format=json&pithumbsize=640&origin=*`
-        data = await (await fetch(search)).json()
-        pages = Object.values(data.query?.pages ?? {}) as Array<{ title?: string; thumbnail?: { source: string } }>
-        const key = model.toLowerCase().replace(/[^a-z0-9]/g, '')
-        src = pages.find(pg => pg.title && pg.title.toLowerCase().replace(/[^a-z0-9]/g, '').includes(key))?.thumbnail?.source
-      }
-      slot.innerHTML = src ? `<img src="${src}" alt="${model}" loading="lazy" />` : '<span class="no-photo">Imagen no disponible</span>'
-    } catch { slot.innerHTML = '<span class="no-photo">Imagen no disponible</span>' }
-  }
-}
-
 function bindFavorites(rerender: () => void) { bindHome()
   app.querySelector<HTMLButtonElement>('[data-kit-interest]')?.addEventListener('click', e => { const btn = e.currentTarget as HTMLButtonElement; const use = btn.dataset.kitInterest!; if (localStorage.getItem('motoideal-kit-' + use) === '1') return; localStorage.setItem('motoideal-kit-' + use, '1'); void saveAnonymous('events', { type: 'kit-interest', model: use, lang: currentLang() }); btn.textContent = '✓ Interés registrado'; btn.setAttribute('aria-pressed', 'true'); btn.disabled = true })
   app.querySelector<HTMLButtonElement>('[data-compare-full]')?.addEventListener('click', () => {
@@ -346,7 +344,6 @@ function showResult(secondHand = answers.condition === 'Segunda mano', limit = 3
       <div class="options"><button id="used">Sí, segunda mano</button><button id="new">No, la prefiero estrenar</button></div>
     </main>`
     bindFavorites(() => showResult(secondHand))
-    void loadPhotos()
     document.querySelector('#brand')?.addEventListener('change', e => { brandFilter = (e.target as HTMLSelectElement).value; showResult(secondHand) })
     app.querySelectorAll<HTMLButtonElement>('[data-style]').forEach(btn => btn.addEventListener('click', () => { styleFilter = btn.dataset.style!; showResult(secondHand) }))
     document.querySelector('#back')?.addEventListener('click', () => { step = questions.length - 1; showQuestion() })
@@ -378,7 +375,6 @@ function showResult(secondHand = answers.condition === 'Segunda mano', limit = 3
   </main>`
   bindFavorites(() => showResult(secondHand, limit))
   document.querySelector('#back')?.addEventListener('click', () => { step = questions.length - 1; showQuestion() })
-  void loadPhotos()
   document.querySelector('#more')?.addEventListener('click', () => showResult(secondHand, limit + 3))
   document.querySelector('#brand')?.addEventListener('change', e => { brandFilter = (e.target as HTMLSelectElement).value; showResult(secondHand) })
     app.querySelectorAll<HTMLButtonElement>('[data-style]').forEach(btn => btn.addEventListener('click', () => { styleFilter = btn.dataset.style!; showResult(secondHand) }))
@@ -414,6 +410,21 @@ function bikeOptions() { return bikes.map(b => `<option value="${b.name}">${b.na
 function manualCompareHtml(aName: string, bName: string) { const chosen = [bikes.find(b => b.name === aName) ?? bikes[0], bikes.find(b => b.name === bName) ?? bikes[1]]; return compareHtml(chosen.map(b => ({ name: b.name, sub: b.secondHandOnly ? 'Solo segunda mano' : undefined, price: b.price, bike: b })), false) }
 function homeTools() { return `<section class="tools"><h2>Buscar un modelo</h2><label>Modelo<input id="model-search" type="search" placeholder="Ej. Honda CB125F"></label><div id="model-results" class="model-results"></div><h2>Comparar dos motos</h2><label>Primera moto<select id="compare-a">${bikeOptions()}</select></label><label>Segunda moto<select id="compare-b">${bikeOptions()}</select></label><button type="button" id="manual-compare">Comparar</button><div id="manual-compare-result"></div>${localStorage.getItem('motoideal-result') ? '<button type="button" id="recover-result">Recuperar último resultado</button>' : ''}</section>` }
 function bindHomeTools() { const search = document.querySelector<HTMLInputElement>('#model-search'); const results = document.querySelector<HTMLElement>('#model-results'); const normalise = (value: string) => value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); search?.addEventListener('input', () => { const query = normalise(search.value.trim()); if (!results) return; if (!query) { results.innerHTML = ''; return } const found = bikes.filter(b => normalise(b.name).includes(query)).slice(0, 8); results.innerHTML = found.length ? found.map(b => `<button type="button" class="model-result" data-model="${b.name}">${b.name}${b.secondHandOnly ? ' · Solo segunda mano' : ''} · ${b.price.toLocaleString('es-ES')} € · Consumo estimado: ${consumption(b).toFixed(1).replace('.', ',')} l/100 km</button>`).join('') : '<p>Sin resultados en el catálogo.</p>'; results.querySelectorAll<HTMLButtonElement>('[data-model]').forEach(btn => btn.onclick = () => { const select = document.querySelector<HTMLSelectElement>('#compare-a'); if (select) select.value = btn.dataset.model! }) }); document.querySelector('#manual-compare')?.addEventListener('click', () => { const a = document.querySelector<HTMLSelectElement>('#compare-a')?.value ?? ''; const b = document.querySelector<HTMLSelectElement>('#compare-b')?.value ?? ''; const target = document.querySelector<HTMLElement>('#manual-compare-result'); if (!target) return; const render = () => { target.innerHTML = manualCompareHtml(a, b); target.querySelector<HTMLInputElement>('[data-compare-diff]')?.addEventListener('change', e => { compareOnlyDiff = (e.currentTarget as HTMLInputElement).checked; render() }) }; render() }); document.querySelector('#recover-result')?.addEventListener('click', () => { try { const saved = JSON.parse(localStorage.getItem('motoideal-result') ?? 'null'); if (saved?.answers) { Object.assign(answers, saved.answers); if (typeof saved.budgetMin === 'number') budgetMin = saved.budgetMin; if (typeof saved.budgetMax === 'number') budgetMax = saved.budgetMax; showResult(saved.secondHand, saved.limit ?? 3) } } catch {} }) }
+
+// Modo claro/oscuro: deslizable sol/luna, recuerda preferencia y, sin
+// preferencia guardada, respeta la del sistema. Por defecto, oscuro (paleta).
+function initTheme() {
+  const saved = localStorage.getItem('motoideal-theme')
+  const initial = saved === 'light' || saved === 'dark' ? saved : (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')
+  document.documentElement.dataset.theme = initial
+  if (document.querySelector('.theme-toggle')) return
+  const btn = document.createElement('button')
+  btn.type = 'button'; btn.className = 'theme-toggle'; btn.setAttribute('role', 'switch')
+  const paint = () => { const light = document.documentElement.dataset.theme === 'light'; btn.setAttribute('aria-checked', String(light)); btn.setAttribute('aria-label', light ? 'Modo claro activado, cambiar a modo oscuro' : 'Modo oscuro activado, cambiar a modo claro'); btn.innerHTML = `<span class="theme-icon sun" aria-hidden="true">☀</span><span class="theme-knob" aria-hidden="true"></span><span class="theme-icon moon" aria-hidden="true">☾</span>` }
+  btn.onclick = () => { const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'; document.documentElement.dataset.theme = next; localStorage.setItem('motoideal-theme', next); paint() }
+  paint(); document.body.appendChild(btn)
+}
+initTheme()
 initLanguage()
 const params = new URLSearchParams(location.search)
 if (questions.every(q => params.get(q.id))) {

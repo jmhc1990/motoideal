@@ -627,3 +627,33 @@ main.home > footer, main.home > .note { max-width: 760px; }
   .lang-picker { right: 8px; }
   .compare-close { top: 8px; right: 8px; }
 }
+
+/* Fondo uniforme de tarjeta: azul noche/naranja, igual para todas.
+   La foto verificada va entera (sin recortar la moto) sobre este marco. */
+.photo{background:radial-gradient(120% 130% at 50% 0%,#1d2b4a 0%,#0b1220 62%);border:1px solid rgba(249,115,22,.35);position:relative}
+.photo.has-photo img{width:100%;height:100%;object-fit:contain;padding:8px;box-sizing:border-box}
+.photo-credit{position:absolute;left:8px;bottom:6px;font-size:.62rem;color:#cbd5e1;background:rgba(11,18,32,.72);padding:2px 6px;border-radius:999px;text-decoration:none}
+.silhouette{display:grid;place-items:center;gap:2px;width:100%;height:100%;padding:10px;box-sizing:border-box}
+.silhouette svg{width:min(82%,300px);height:auto;fill:none;stroke:#f97316;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
+.silhouette .no-photo{font-size:.82rem;font-weight:600;color:#94a3b8}
+.ficha-link a{font-size:.85rem;opacity:.92}
+/* Variantes de fondo segun color dominante, siempre paleta azul noche/naranja */
+.photo.bg-noche{background:radial-gradient(120% 130% at 50% 0%,#1d2b4a 0%,#0b1220 62%)}
+.photo.bg-claro{background:radial-gradient(120% 130% at 50% 0%,#f8fafc 0%,#cbd5e1 70%)}
+.photo.bg-naranja-suave{background:radial-gradient(120% 130% at 50% 0%,#ffedd5 0%,#fdba74 75%)}
+.photo.bg-claro .photo-credit,.photo.bg-naranja-suave .photo-credit{color:#0b1220;background:rgba(255,255,255,.78)}
+
+/* Deslizable sol/luna junto al selector de idioma */
+.theme-toggle{position:fixed;top:6px;right:104px;z-index:60;width:64px;height:40px;border-radius:999px;border:1px solid var(--line);background:rgba(6,26,45,.92);display:flex;align-items:center;justify-content:space-between;padding:0 8px;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.35)}
+.theme-toggle .theme-icon{font-size:15px;line-height:1;color:#ffa14f;z-index:1}
+.theme-toggle .theme-knob{position:absolute;top:4px;left:34px;width:28px;height:28px;border-radius:50%;background:linear-gradient(180deg,var(--orange-2),var(--orange));transition:left .25s ease}
+html[data-theme="light"] .theme-toggle{background:#fff7ed}
+html[data-theme="light"] .theme-toggle .theme-knob{left:4px}
+.theme-toggle:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+@media (max-width:640px){.theme-toggle{right:96px;top:6px}}
+/* Modo claro: misma paleta, fondo claro y texto azul noche */
+html[data-theme="light"]{--night:#fff7ed;--night-2:#ffedd5;--panel:rgba(255,255,255,.92);--panel-soft:rgba(4,18,31,.06);--line:rgba(4,18,31,.18);--ink:#04121f;--muted:#334155}
+html[data-theme="light"] body{background:linear-gradient(180deg,#fff7ed 0%,#ffedd5 55%,#e0f2fe 100%);color:var(--ink)}
+html[data-theme="light"] body::before{background:rgba(255,247,237,.94)}
+html[data-theme="light"] .lang-menu{background:rgba(255,255,255,.98)}
+html[data-theme="light"] .card,html[data-theme="light"] .compare{background:var(--panel)}
