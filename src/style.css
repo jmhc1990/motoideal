@@ -24,6 +24,25 @@ p { color: #cbd5e1; margin: 0; max-width: 560px; }
 .claim { font-size: 1.4rem; font-weight: 700; color: #fdba74; }
 .progress { font-size: .9rem; text-transform: uppercase; letter-spacing: .08em; }
 .note { font-size: .85rem; }
+.vote-btn.voted, .price-alert.voted { background: #f97316; color: #111827; }
+body { color: #f8fafc; line-height: 1.55; }
+.note { color: #e2e8f0; }
+button, input, select { min-height: 48px; font-size: 1rem; }
+button { padding: .8rem 1.1rem; cursor: pointer; }
+button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid #fdba74; outline-offset: 2px; }
+.tools { display: grid; gap: .8rem; margin: 1.5rem auto; max-width: 720px; width: 100%; text-align: left; }
+.tools label { display: grid; gap: .35rem; font-weight: 700; }
+.tools input, .tools select { width: 100%; padding: .7rem; border-radius: .7rem; }
+.model-results { display: grid; gap: .5rem; }
+.sort-btn { background: transparent; color: #fff; border: 0; font: inherit; font-weight: 800; padding: .6rem; min-height: 48px; }
+tr.sort-active th, tr.sort-active td { background: #7c2d12; color: #fff; }
+.compare { display: block; overflow-x: auto; border-collapse: collapse; }
+.compare th, .compare td { padding: .65rem; }
+.card { margin-bottom: 1.25rem; }
+.lang-picker { position: fixed; top: .75rem; right: .75rem; z-index: 50; }
+.lang-menu { display: grid; gap: .35rem; background: #111827; border: 1px solid #fdba74; border-radius: .8rem; padding: .5rem; }
+.lang-menu[hidden] { display: none; }
+@media (max-width: 640px) { button { width: 100%; } h1 { font-size: 2rem; } .compare { font-size: .95rem; } }
 
 .bar {
   width: min(420px, 90vw);
