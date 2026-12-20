@@ -447,7 +447,7 @@ test('opciones: ninguna parece marcada y al pulsar se ve el efecto antes de avan
 test('costes y detalles: flecha grande, zona pulsable y gira al abrir', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   const motoideal = new MotoIdealPage(page)
-  await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85', 'Campo', '8.000 a 15.000', '7.000 a 12.000 €', 'Nueva', 'Solo', '600 a 900 limitable', 'Sí'])
+  await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85', 'Campo', '8.000 a 15.000', '7.000 a 12.000 €', 'Nueva', 'Solo', '600 a 900', 'Sí'])
   await motoideal.expectTop3()
   const summary = page.locator('.more-info summary').first()
   const before = await summary.evaluate(el => {
@@ -469,7 +469,7 @@ test('filtro de estilo sin resultados: aviso claro, sin kit y volver a Todos', a
   await page.setViewportSize({ width: 390, height: 844 })
   const motoideal = new MotoIdealPage(page)
   // Campo solo recomienda familia Trail: Naked y Scooter quedan vacíos.
-  await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85', 'Campo', '8.000 a 15.000', '7.000 a 12.000 €', 'Nueva', 'Solo', '600 a 900 limitable', 'Sí'])
+  await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85', 'Campo', '8.000 a 15.000', '7.000 a 12.000 €', 'Nueva', 'Solo', '600 a 900', 'Sí'])
   await motoideal.expectTop3()
   await expect(page.locator('.kit')).toHaveCount(1)
   for (const style of ['Naked', 'Scooter']) {
@@ -658,7 +658,7 @@ test('reporte con detalle en tarjeta, anonimo y sin scroll lateral en movil', as
       const moto = new MotoIdealPage(page);
         await moto.completeTest(['A2', '1 a 3 años', '1,65 a 1,75', 'Viajes', '8.000 a 15.000', '7.000 a 12.000 €', 'Segunda mano', 'Solo', '600 a 900 limitable', 'Sí']);
           const card = page.locator('.card').first();
-            await card.locator('.report summary').click();
+            await expect(card.locator('a[data-event^=used-]')).toHaveText(['MotoOcasión', 'MundiMoto', 'Wallapop', 'Coches.net', 'Milanuncios']); await card.locator('.report summary').click();
               await card.getByLabel('Precio').check();
                 await card.getByPlaceholder('¿Qué está mal?').fill('El precio parece de otro año');
                   await expect(card.getByText('Anónimo: no pedimos tu nombre ni tu correo.')).toBeVisible();

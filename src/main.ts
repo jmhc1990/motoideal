@@ -158,7 +158,9 @@ function dealerLink(name: string) { const brand = name.split(' ')[0]; const q = 
 function usedLinks(name: string) {
   const q = encodeURIComponent(name)
   return `<div class="links">
-    <a data-event="used-wallapop" data-model="${name}" target="_blank" rel="noopener" href="https://es.wallapop.com/app/search?keywords=${q}">Wallapop</a>
+    <a data-event="used-motoocasion" data-model="${name}" target="_blank" rel="noopener" href="https://motoocasion.es/motos-segunda-mano/?q=${q}">MotoOcasión</a>
+      <a data-event="used-mundimoto" data-model="${name}" target="_blank" rel="noopener" href="https://www.mundimoto.com/es/motos/?q=${q}">MundiMoto</a>
+      <a data-event="used-wallapop" data-model="${name}" target="_blank" rel="noopener" href="https://es.wallapop.com/app/search?keywords=${q}">Wallapop</a>
     <a data-event="used-cochesnet" data-model="${name}" target="_blank" rel="noopener" href="https://motos.coches.net/segunda-mano/?q=${q}">Coches.net</a>
     <a data-event="used-milanuncios" data-model="${name}" target="_blank" rel="noopener" href="https://www.milanuncios.com/motos-de-segunda-mano/?q=${q}">Milanuncios</a>
   </div>`
