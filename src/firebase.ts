@@ -17,7 +17,7 @@ function toFields(data: Record<string, string | number>): Record<string, unknown
   return fields
 }
 
-export async function saveAnonymous(collection: 'tests' | 'votes', data: Record<string, string | number>): Promise<void> {
+export async function saveAnonymous(collection: 'tests' | 'votes' | 'reports', data: Record<string, string | number>): Promise<void> {
   try {
     await fetch(
       `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents/${collection}?key=${firebaseConfig.apiKey}`,
