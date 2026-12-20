@@ -33,8 +33,10 @@ export class MotoIdealPage {
   }
 
   async expectHome() {
-    await expect(this.page.getByRole('heading', { name: 'MotoIdeal' })).toBeVisible()
-    await expect(this.page.getByText('Tu moto ideal en 1 minuto')).toBeVisible()
+    await expect(this.page.getByRole('heading', { name: '¿Qué moto se adapta a ti?' })).toBeVisible()
+    await expect(this.page.getByText(/Tu moto ideal en 1 minuto/)).toBeVisible()
+    await expect(this.page.locator('.hero-chips')).toContainText('1.052')
+    await expect(this.page.locator('.hero-chips')).toContainText('62')
   }
 
   async expectTop3() {
