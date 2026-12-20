@@ -20,7 +20,7 @@ test('perfil trail veterano: top 3 completo y dentro de presupuesto', async ({ p
 
 test('carnet B: nunca recomienda motos de más de 15 CV', async ({ page }) => {
   const motoideal = new MotoIdealPage(page)
-  await motoideal.completeTest(['B', 'Empiezo ahora', '1,65 a 1,75', 'Ciudad', '3.000 a 8.000', '3.000 a 7.000 €', 'Nueva', 'Solo', '600 a 900', 'Sí'])
+  await motoideal.completeTest(['B', 'Empiezo ahora', '1,65 a 1,75', 'Ciudad', '3.000 a 8.000', '3.000 a 7.000 €', 'Nueva', 'Solo', '125', 'Sí'])
   for (const power of await motoideal.powers()) {
     expect(power).toBeLessThanOrEqual(15)
   }
@@ -34,9 +34,9 @@ test('presupuesto bajo: pregunta segunda mano en vez de pasarse', async ({ page 
 
 test('cada moto del top 3 nueva tiene enlace a concesionario y no de segunda mano', async ({ page }) => {
   const motoideal = new MotoIdealPage(page)
-  await motoideal.completeTest(['A2', '1 a 3 años', '1,65 a 1,75', 'Viajes', '8.000 a 15.000', '7.000 a 12.000 €', 'Nueva', 'Solo', '600 a 900', 'Sí'])
+  await motoideal.completeTest(['A2', '1 a 3 años', '1,65 a 1,75', 'Viajes', '8.000 a 15.000', '7.000 a 12.000 €', 'Nueva', 'Solo', '600 a 900 limitable', 'Sí'])
   await motoideal.expectTop3()
-  await motoideal.expectDealerLinks() }); test('cada moto del top 3 de segunda mano tiene enlaces de segunda mano', async ({ page }) => { const motoideal = new MotoIdealPage(page); await motoideal.completeTest(['A2', '1 a 3 años', '1,65 a 1,75', 'Viajes', '8.000 a 15.000', '7.000 a 12.000 €', 'Segunda mano', 'Solo', '600 a 900', 'Sí']); await motoideal.expectTop3(); await motoideal.expectUsedLinks()
+  await motoideal.expectDealerLinks() }); test('cada moto del top 3 de segunda mano tiene enlaces de segunda mano', async ({ page }) => { const motoideal = new MotoIdealPage(page); await motoideal.completeTest(['A2', '1 a 3 años', '1,65 a 1,75', 'Viajes', '8.000 a 15.000', '7.000 a 12.000 €', 'Segunda mano', 'Solo', '600 a 900 limitable', 'Sí']); await motoideal.expectTop3(); await motoideal.expectUsedLinks()
 })
 
 test('resultado con comparativa, consumo estimado y motivos', async ({ page }) => {
@@ -92,7 +92,7 @@ test('privacidad, buscador, comparativa manual e idiomas', async ({ page }) => {
   await expect(page).toHaveURL(/lang=en/)
 })
 
-test('voto interruptor, aviso de precio, informe y comparativa ordenable', async ({ page }) => {
+test('voto interruptor, aviso de precio local y comparativa ordenable', async ({ page }) => {
   const motoideal = new MotoIdealPage(page)
   await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85', 'Campo', '8.000 a 15.000', '7.000 a 12.000 €', 'Nueva', 'Con acompañante', '600 a 900', 'Sí'])
   const vote = page.getByRole('button', { name: '¿Te encaja? Votar' }).first()
@@ -100,16 +100,19 @@ test('voto interruptor, aviso de precio, informe y comparativa ordenable', async
   await expect(page.getByRole('button', { name: /Votada/ }).first()).toHaveAttribute('aria-pressed', 'true')
   await page.getByRole('button', { name: /Votada/ }).first().click()
   await expect(page.getByRole('button', { name: '¿Te encaja? Votar' }).first()).toHaveAttribute('aria-pressed', 'false')
-  await page.getByRole('button', { name: 'Avisarme si baja el precio' }).first().click()
-  await expect(page.getByRole('button', { name: /Interés guardado localmente/ }).first()).toBeVisible()
-  await page.getByRole('button', { name: 'Informar de un error' }).first().click()
-  await expect(page.getByRole('button', { name: /Aviso anónimo preparado/ }).first()).toBeVisible()
+  await page.getByRole('button', { name: 'Guardar aviso de precio' }).first().click()
+  await expect(page.getByRole('button', { name: /Aviso guardado en este navegador/ }).first()).toBeVisible()
+  await expect(page.getByText('Se guarda solo en este navegador. No enviamos correos ni avisos automáticos.').first()).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Informar de un error' })).toHaveCount(0)
+  await expect(page.getByText(/Aviso anónimo/)).toHaveCount(0)
   await page.locator('[data-compare-sort]').selectOption('precio')
   await expect(page.locator('[data-compare-sort]')).toHaveValue('precio')
   await page.locator('.compare [data-compare-diff]').check()
   await expect(page.locator('.compare [data-compare-diff]')).toBeChecked()
   await expect(page.locator('.compare .compare-group').first()).toContainText('Resumen')
-  await expect(page.locator('.compare td.best .badge').first()).toContainText('mejor')
+  await expect(page.locator('.compare td.best .badge')).toHaveCount(0)
+  await expect(page.locator('.compare td.best').first()).toBeVisible()
+  await expect(page.locator('.compare td.best .compare-delta').first()).toBeVisible()
   await expect(page.locator('.compare .sort-btn')).toHaveCount(0)
 })
 
@@ -128,7 +131,7 @@ test('kit por uso: aparece, precios cuadran, interés sin duplicar y sin scroll 
 })
 test('kit cambia según uso ciudad', async ({ page }) => {
   const motoideal = new MotoIdealPage(page)
-  await motoideal.completeTest(['B', 'Empiezo ahora', '1,65 a 1,75', 'Ciudad', '3.000 a 8.000', '3.000 a 7.000 €', 'Nueva', 'Solo', '600 a 900', 'Sí'])
+  await motoideal.completeTest(['B', 'Empiezo ahora', '1,65 a 1,75', 'Ciudad', '3.000 a 8.000', '3.000 a 7.000 €', 'Nueva', 'Solo', '125', 'Sí'])
   await expect(page.locator('.kit')).toContainText('Antirrobo de disco con alarma')
   await expect(page.locator('.kit')).toContainText('94,90 €')
 })
@@ -173,6 +176,7 @@ test('comparativa móvil: Mantenimiento no se pisa con la primera columna', asyn
   await page.setViewportSize({ width: 360, height: 844 })
   const motoideal = new MotoIdealPage(page)
   await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85', 'Viajes', '8.000 a 15.000', '7.000 a 12.000 €', 'Nueva', 'Solo', '600 a 900', 'Sí'])
+  await expect(page.getByRole('heading', { name: 'Comparativa' })).toBeVisible()
   const measure = () => page.evaluate(() => {
     const btn = [...document.querySelectorAll<HTMLElement>('.compare tbody th, .compare-overlay tbody th')].find(b => /Mantenimiento|Maintenance|Entretien|Manutenção|Wartung|Manutenzione/.test(b.textContent ?? ''))
     if (!btn) return null
@@ -203,7 +207,7 @@ test('comparativa móvil: Mantenimiento no se pisa con la primera columna', asyn
 })
 
 
-test('móvil: sugerencias y repetir visibles tras comparativa, barra superior sin tapar y badge sin pisar', async ({ page }) => {
+test('móvil: sugerencias y repetir visibles tras comparativa, barra superior sin tapar y mejor valor sin etiqueta', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   const motoideal = new MotoIdealPage(page)
   await motoideal.completeTest(['B', 'Empiezo ahora', '1,65 a 1,75', 'Ciudad', '3.000 a 8.000', '3.000 a 7.000 €', 'Nueva', 'Solo', '125', 'Sí'])
@@ -233,15 +237,15 @@ test('móvil: sugerencias y repetir visibles tras comparativa, barra superior si
     expect(hit.langOverlap, sel).toBe(false)
     expect(hit.topIsEl, sel).toBe(true)
   }
-  // Con 6 columnas el badge queda dentro de su celda, sin pisar ni cortarse
-  await page.getByRole('button', { name: 'Ver más sugerencias' }).click()
-  await expect(page.locator('.card')).toHaveCount(6)
-  const badges = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.compare td.best .badge')].map(b => {
-    const br = b.getBoundingClientRect(); const td = b.closest('td')!.getBoundingClientRect()
-    return { inside: br.left >= td.left - 1 && br.right <= td.right + 1, centered: Math.abs((br.left + br.right) / 2 - (td.left + td.right) / 2) <= 2, text: b.textContent }
+  // Con 6 columnas: sin etiqueta MEJOR, mejor valor solo en color y diferencia dentro de su celda
+  await expect(page.locator('.compare td.best .badge')).toHaveCount(0)
+  const bestCells = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.compare td.best')].map(td => {
+    const delta = td.querySelector<HTMLElement>('.compare-delta')
+    const tr = td.getBoundingClientRect(); const dr = delta?.getBoundingClientRect()
+    return { color: getComputedStyle(td).color, deltaInside: !!dr && dr.left >= tr.left - 1 && dr.right <= tr.right + 1, text: td.textContent }
   }))
-  expect(badges.length).toBeGreaterThan(0)
-  for (const b of badges) { expect(b.inside, b.text ?? '').toBe(true); expect(b.centered, b.text ?? '').toBe(true) }
+  expect(bestCells.length).toBeGreaterThan(0)
+  for (const b of bestCells) { expect(b.deltaInside, b.text ?? '').toBe(true); expect(b.text).not.toMatch(/mejor/i) }
   // Barra superior centrada en sus 52px y X de pantalla completa centrada y táctil
   const topBar = await page.evaluate(() => {
     const home = document.querySelector('.home-btn')!.getBoundingClientRect()
@@ -326,4 +330,130 @@ test('chips portada: espacios entre palabras y mismo alto en móvil', async ({ p
   const boxes = await chips.evaluateAll(els => els.map(el => { const r = el.getBoundingClientRect(); const s = getComputedStyle(el); return { h: r.height, gap: s.columnGap, align: s.justifyContent } }))
   expect(new Set(boxes.map(b => Math.round(b.h))).size).toBe(1)
   for (const b of boxes) { expect(parseFloat(b.gap)).toBeGreaterThan(3); expect(b.align).toBe('center') }
+})
+
+test('modo día: textos con contraste legible, nada opaco', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  const motoideal = new MotoIdealPage(page)
+  await motoideal.completeTest(['A2', '1 a 3 años', '1,65 a 1,75', 'Viajes', '8.000 a 15.000', '7.000 a 12.000 €', 'Nueva', 'Solo', '600 a 900 limitable', 'Sí'])
+  await page.evaluate(() => { document.documentElement.dataset.theme = 'light' })
+  const color = (sel: string) => page.locator(sel).first().evaluate(el => getComputedStyle(el).color)
+  expect(await color('.more-info summary')).toBe('rgb(154, 52, 18)')
+  expect(await color('.reasons p')).toBe('rgb(22, 101, 52)')
+  expect(await color('.card .note')).toBe('rgb(51, 65, 85)')
+  expect(await color('.links a')).toBe('rgb(154, 52, 18)')
+  expect(await color('.brand-filter')).toBe('rgb(4, 18, 31)')
+  if (await page.locator('.compare-verdict').count()) expect(await color('.compare-verdict')).toBe('rgb(154, 52, 18)')
+  expect(await color('.compare-table .compare-group th')).toBe('rgb(154, 52, 18)')
+  expect(await color('.compare-table td.best')).toBe('rgb(154, 52, 18)')
+  expect(await color('.kit-save')).toBe('rgb(154, 52, 18)')
+  if (await page.locator('.warning').count()) expect(await color('.warning')).toBe('rgb(146, 64, 14)')
+  if (await page.locator('.compare-delta').count()) expect(await color('.compare-delta')).toBe('rgb(154, 52, 18)')
+})
+
+test('coherencia carnet: cilindrada según carnet y resultados dentro de carnet', async ({ page }) => {
+  const motoideal = new MotoIdealPage(page)
+  const toCcStep = async (license: string) => {
+    await motoideal.goto(); await motoideal.start()
+    for (const a of [license, '1 a 3 años', '1,65 a 1,75', 'Ciudad', '3.000 a 8.000', '3.000 a 12.000 €', 'Nueva', 'Solo']) await motoideal.answer(a)
+    await expect(page.getByText('¿Qué cilindrada prefieres?')).toBeVisible()
+    return page.locator('.options button').allTextContents()
+  }
+  expect(await toCcStep('A1')).toEqual(['125', 'Me da igual'])
+  expect(await toCcStep('B')).toEqual(['125', 'Me da igual'])
+  expect(await toCcStep('A2')).toEqual(['125', '300 a 500', '600 a 900 limitable', 'Me da igual'])
+  expect(await toCcStep('A')).toEqual(['125', '300 a 500', '600 a 900', 'Más de 900', 'Me da igual'])
+  // A1: resultados nunca por encima de 125 cc ni 15 CV
+  await motoideal.completeTest(['A1', 'Empiezo ahora', '1,65 a 1,75', 'Ciudad', '3.000 a 8.000', '3.000 a 12.000 €', 'Nueva', 'Solo', 'Me da igual', 'Sí'])
+  for (const text of await page.locator('.card').allTextContents()) {
+    expect(Number(text.match(/(\d+) CV/)?.[1])).toBeLessThanOrEqual(15)
+    expect(Number(text.match(/(\d+) cc/)?.[1])).toBeLessThanOrEqual(125)
+  }
+  // A2 con 600 a 900 limitable: cada moto <=47 CV o limitable A2
+  await motoideal.completeTest(['A2', '1 a 3 años', '1,65 a 1,75', 'Viajes', '8.000 a 15.000', '7.000 a 12.000 €', 'Nueva', 'Solo', '600 a 900 limitable', 'Sí'])
+  await motoideal.expectTop3()
+  for (const text of await page.locator('.card').allTextContents()) {
+    const power = Number(text.match(/(\d+) CV/)?.[1])
+    expect(power <= 47 || /Limitable/.test(text), text.slice(0, 80)).toBe(true)
+  }
+})
+
+test('márgenes tarjeta: acciones separadas y alineadas en móvil y PC', async ({ page }) => {
+  const motoideal = new MotoIdealPage(page)
+  for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 900 }]) {
+    await page.setViewportSize(viewport)
+    await motoideal.completeTest(['A2', '1 a 3 años', '1,65 a 1,75', 'Viajes', '8.000 a 15.000', '7.000 a 12.000 €', 'Nueva', 'Solo', '600 a 900 limitable', 'Sí'])
+    await motoideal.expectTop3()
+    const m = await page.evaluate(() => {
+      const card = document.querySelector('.card')!
+      const cr = card.getBoundingClientRect()
+      const actions = [...card.querySelectorAll<HTMLElement>('.fav, .links a')].map(el => {
+        const r = el.getBoundingClientRect()
+        return { text: el.textContent?.trim().slice(0, 28), left: r.left, right: r.right, top: r.top, bottom: r.bottom, height: r.height }
+      })
+      const gaps = actions.slice(1).map((a, i) => a.top - actions[i].bottom)
+      // Hueco entre ficha y concesionario
+      const byText = (t: string) => actions.find(a => a.text?.startsWith(t))!
+      return {
+        actions, gaps,
+        padLeft: actions[0].left - cr.left, padRight: cr.right - actions[0].right,
+        fichaGap: byText('Ver ficha').top - byText('Guardar aviso').bottom,
+        dealerGap: byText('Concesionario').top - byText('Ver ficha').bottom,
+        overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      }
+    })
+    expect(m.actions.length, `${viewport.width}px`).toBeGreaterThanOrEqual(5)
+    for (const a of m.actions) {
+      expect(Math.abs(a.left - m.actions[0].left), `${viewport.width}px ${a.text} izquierda`).toBeLessThanOrEqual(1)
+      expect(Math.abs(a.right - m.actions[0].right), `${viewport.width}px ${a.text} derecha`).toBeLessThanOrEqual(1)
+      expect(a.height, `${viewport.width}px ${a.text} alto`).toBeGreaterThanOrEqual(48)
+    }
+    // Nota entre aviso e informar: ningún hueco negativo ni pegado (mínimo el ritmo de 12px, salvo nota intermedia)
+    for (const g of m.gaps) expect(g, `${viewport.width}px hueco`).toBeGreaterThanOrEqual(11)
+    expect(m.fichaGap, `${viewport.width}px ficha tras nota`).toBeGreaterThanOrEqual(11)
+    expect(m.dealerGap, `${viewport.width}px concesionario`).toBeGreaterThanOrEqual(11)
+    expect(m.dealerGap, `${viewport.width}px concesionario`).toBeLessThanOrEqual(13)
+    expect(Math.abs(m.padLeft - m.padRight), `${viewport.width}px padding simétrico`).toBeLessThanOrEqual(1)
+    expect(m.overflow).toBeLessThanOrEqual(1)
+  }
+})
+
+test('opciones: ninguna parece marcada y al pulsar se ve el efecto antes de avanzar', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  const motoideal = new MotoIdealPage(page)
+  await motoideal.goto(); await motoideal.start()
+  const backgrounds = () => page.locator('.options button').evaluateAll(els => els.map(el => getComputedStyle(el).backgroundColor))
+  expect(new Set(await backgrounds()).size).toBe(1)
+  await expect(page.locator('.options button.pressed')).toHaveCount(0)
+  await page.getByRole('button', { name: 'A', exact: true }).click()
+  // Efecto visible en la misma pregunta antes de avanzar
+  await expect(page.locator('.options button.pressed')).toHaveText('A')
+  await expect(page.getByText('¿Qué carnet tienes?')).toBeVisible()
+  const pressedBg = await page.locator('.options button.pressed').evaluate(el => getComputedStyle(el).backgroundImage)
+  expect(pressedBg).toContain('linear-gradient')
+  // Avanza y la siguiente pregunta vuelve a estar sin ninguna marcada ni más clara
+  await expect(page.getByText('¿Cuánta experiencia tienes?')).toBeVisible()
+  await expect(page.locator('.options button.pressed')).toHaveCount(0)
+  expect(new Set(await backgrounds()).size).toBe(1)
+})
+
+test('costes y detalles: flecha grande, zona pulsable y gira al abrir', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  const motoideal = new MotoIdealPage(page)
+  await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85', 'Campo', '8.000 a 15.000', '7.000 a 12.000 €', 'Nueva', 'Solo', '600 a 900', 'Sí'])
+  await motoideal.expectTop3()
+  const summary = page.locator('.more-info summary').first()
+  const before = await summary.evaluate(el => {
+    const s = getComputedStyle(el, '::after'); const r = el.getBoundingClientRect()
+    return { h: r.height, font: parseFloat(s.fontSize), w: parseFloat(s.width), transform: s.transform }
+  })
+  expect(before.h).toBeGreaterThanOrEqual(48)
+  expect(before.font).toBeGreaterThanOrEqual(24)
+  expect(before.w).toBeGreaterThanOrEqual(32)
+  await summary.click()
+  await expect(page.locator('.more-info').first()).toHaveAttribute('open', '')
+  await page.waitForTimeout(300)
+  const after = await summary.evaluate(el => getComputedStyle(el, '::after').transform)
+  expect(after).not.toBe(before.transform)
+  expect(after).toContain('matrix(-1')
 })
