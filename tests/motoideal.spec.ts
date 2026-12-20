@@ -81,7 +81,7 @@ test('tarjeta con desplegable de costes y voto', async ({ page }) => {
 test('privacidad, buscador, comparativa manual e idiomas', async ({ page }) => {
   const motoideal = new MotoIdealPage(page)
   await motoideal.goto()
-  await expect(page.getByText('Privacidad: guardamos tus respuestas y votos de forma anónima, sin nombre ni correo, solo para mejorar las recomendaciones.')).toBeVisible()
+  await expect(page.getByText('Privacidad: guardamos tus respuestas, votos e interés en kits de forma anónima, sin nombre ni correo, solo para mejorar las recomendaciones.')).toBeVisible()
   await page.getByLabel('Modelo').fill('Honda')
   await expect(page.locator('.model-result').first()).toContainText('Honda')
   await page.getByRole('button', { name: 'Comparar', exact: true }).click()
@@ -107,4 +107,24 @@ test('voto interruptor, aviso de precio, informe y comparativa ordenable', async
   await page.getByRole('button', { name: 'Precio', exact: true }).click()
   await expect(page.getByRole('button', { name: /Precio ▼/ })).toHaveAttribute('aria-pressed', 'true')
   await expect(page.locator('tr.sort-active')).toContainText('Precio')
+})
+
+test('kit por uso: aparece, precios cuadran, interés sin duplicar y sin scroll lateral', async ({ page }) => {
+  const motoideal = new MotoIdealPage(page)
+  await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85', 'Viajes', '8.000 a 15.000', '7.000 a 12.000 €', 'Nueva', 'Solo', '600 a 900', 'Sí'])
+  await expect(page.getByRole('heading', { name: 'Lo básico para empezar con tu moto' })).toBeVisible()
+  await expect(page.locator('.kit')).toContainText('82,90 €')
+  await expect(page.locator('.kit')).toContainText('ahorras 5,00 €')
+  await expect(page.locator('.kit')).toContainText('Todavía no se vende')
+  const btn = page.getByRole('button', { name: 'Me interesa, avísame' })
+  await btn.click()
+  await expect(page.getByRole('button', { name: '✓ Interés registrado' })).toBeDisabled()
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+  expect(overflow).toBeLessThanOrEqual(1)
+})
+test('kit cambia según uso ciudad', async ({ page }) => {
+  const motoideal = new MotoIdealPage(page)
+  await motoideal.completeTest(['B', 'Empiezo ahora', '1,65 a 1,75', 'Ciudad', '3.000 a 8.000', '3.000 a 7.000 €', 'Nueva', 'Solo', '600 a 900', 'Sí'])
+  await expect(page.locator('.kit')).toContainText('Antirrobo de disco con alarma')
+  await expect(page.locator('.kit')).toContainText('94,90 €')
 })
