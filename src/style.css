@@ -380,3 +380,43 @@ main{animation:none}
   .compare-col-label { width: 36%; }
   .compare-table tbody th { font-size: .70rem; padding: 11px 6px; }
 }
+
+/* Barra superior fija con fondo propio: Inicio e idioma no se pisan con el contenido */
+html { scroll-padding-top: 64px; }
+body::before {
+  content: ""; position: fixed; top: 0; left: 0; right: 0; height: 52px; z-index: 55;
+  background: rgba(11,18,32,.94); backdrop-filter: blur(8px);
+  border-bottom: 1px solid rgba(148,163,184,.25); pointer-events: none;
+}
+.home-btn { top: 8px; left: 10px; min-height: 36px; }
+.lang-picker { top: 8px; right: 10px; z-index: 60; }
+.lang-toggle { min-height: 36px; }
+main { padding-top: 72px; }
+.kit, .compare, .result-actions, .cards { scroll-margin-top: 64px; }
+@media (max-width: 640px) {
+  main { padding-top: 68px; }
+  .home-btn { top: 8px; left: 8px; }
+  .lang-picker { top: 8px; right: 8px; }
+}
+
+/* Acciones principales del resultado, justo tras la comparativa */
+.result-actions { width: 100%; max-width: 720px; }
+.result-actions button { flex: 1 1 220px; }
+@media (max-width: 640px) { .result-actions { display: grid; grid-template-columns: minmax(0,1fr); } .result-actions button { width: 100%; } }
+
+/* Badge de la comparativa: siempre en su línea, dentro de la celda */
+.compare-table .badge { display: block; width: max-content; max-width: 100%; margin-top: 5px; }
+@media (max-width: 640px) {
+  .compare-table.cols-4 .compare-col-label { width: 30%; }
+  .compare-table.cols-5 .compare-col-label { width: 26%; }
+  .compare-table.cols-6 .compare-col-label { width: 22%; }
+  .compare-table.cols-5 th, .compare-table.cols-5 td,
+  .compare-table.cols-6 th, .compare-table.cols-6 td { padding: 9px 3px; font-size: .74rem; }
+  .compare-table.cols-5 tbody th, .compare-table.cols-6 tbody th { font-size: .66rem; }
+  .compare-table.cols-5 .badge, .compare-table.cols-6 .badge {
+    font-size: .52rem; padding: 2px 3px; letter-spacing: 0;
+    white-space: normal; text-align: center; line-height: 1.2;
+  }
+  .compare-table.cols-5 .compare-delta, .compare-table.cols-6 .compare-delta { white-space: normal; font-size: .66rem; }
+  .compare-table.cols-6 thead th { font-size: .72rem; }
+}
