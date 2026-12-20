@@ -21,7 +21,7 @@ export class MotoIdealPage {
       await this.page.getByRole('button', { name: 'Seguir' }).click()
       return
     }
-    await this.page.getByRole('button', { name: option, exact: true }).click()
+    await this.page.locator(`button[data-answer="${option}"]`).click()
   }
 
   async completeTest(answers: string[]) {

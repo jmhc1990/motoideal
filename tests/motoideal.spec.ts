@@ -357,7 +357,7 @@ test('coherencia carnet: cilindrada según carnet y resultados dentro de carnet'
     await motoideal.goto(); await motoideal.start()
     for (const a of [license, '1 a 3 años', '1,65 a 1,75', 'Ciudad', '3.000 a 8.000', '3.000 a 12.000 €', 'Nueva', 'Solo']) await motoideal.answer(a)
     await expect(page.getByText('¿Qué cilindrada prefieres?')).toBeVisible()
-    return page.locator('.options button').allTextContents()
+    return page.locator('.options button').evaluateAll(els => els.map(el => (el as HTMLElement).dataset.answer))
   }
   expect(await toCcStep('A1')).toEqual(['125', 'Me da igual'])
   expect(await toCcStep('B')).toEqual(['125', 'Me da igual'])
@@ -425,9 +425,16 @@ test('opciones: ninguna parece marcada y al pulsar se ve el efecto antes de avan
   const backgrounds = () => page.locator('.options button').evaluateAll(els => els.map(el => getComputedStyle(el).backgroundColor))
   expect(new Set(await backgrounds()).size).toBe(1)
   await expect(page.locator('.options button.pressed')).toHaveCount(0)
-  await page.getByRole('button', { name: 'A', exact: true }).click()
+  // Modo día: ni hover ni foco dejan una opción con borde naranja como marcada
+  await page.locator('button[data-answer="A2"]').hover()
+  await page.locator('button[data-answer="A2"]').focus()
+  const borders = await page.locator('.options button').evaluateAll(els => els.map(el => getComputedStyle(el).borderColor))
+  expect(new Set(borders).size).toBe(1)
+  const outline = await page.locator('button[data-answer="A2"]').evaluate(el => getComputedStyle(el).outlineStyle)
+  expect(outline).toBe('none')
+  await page.locator('button[data-answer="A"]').click()
   // Efecto visible en la misma pregunta antes de avanzar
-  await expect(page.locator('.options button.pressed')).toHaveText('A')
+  await expect(page.locator('.options button.pressed')).toContainText('Sin límite de potencia.')
   await expect(page.getByText('¿Qué carnet tienes?')).toBeVisible()
   const pressedBg = await page.locator('.options button.pressed').evaluate(el => getComputedStyle(el).backgroundImage)
   expect(pressedBg).toContain('linear-gradient')
@@ -456,4 +463,62 @@ test('costes y detalles: flecha grande, zona pulsable y gira al abrir', async ({
   const after = await summary.evaluate(el => getComputedStyle(el, '::after').transform)
   expect(after).not.toBe(before.transform)
   expect(after).toContain('matrix(-1')
+})
+
+test('filtro de estilo sin resultados: aviso claro, sin kit y volver a Todos', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  const motoideal = new MotoIdealPage(page)
+  // Campo solo recomienda familia Trail: Naked y Scooter quedan vacíos.
+  await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85', 'Campo', '8.000 a 15.000', '7.000 a 12.000 €', 'Nueva', 'Solo', '600 a 900', 'Sí'])
+  await motoideal.expectTop3()
+  await expect(page.locator('.kit')).toHaveCount(1)
+  for (const style of ['Naked', 'Scooter']) {
+    await page.getByRole('button', { name: style, exact: true }).click()
+    await expect(page.getByRole('button', { name: style, exact: true })).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.getByRole('heading', { name: 'Sin resultados con ese estilo para tu test' })).toBeVisible()
+    await expect(page.locator('.card')).toHaveCount(0)
+    await expect(page.locator('.kit')).toHaveCount(0)
+    await expect(page.getByText('Lo básico para empezar con tu moto')).toHaveCount(0)
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+    expect(overflow).toBeLessThanOrEqual(1)
+    await page.getByRole('button', { name: 'Volver a Todos', exact: true }).click()
+    await motoideal.expectTop3()
+    await expect(page.getByRole('button', { name: 'Todos', exact: true })).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.locator('.kit')).toHaveCount(1)
+  }
+})
+
+test('frases cortas en cada opción del test, en los 6 idiomas', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  const motoideal = new MotoIdealPage(page)
+  await motoideal.goto(); await motoideal.start()
+  await expect(page.locator('button[data-answer="A2"] .option-hint')).toHaveText('Hasta 47 CV o limitables.')
+  await expect(page.locator('button[data-answer="A"] .option-hint')).toHaveText('Sin límite de potencia.')
+  await page.screenshot({ path: 'captura-frases-opciones.png', fullPage: true })
+  // Todas las preguntas con opciones: cada botón lleva su frase, ninguna vacía
+  const answers = ['A2', '1 a 3 años', '1,65 a 1,75', 'Viajes', '8.000 a 15.000', null, 'Nueva', 'Solo', '600 a 900 limitable', 'Sí']
+  for (const answer of answers) {
+    if (answer === null) { await page.getByRole('button', { name: 'Seguir' }).click(); continue }
+    const buttons = page.locator('.question-options button[data-answer]')
+    const hints = page.locator('.question-options .option-hint')
+    await expect(hints).toHaveCount(await buttons.count())
+    for (const hint of await hints.allTextContents()) expect(hint.trim().length).toBeGreaterThan(5)
+    if (answer === '600 a 900 limitable') {
+      await expect(page.locator('button[data-answer="600 a 900 limitable"] .option-hint')).toHaveText('Solo aptas para tu A2.')
+    }
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+    expect(overflow).toBeLessThanOrEqual(1)
+    await motoideal.answer(answer)
+  }
+  await motoideal.expectTop3()
+  // La frase de A2 traducida en los otros 5 idiomas
+  const a2Hints: Record<string, string> = {
+    en: 'Up to 47 hp or restrictable.', fr: 'Jusqu’à 47 ch ou bridables.', pt: 'Até 47 cv ou limitáveis.',
+    de: 'Bis 47 PS oder drosselbar.', it: 'Fino a 47 CV o depotenziabili.',
+  }
+  for (const [lang, hint] of Object.entries(a2Hints)) {
+    await page.goto(`/?lang=${lang}`)
+    await page.locator('#start').click()
+    await expect(page.locator('button[data-answer="A2"] .option-hint')).toHaveText(hint)
+  }
 })
