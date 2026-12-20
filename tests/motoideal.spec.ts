@@ -63,10 +63,10 @@ test('segunda mano directa desde el paso 7', async ({ page }) => {
   await expect(page.getByRole('heading', { name: /segunda mano/ })).toBeVisible()
 })
 
-test('ver más opciones amplía el resultado', async ({ page }) => {
+test('ver más sugerencias amplía el resultado', async ({ page }) => {
   const motoideal = new MotoIdealPage(page)
   await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85', 'Campo', '8.000 a 15.000', 'Más de 12.000 €', 'Nueva', 'Solo', '600 a 900', 'Sí'])
-  await page.getByRole('button', { name: 'Ver más opciones' }).click()
+  await page.getByRole('button', { name: 'Ver más sugerencias' }).click()
   await expect(page.locator('.card')).toHaveCount(6)
 })
 
@@ -163,7 +163,7 @@ test('filtro de estilo en resultados, combinado con marca y ver más', async ({ 
   await page.getByLabel(/Marca/).selectOption('KTM')
   await expect(page.locator('.card h2').first()).toContainText('KTM')
   await expect(page.getByRole('button', { name: 'Enduro', exact: true })).toHaveAttribute('aria-pressed', 'true')
-  const more = page.getByRole('button', { name: 'Ver más opciones' })
+  const more = page.getByRole('button', { name: 'Ver más sugerencias' })
   if (await more.count()) { await more.click(); expect(await page.locator('.card').count()).toBeGreaterThan(3) }
   await page.getByRole('button', { name: 'Todos', exact: true }).click()
   await expect(page.locator('.card')).toHaveCount(3)
@@ -200,4 +200,48 @@ test('comparativa móvil: Mantenimiento no se pisa con la primera columna', asyn
   expect(m!.textRight).toBeLessThanOrEqual(m!.cellLeft - 10)
   expect(m!.boxRight).toBeLessThanOrEqual(m!.cellLeft + 1)
   expect(m!.overflow).toBeLessThanOrEqual(1)
+})
+
+
+test('móvil: sugerencias y repetir visibles tras comparativa, barra superior sin tapar y badge sin pisar', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  const motoideal = new MotoIdealPage(page)
+  await motoideal.completeTest(['B', 'Empiezo ahora', '1,65 a 1,75', 'Ciudad', '3.000 a 8.000', '3.000 a 7.000 €', 'Nueva', 'Solo', '125', 'Sí'])
+  await expect(page.getByRole('button', { name: 'Ver más sugerencias' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Repetir' })).toBeVisible()
+  const order = await page.evaluate(() => {
+    const y = (sel: string) => document.querySelector(sel)!.getBoundingClientRect().top + window.scrollY
+    return { compare: y('.compare'), more: y('#more'), kit: y('.kit') }
+  })
+  expect(order.more).toBeGreaterThan(order.compare)
+  expect(order.more).toBeLessThan(order.kit)
+  // Barra superior: al llevar el botón del kit y la tabla a la vista, Inicio/ES no los tapan
+  for (const sel of ['.kit-btn', '.compare .table-wrap']) {
+    const hit = await page.evaluate((selector) => {
+      const el = document.querySelector(selector)!
+      el.scrollIntoView({ block: 'start' })
+      const r = el.getBoundingClientRect()
+      const home = document.querySelector('.home-btn')!.getBoundingClientRect()
+      const lang = document.querySelector('.lang-toggle')!.getBoundingClientRect()
+      const overlap = (a: DOMRect, b: DOMRect) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top
+      const cx = Math.min(Math.max(r.left + r.width / 2, 5), innerWidth - 5)
+      const cy = Math.min(Math.max(r.top + Math.min(r.height / 2, 30), 5), innerHeight - 5)
+      const top = document.elementFromPoint(cx, cy)
+      return { homeOverlap: overlap(home, r), langOverlap: overlap(lang, r), topIsEl: !!top && (top === el || el.contains(top)) }
+    }, sel)
+    expect(hit.homeOverlap, sel).toBe(false)
+    expect(hit.langOverlap, sel).toBe(false)
+    expect(hit.topIsEl, sel).toBe(true)
+  }
+  // Con 6 columnas el badge queda dentro de su celda, sin pisar ni cortarse
+  await page.getByRole('button', { name: 'Ver más sugerencias' }).click()
+  await expect(page.locator('.card')).toHaveCount(6)
+  const badges = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.compare td.best .badge')].map(b => {
+    const br = b.getBoundingClientRect(); const td = b.closest('td')!.getBoundingClientRect()
+    return { inside: br.left >= td.left - 1 && br.right <= td.right + 1, text: b.textContent }
+  }))
+  expect(badges.length).toBeGreaterThan(0)
+  for (const b of badges) expect(b.inside, b.text ?? '').toBe(true)
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+  expect(overflow).toBeLessThanOrEqual(1)
 })
