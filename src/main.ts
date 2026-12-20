@@ -17,11 +17,7 @@ const questions = [
   { id: 'luggage', title: '¿Necesitas maletas o baúl?', options: ['Sí', 'No'] },
 ]
 const answers: Answers = {}
-function ccOptions(): string[] {
-  if (answers.license === 'B' || answers.license === 'A1') return ['125', 'Me da igual']
-  if (answers.license === 'A2') return ['125', '300 a 500', '600 a 900 limitable', 'Me da igual']
-  return ['125', '300 a 500', '600 a 900', 'Más de 900', 'Me da igual']
-}
+function ccOptions(): string[] { if (answers.license === 'A1' || answers.license === 'B') return ['125', 'Me da igual']; if (answers.license === 'A2') return ['125', '300 a 500', '600 a 900', 'Me da igual']; return ['125', '300 a 500', '600 a 900', 'Más de 900', 'Me da igual'] }
 // Jose 2026-12-20: frase corta de una línea dentro de cada opción del test,
 // para elegir sin dudar y sin alargar el test con párrafos.
 const OPTION_HINTS: Record<string, Record<string, string>> = {
@@ -32,7 +28,7 @@ const OPTION_HINTS: Record<string, Record<string, string>> = {
   km: { 'Menos de 3.000': 'Uso ocasional, fines de semana.', '3.000 a 8.000': 'Uso normal de aficionado.', '8.000 a 15.000': 'La moto es parte de tu rutina.', 'Más de 15.000': 'Vives sobre la moto.' },
   condition: { Nueva: 'Estrenarla tú, con garantía.', 'Segunda mano': 'Más moto por el mismo dinero.', 'Me da igual': 'Que gane la que mejor encaje.' },
   passenger: { Solo: 'La moto es para ti.', 'Con acompañante': 'Importan asiento y comodidad.' },
-  cc: { '125': 'Ligera, barata y fácil de llevar.', '300 a 500': 'Equilibrio para empezar y viajar.', '600 a 900': 'Potencia de sobra para todo.', '600 a 900 limitable': 'Solo aptas para tu A2.', 'Más de 900': 'Máxima potencia y presencia.', 'Me da igual': 'Que encaje con tu carnet y uso.' },
+  cc: { '125': 'Ligera, barata y fácil de llevar.', '300 a 500': 'Equilibrio para empezar y viajar.', '600 a 900': 'Potencia de sobra para todo.', 'Más de 900': 'Máxima potencia y presencia.', 'Me da igual': 'Que encaje con tu carnet y uso.' },
   luggage: { 'Sí': 'Maletas o baúl para cargar.', 'No': 'Con mochila vas sobrado.' },
 }
 let step = 0
@@ -101,7 +97,7 @@ function showQuestion() {
         <label>Hasta € <input id="budget-max-num" type="number" min="1000" max="40000" step="100" value="${budgetMax}"></label>
       </div>
       <button id="budget-next" class="primary">Seguir</button>
-    </div>` : `<div class="options question-options">${(q.id === 'cc' ? ccOptions() : q.options).map(o => `<button data-answer="${o}"><span class="option-title">${o}</span><span class="option-hint">${OPTION_HINTS[q.id]?.[o] ?? ''}</span></button>`).join('')}</div>`}
+    </div>` : `<div class="options question-options">${(q.id === 'cc' ? ccOptions() : q.options).map(o => `<button data-answer="${o}"><span class="option-title">${o}</span><span class="option-hint">${q.id === 'cc' && o === '600 a 900' && answers.license === 'A2' ? 'Solo aptas para tu A2.' : OPTION_HINTS[q.id]?.[o] ?? ''}</span></button>`).join('')}</div>`}
     ${step > 0 ? '<button id="back" class="back">← Atrás</button>' : '' }
   </main>`
   bindHome(); document.querySelector('#back')?.addEventListener('click', () => { step--; showQuestion() })
