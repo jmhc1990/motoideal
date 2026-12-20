@@ -522,3 +522,33 @@ test('frases cortas en cada opción del test, en los 6 idiomas', async ({ page }
     await expect(page.locator('button[data-answer="A2"] .option-hint')).toHaveText(hint)
   }
 })
+
+test('costes: flecha circular centrada con el título y pegada al margen derecho interior en móvil', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  const motoideal = new MotoIdealPage(page)
+  await motoideal.completeTest(['B', 'Empiezo ahora', '1,65 a 1,75', 'Ciudad', '3.000 a 8.000', '3.000 a 7.000 €', 'Nueva', 'Solo', '125', 'Sí'])
+  const summary = page.locator('.card .more-info summary').first()
+  await expect(summary).toBeVisible()
+  const alignment = await summary.evaluate((el) => {
+    const style = getComputedStyle(el)
+    const arrow = getComputedStyle(el, '::after')
+    const rect = el.getBoundingClientRect()
+    const details = el.parentElement!.getBoundingClientRect()
+    return {
+      alignItems: style.alignItems,
+      justifyContent: style.justifyContent,
+      paddingLeft: style.paddingLeft,
+      paddingRight: style.paddingRight,
+      arrowAlignSelf: arrow.alignSelf,
+      rightGap: details.right - rect.right,
+      leftGap: rect.left - details.left,
+    }
+  })
+  expect(alignment.alignItems).toBe('center')
+  expect(alignment.justifyContent).toBe('space-between')
+  expect(alignment.paddingLeft).toBe('0px')
+  expect(alignment.paddingRight).toBe('0px')
+  expect(alignment.arrowAlignSelf).toBe('center')
+  expect(alignment.rightGap).toBeLessThanOrEqual(1)
+  expect(alignment.leftGap).toBeLessThanOrEqual(1)
+})
