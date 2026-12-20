@@ -22,6 +22,7 @@ export class MotoIdealPage {
       return
     }
     await this.page.locator(`button[data-answer="${option}"]`).click()
+    await this.page.waitForTimeout(300)
   }
 
   async completeTest(answers: string[]) {

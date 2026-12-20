@@ -940,3 +940,40 @@ html[data-theme="light"] .options button:not(.pressed):hover{background:rgba(255
   .hero-chips li { padding: 5px 8px; }
   .hero-chips li + li::before { left: -5px; }
 }
+
+/* ===== Revision PC + SEO visual (2026-12-20) ===== */
+.lang-picker button{min-width:44px;text-align:center;font-weight:700;letter-spacing:.04em}
+h1,h2{text-wrap:balance}
+html[lang="es"] .hero-title::first-letter{margin-right:.14em;color:#f97316}
+.hero-title{letter-spacing:-.02em}
+html[lang="es"] main:has(> .progress) h1::first-letter{margin-right:.1em;color:#f97316}
+#start,.hero-start{animation:startPulse 2.4s ease-in-out infinite}
+#start:hover,#start:focus-visible,.hero-start:hover,.hero-start:focus-visible{animation-play-state:paused}
+@keyframes startPulse{0%,100%{box-shadow:0 10px 28px rgba(249,115,22,.30)}50%{box-shadow:0 14px 38px rgba(249,115,22,.48)}}
+@media (prefers-reduced-motion:reduce){#start,.hero-start{animation:none;transition:none}html{scroll-behavior:auto}}
+@media (min-width:900px){
+  main:has(> .progress){width:min(860px,calc(100% - 48px));max-width:860px;min-height:auto;margin:48px auto;padding:48px 56px;background:#fff;border:1px solid #e2e8f0;border-radius:28px;box-shadow:0 24px 60px rgba(15,23,42,.12),0 4px 16px rgba(15,23,42,.06);align-content:start;justify-items:stretch;text-align:center}
+  main:has(> .progress) .progress{width:100%;max-width:720px;margin-inline:auto;text-align:left}
+  main:has(> .progress) .bar{width:100%;max-width:720px;margin-inline:auto;height:10px;margin-top:10px}
+  main:has(> .progress) h1{max-width:720px;margin-inline:auto;font-size:clamp(2rem,4vw,2.75rem);line-height:1.12}
+  main:has(> .progress) .options{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));width:100%;max-width:720px;margin-inline:auto;justify-content:center}
+  main:has(> .progress) .option{width:100%;text-align:center;padding:16px 20px;font-size:1.05rem}
+  .compare{width:min(1120px,100%);margin-inline:auto}
+  .table-wrap{overflow-x:auto;border:1px solid #e2e8f0;border-radius:20px;background:#fff;box-shadow:0 18px 44px rgba(15,23,42,.10)}
+  .compare-table{width:100%;min-width:880px;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
+  .compare-table th,.compare-table td{padding:16px 18px;vertical-align:middle;text-align:center;border-bottom:1px solid #eef2f7}
+  .compare-table thead th{background:#0f172a;color:#fff;font-size:.82rem;letter-spacing:.06em;text-transform:uppercase}
+  .compare-table th:first-child,.compare-table td:first-child{text-align:left;min-width:220px}
+  .compare-table tbody tr:nth-child(even){background:#f8fafc}
+  .compare-table tbody tr:hover{background:#fff7ed}
+  .compare-table tbody tr.leader{background:#fff7ed;box-shadow:inset 4px 0 0 #f97316}
+  .compare-table .rank-chip{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;border-radius:999px;background:#e2e8f0;color:#0f172a;font-weight:800;margin-right:8px}
+  .compare-table tr.leader .rank-chip{background:#f97316;color:#fff}
+}
+
+@media (min-width:900px){.compare-table th.leader{background:#f97316;color:#fff}.compare-table td.leader{background:#fff7ed;font-weight:700}}
+.report{width:100%;max-width:100%;box-sizing:border-box;margin-top:14px;text-align:left}.report summary{cursor:pointer;font-weight:700;color:#c2410c}.report-form{display:grid;gap:12px;width:100%;max-width:100%;box-sizing:border-box;margin-top:12px}.report-types{display:flex;flex-wrap:wrap;gap:8px 16px}.report-types label{display:inline-flex;align-items:center;gap:6px}.report-message{display:grid;gap:6px;font-weight:700}.report-message span{font-weight:400;color:#64748b}.report-message textarea{width:100%;max-width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #cbd5e1;border-radius:12px;font:inherit;resize:vertical}.report-anon{margin:0;color:#64748b;font-size:.9rem}.report-form button[type="submit"]{justify-self:start;padding:10px 18px;border:0;border-radius:999px;background:#f97316;color:#fff;font-weight:800;cursor:pointer}.report-form button[type="submit"]:disabled{opacity:.6;cursor:wait}.report-status{margin:0;font-weight:700;color:#15803d}
+
+/* Hero: moto y motero más visibles; recorte superior deja la patilla fuera */
+.home{background-image:linear-gradient(90deg,rgba(15,23,42,.88) 0%,rgba(15,23,42,.62) 46%,rgba(15,23,42,.14) 78%),linear-gradient(rgba(15,23,42,.06),rgba(15,23,42,.38)),url("../hero.webp");background-position:center,center,72% 12%;background-size:cover,cover,132% auto;background-repeat:no-repeat}
+@media (max-width:760px){.home{background-position:center,center,68% 8%;background-size:cover,cover,auto 122%}}
