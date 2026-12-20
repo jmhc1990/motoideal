@@ -273,7 +273,7 @@ test('portada estilo espacio en móvil: título, chips y sin scroll lateral', as
   await motoideal.goto()
   await motoideal.expectHome()
   await expect(page.getByText('Deja de mirar anuncios. Empieza por ti.')).toBeVisible()
-  await expect(page.locator('.hero-chips li')).toHaveCount(4)
+  await expect(page.locator('.hero-chips li')).toHaveCount(3)
   await expect(page.getByRole('button', { name: 'Empezar el test' })).toBeVisible()
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
   expect(overflow).toBeLessThanOrEqual(1)
@@ -322,11 +322,11 @@ test('chips portada: espacios entre palabras y mismo alto en móvil', async ({ p
   const motoideal = new MotoIdealPage(page)
   await motoideal.goto()
   const chips = page.locator('.hero-chips li')
-  await expect(chips).toHaveCount(4)
-  await expect(chips.nth(0)).toHaveText('1 minuto de test')
+  await expect(chips).toHaveCount(3)
+  await expect(chips.nth(0)).toHaveText('1 min')
   await expect(chips.nth(1)).toHaveText(/1\.052 modelos/)
   await expect(chips.nth(2)).toHaveText(/62 marcas/)
-  await expect(chips.nth(3)).toHaveText('Top 3 de la misma familia')
+  await expect(page.locator('.hero-chips')).not.toContainText('Top 3')
   const boxes = await chips.evaluateAll(els => els.map(el => { const r = el.getBoundingClientRect(); const s = getComputedStyle(el); return { h: r.height, gap: s.columnGap, align: s.justifyContent } }))
   expect(new Set(boxes.map(b => Math.round(b.h))).size).toBe(1)
   for (const b of boxes) { expect(parseFloat(b.gap)).toBeGreaterThan(3); expect(b.align).toBe('center') }
@@ -551,4 +551,29 @@ test('costes: flecha circular centrada con el título y pegada al margen derecho
   expect(alignment.arrowAlignSelf).toBe('center')
   expect(alignment.rightGap).toBeLessThanOrEqual(1)
   expect(alignment.leftGap).toBeLessThanOrEqual(1)
+})
+
+test('portada: chips compactos en una fila en móvil y PC, día y noche', async ({ page }) => {
+  const motoideal = new MotoIdealPage(page)
+  for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 800 }]) {
+    await page.setViewportSize(viewport)
+    await motoideal.goto()
+    for (const theme of ['dark', 'light']) {
+      await page.evaluate((value) => { document.documentElement.dataset.theme = value }, theme)
+      const chips = page.locator('.hero-chips li')
+      await expect(chips).toHaveCount(3)
+      await expect(chips.nth(0)).toHaveText('1 min')
+      await expect(chips.nth(1)).toHaveText(/1\.052 modelos/)
+      await expect(chips.nth(2)).toHaveText(/62 marcas/)
+      await expect(page.locator('.hero-chips')).not.toContainText('Top 3')
+      const boxes = []
+      for (let i = 0; i < 3; i++) boxes.push(await chips.nth(i).boundingBox())
+      expect(boxes.every(Boolean)).toBe(true)
+      const tops = boxes.map((box) => box!.y)
+      expect(Math.max(...tops) - Math.min(...tops)).toBeLessThanOrEqual(1)
+      expect(Math.max(...boxes.map((box) => box!.height))).toBeLessThanOrEqual(40)
+      const row = await page.locator('.hero-chips').boundingBox()
+      expect(row!.width).toBeLessThanOrEqual(viewport.width)
+    }
+  }
 })
