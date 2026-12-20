@@ -37,11 +37,12 @@ test('cada moto del top 3 nueva tiene enlace a concesionario y no de segunda man
   await motoideal.expectDealerLinks() }); test('cada moto del top 3 de segunda mano tiene enlaces de segunda mano', async ({ page }) => { const motoideal = new MotoIdealPage(page); await motoideal.completeTest(['A2', '1 a 3 años', '1,65 a 1,75', 'Viajes', '8.000 a 15.000', '7.000 a 12.000 €', 'Segunda mano', 'Solo', '600 a 900', 'Sí']); await motoideal.expectTop3(); await motoideal.expectUsedLinks()
 })
 
-test('resultado con comparativa, coste mensual y motivos', async ({ page }) => {
+test('resultado con comparativa, consumo estimado y motivos', async ({ page }) => {
   const motoideal = new MotoIdealPage(page)
   await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85', 'Campo', '8.000 a 15.000', '7.000 a 12.000 €', 'Nueva', 'Solo', '600 a 900', 'Sí'])
   await expect(page.getByRole('heading', { name: 'Comparativa' })).toBeVisible()
-  await expect(page.getByText(/€\/mes de uso estimado/).first()).toBeVisible()
+  await expect(page.getByText(/Consumo estimado: \d,\d l\/100 km/).first()).toBeVisible()
+  await expect(page.getByText(/€\/mes/)).toHaveCount(0)
   await expect(page.getByText(/✓/).first()).toBeVisible()
 })
 
@@ -73,4 +74,35 @@ test('tarjeta con desplegable de costes y voto', async ({ page }) => {
   await expect(page.getByText('Costes y detalles').first()).toBeVisible()
   await expect(page.getByRole('button', { name: '¿Te encaja? Votar' }).first()).toBeVisible()
   await expect(page.getByRole('button', { name: 'Descargar imagen de mi top 3' })).toBeVisible()
+})
+
+test('privacidad, buscador, comparativa manual e idiomas', async ({ page }) => {
+  const motoideal = new MotoIdealPage(page)
+  await motoideal.goto()
+  await expect(page.getByText('Privacidad: guardamos tus respuestas y votos de forma anónima, sin nombre ni correo, solo para mejorar las recomendaciones.')).toBeVisible()
+  await page.getByLabel('Modelo').fill('Honda')
+  await expect(page.locator('.model-result').first()).toContainText('Honda')
+  await page.getByRole('button', { name: 'Comparar', exact: true }).click()
+  await expect(page.locator('#manual-compare-result')).toContainText('Consumo estimado')
+  await page.getByRole('button', { name: /Idioma|Language/ }).click()
+  await page.getByRole('button', { name: /English/ }).click()
+  await expect(page.getByRole('button', { name: 'Start' })).toBeVisible()
+  await expect(page).toHaveURL(/lang=en/)
+})
+
+test('voto interruptor, aviso de precio, informe y comparativa ordenable', async ({ page }) => {
+  const motoideal = new MotoIdealPage(page)
+  await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85', 'Campo', '8.000 a 15.000', '7.000 a 12.000 €', 'Nueva', 'Con acompañante', '600 a 900', 'Sí'])
+  const vote = page.getByRole('button', { name: '¿Te encaja? Votar' }).first()
+  await vote.click()
+  await expect(page.getByRole('button', { name: /Votada/ }).first()).toHaveAttribute('aria-pressed', 'true')
+  await page.getByRole('button', { name: /Votada/ }).first().click()
+  await expect(page.getByRole('button', { name: '¿Te encaja? Votar' }).first()).toHaveAttribute('aria-pressed', 'false')
+  await page.getByRole('button', { name: 'Avisarme si baja el precio' }).first().click()
+  await expect(page.getByRole('button', { name: /Interés guardado localmente/ }).first()).toBeVisible()
+  await page.getByRole('button', { name: 'Informar de un error' }).first().click()
+  await expect(page.getByRole('button', { name: /Aviso anónimo preparado/ }).first()).toBeVisible()
+  await page.getByRole('button', { name: 'Precio' }).click()
+  await expect(page.getByRole('button', { name: /Precio/ })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('tr.sort-active')).toContainText('Precio')
 })
