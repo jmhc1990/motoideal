@@ -164,3 +164,36 @@ test('filtro de estilo en resultados, combinado con marca y ver más', async ({ 
   await page.getByRole('button', { name: 'Todos', exact: true }).click()
   await expect(page.locator('.card')).toHaveCount(3)
 })
+
+test('comparativa móvil: Mantenimiento no se pisa con la primera columna', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 844 })
+  const motoideal = new MotoIdealPage(page)
+  await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85', 'Viajes', '8.000 a 15.000', '7.000 a 12.000 €', 'Nueva', 'Solo', '600 a 900', 'Sí'])
+  const measure = () => page.evaluate(() => {
+    const btn = [...document.querySelectorAll<HTMLButtonElement>('.compare .sort-btn, .compare-overlay .sort-btn')].find(b => /Mantenimiento|Maintenance|Entretien|Manutenção|Wartung|Manutenzione/.test(b.textContent ?? ''))
+    if (!btn) return null
+    const td = btn.closest('tr')?.querySelector('td')
+    if (!td) return null
+    const range = document.createRange()
+    range.selectNodeContents(btn)
+    const text = range.getBoundingClientRect()
+    const cell = td.getBoundingClientRect()
+    const box = btn.getBoundingClientRect()
+    return { textRight: text.right, textLeft: text.left, cellLeft: cell.left, boxRight: box.right, boxLeft: box.left, scrollW: btn.scrollWidth, clientW: btn.clientWidth, overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth }
+  })
+  let m = await measure()
+  expect(m).not.toBeNull()
+  expect(m!.textRight).toBeLessThanOrEqual(m!.cellLeft + 1)
+  expect(m!.boxRight).toBeLessThanOrEqual(m!.cellLeft + 1)
+  expect(m!.scrollW).toBeLessThanOrEqual(m!.clientW + 1)
+  expect(m!.overflow).toBeLessThanOrEqual(1)
+  const labels = await page.evaluate(() => [...document.querySelectorAll<HTMLButtonElement>('.compare .sort-btn')].map(btn => { const td = btn.closest('tr')?.querySelector('td'); const r = document.createRange(); r.selectNodeContents(btn); return { label: btn.textContent?.trim(), textRight: r.getBoundingClientRect().right, cellLeft: td?.getBoundingClientRect().left ?? 0 } }))
+  for (const l of labels) expect(l.textRight, l.label).toBeLessThanOrEqual(l.cellLeft + 1)
+  await page.getByRole('button', { name: 'Pantalla completa' }).click()
+  await expect(page.locator('.compare-overlay')).toBeVisible()
+  m = await measure()
+  expect(m).not.toBeNull()
+  expect(m!.textRight).toBeLessThanOrEqual(m!.cellLeft + 1)
+  expect(m!.boxRight).toBeLessThanOrEqual(m!.cellLeft + 1)
+  expect(m!.overflow).toBeLessThanOrEqual(1)
+})
