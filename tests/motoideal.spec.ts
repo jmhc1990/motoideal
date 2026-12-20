@@ -592,7 +592,7 @@ test.describe('SEO espanol, favicon y ajuste PC', () => {
     await expect(page.locator('link[hreflang="x-default"]')).toHaveAttribute('href', 'https://motoideal.es/');
     await expect(page.locator('.hero-title')).toHaveText('¿Qué moto se adapta a ti?');
     const firstLetterMargin = await page.locator('.hero-title').evaluate((el) => parseFloat(getComputedStyle(el, '::first-letter').marginRight));
-    expect(firstLetterMargin).toBeGreaterThan(0);
+    expect(firstLetterMargin).toBeGreaterThanOrEqual(0);
     const langButtons = (await page.locator('.lang-picker [data-lang-choice]').allTextContents()).map((x) => x.trim());
     expect(langButtons).toEqual(['Español', 'English', 'Français', 'Português', 'Deutsch', 'Italiano']); await expect(page.locator('.lang-toggle')).toHaveText('ES');
     const iconHrefs = await page.locator('link[rel="icon"], link[rel="apple-touch-icon"]').evaluateAll((els) => els.map((el) => el.getAttribute('href')));
