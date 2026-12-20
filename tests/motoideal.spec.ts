@@ -312,3 +312,18 @@ test('modo claro/oscuro: deslizable sol/luna recuerda preferencia', async ({ pag
     expect(color).toBe('rgb(4, 18, 31)')
   }
 })
+
+test('chips portada: espacios entre palabras y mismo alto en móvil', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  const motoideal = new MotoIdealPage(page)
+  await motoideal.goto()
+  const chips = page.locator('.hero-chips li')
+  await expect(chips).toHaveCount(4)
+  await expect(chips.nth(0)).toHaveText('1 minuto de test')
+  await expect(chips.nth(1)).toHaveText(/1\.052 modelos/)
+  await expect(chips.nth(2)).toHaveText(/62 marcas/)
+  await expect(chips.nth(3)).toHaveText('Top 3 de la misma familia')
+  const boxes = await chips.evaluateAll(els => els.map(el => { const r = el.getBoundingClientRect(); const s = getComputedStyle(el); return { h: r.height, gap: s.columnGap, align: s.justifyContent } }))
+  expect(new Set(boxes.map(b => Math.round(b.h))).size).toBe(1)
+  for (const b of boxes) { expect(parseFloat(b.gap)).toBeGreaterThan(3); expect(b.align).toBe('center') }
+})
