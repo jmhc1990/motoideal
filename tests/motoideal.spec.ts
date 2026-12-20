@@ -104,9 +104,13 @@ test('voto interruptor, aviso de precio, informe y comparativa ordenable', async
   await expect(page.getByRole('button', { name: /Interés guardado localmente/ }).first()).toBeVisible()
   await page.getByRole('button', { name: 'Informar de un error' }).first().click()
   await expect(page.getByRole('button', { name: /Aviso anónimo preparado/ }).first()).toBeVisible()
-  await page.getByRole('button', { name: 'Precio', exact: true }).click()
-  await expect(page.getByRole('button', { name: /Precio ▼/ })).toHaveAttribute('aria-pressed', 'true')
-  await expect(page.locator('tr.sort-active')).toContainText('Precio')
+  await page.locator('[data-compare-sort]').selectOption('precio')
+  await expect(page.locator('[data-compare-sort]')).toHaveValue('precio')
+  await page.locator('.compare [data-compare-diff]').check()
+  await expect(page.locator('.compare [data-compare-diff]')).toBeChecked()
+  await expect(page.locator('.compare .compare-group').first()).toContainText('Resumen')
+  await expect(page.locator('.compare td.best .badge').first()).toContainText('mejor')
+  await expect(page.locator('.compare .sort-btn')).toHaveCount(0)
 })
 
 test('kit por uso: aparece, precios cuadran, interés sin duplicar y sin scroll lateral', async ({ page }) => {
@@ -170,7 +174,7 @@ test('comparativa móvil: Mantenimiento no se pisa con la primera columna', asyn
   const motoideal = new MotoIdealPage(page)
   await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85', 'Viajes', '8.000 a 15.000', '7.000 a 12.000 €', 'Nueva', 'Solo', '600 a 900', 'Sí'])
   const measure = () => page.evaluate(() => {
-    const btn = [...document.querySelectorAll<HTMLButtonElement>('.compare .sort-btn, .compare-overlay .sort-btn')].find(b => /Mantenimiento|Maintenance|Entretien|Manutenção|Wartung|Manutenzione/.test(b.textContent ?? ''))
+    const btn = [...document.querySelectorAll<HTMLElement>('.compare tbody th, .compare-overlay tbody th')].find(b => /Mantenimiento|Maintenance|Entretien|Manutenção|Wartung|Manutenzione/.test(b.textContent ?? ''))
     if (!btn) return null
     const td = btn.closest('tr')?.querySelector('td')
     if (!td) return null
@@ -187,7 +191,7 @@ test('comparativa móvil: Mantenimiento no se pisa con la primera columna', asyn
   expect(m!.boxRight).toBeLessThanOrEqual(m!.cellLeft + 1)
   expect(m!.scrollW).toBeLessThanOrEqual(m!.clientW + 1)
   expect(m!.overflow).toBeLessThanOrEqual(1)
-  const labels = await page.evaluate(() => [...document.querySelectorAll<HTMLButtonElement>('.compare .sort-btn')].map(btn => { const td = btn.closest('tr')?.querySelector('td'); const r = document.createRange(); r.selectNodeContents(btn); return { label: btn.textContent?.trim(), textRight: r.getBoundingClientRect().right, cellLeft: td?.getBoundingClientRect().left ?? 0 } }))
+  const labels = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.compare tbody th')].filter(el => el.textContent?.trim() && !el.closest('.compare-group')).map(btn => { const td = btn.closest('tr')?.querySelector('td'); const r = document.createRange(); r.selectNodeContents(btn); return { label: btn.textContent?.trim(), textRight: r.getBoundingClientRect().right, cellLeft: td?.getBoundingClientRect().left ?? 0 } }))
   for (const l of labels) expect(l.textRight, l.label).toBeLessThanOrEqual(l.cellLeft + 1)
   await page.getByRole('button', { name: 'Pantalla completa' }).click()
   await expect(page.locator('.compare-overlay')).toBeVisible()
