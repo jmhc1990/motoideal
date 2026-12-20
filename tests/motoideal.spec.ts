@@ -75,7 +75,7 @@ test('tarjeta con desplegable de costes y voto', async ({ page }) => {
   await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85', 'Campo', '8.000 a 15.000', '7.000 a 12.000 €', 'Nueva', 'Con acompañante', '600 a 900', 'Sí'])
   await expect(page.getByText('Costes y detalles').first()).toBeVisible()
   await expect(page.getByRole('button', { name: '¿Te encaja? Votar' }).first()).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Descargar imagen de mi top 3' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Descargar imagen de mi top 3' })).toHaveCount(0)
 })
 
 test('privacidad, buscador, comparativa manual e idiomas', async ({ page }) => {
