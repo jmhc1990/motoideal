@@ -11,7 +11,7 @@ test('inicio: tu moto ideal en 1 minuto', async ({ page }) => {
 
 test('perfil trail veterano: top 3 completo y dentro de presupuesto', async ({ page }) => {
   const motoideal = new MotoIdealPage(page)
-  await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85', 'Campo', '8.000 a 15.000', '7.000 a 12.000 €', 'Nueva', 'Solo', '600 a 900', 'Sí'])
+  await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85', 'Campo', '8.000 a 15.000', '7.000 a 12.000 €', 'Nueva', 'Solo', '600 a 900 limitable', 'Sí'])
   await motoideal.expectTop3()
   for (const price of await motoideal.prices()) {
     expect(price).toBeLessThanOrEqual(12000)
@@ -28,7 +28,7 @@ test('carnet B: nunca recomienda motos de más de 15 CV', async ({ page }) => {
 
 test('presupuesto bajo: pregunta segunda mano en vez de pasarse', async ({ page }) => {
   const motoideal = new MotoIdealPage(page)
-  await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85', 'Campo', '8.000 a 15.000', 'Hasta 2.000 €', 'Nueva', 'Solo', '600 a 900', 'Sí'])
+  await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85', 'Campo', '8.000 a 15.000', 'Hasta 2.000 €', 'Nueva', 'Solo', '600 a 900 limitable', 'Sí'])
   await motoideal.acceptSecondHand()
 })
 
@@ -41,7 +41,7 @@ test('cada moto del top 3 nueva tiene enlace a concesionario y no de segunda man
 
 test('resultado con comparativa, consumo estimado y motivos', async ({ page }) => {
   const motoideal = new MotoIdealPage(page)
-  await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85', 'Campo', '8.000 a 15.000', '7.000 a 12.000 €', 'Nueva', 'Solo', '600 a 900', 'Sí'])
+  await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85', 'Campo', '8.000 a 15.000', '7.000 a 12.000 €', 'Nueva', 'Solo', '600 a 900 limitable', 'Sí'])
   await expect(page.getByRole('heading', { name: 'Comparativa' })).toBeVisible()
   await expect(page.getByText(/Consumo estimado: \d,\d l\/100 km/).first()).toBeVisible()
   await expect(page.getByText(/€\/mes/)).toHaveCount(0)
@@ -59,20 +59,20 @@ test('botón atrás vuelve al paso anterior', async ({ page }) => {
 
 test('segunda mano directa desde el paso 7', async ({ page }) => {
   const motoideal = new MotoIdealPage(page)
-  await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85', 'Campo', '8.000 a 15.000', '7.000 a 12.000 €', 'Segunda mano', 'Solo', '600 a 900', 'Sí'])
+  await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85', 'Campo', '8.000 a 15.000', '7.000 a 12.000 €', 'Segunda mano', 'Solo', '600 a 900 limitable', 'Sí'])
   await expect(page.getByRole('heading', { name: /segunda mano/ })).toBeVisible()
 })
 
 test('ver más sugerencias amplía el resultado', async ({ page }) => {
   const motoideal = new MotoIdealPage(page)
-  await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85', 'Campo', '8.000 a 15.000', 'Más de 12.000 €', 'Nueva', 'Solo', '600 a 900', 'Sí'])
+  await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85', 'Campo', '8.000 a 15.000', 'Más de 12.000 €', 'Nueva', 'Solo', '600 a 900 limitable', 'Sí'])
   await page.getByRole('button', { name: 'Ver más sugerencias' }).click()
   await expect(page.locator('.card')).toHaveCount(6)
 })
 
 test('tarjeta con desplegable de costes y voto', async ({ page }) => {
   const motoideal = new MotoIdealPage(page)
-  await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85', 'Campo', '8.000 a 15.000', '7.000 a 12.000 €', 'Nueva', 'Con acompañante', '600 a 900', 'Sí'])
+  await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85', 'Campo', '8.000 a 15.000', '7.000 a 12.000 €', 'Nueva', 'Con acompañante', '600 a 900 limitable', 'Sí'])
   await expect(page.getByText('Costes y detalles').first()).toBeVisible()
   await expect(page.getByRole('button', { name: '¿Te encaja? Votar' }).first()).toBeVisible()
   await expect(page.getByRole('button', { name: 'Descargar imagen de mi top 3' })).toHaveCount(0)
@@ -94,7 +94,7 @@ test('privacidad, buscador, comparativa manual e idiomas', async ({ page }) => {
 
 test('voto interruptor, aviso de precio local y comparativa ordenable', async ({ page }) => {
   const motoideal = new MotoIdealPage(page)
-  await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85', 'Campo', '8.000 a 15.000', '7.000 a 12.000 €', 'Nueva', 'Con acompañante', '600 a 900', 'Sí'])
+  await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85', 'Campo', '8.000 a 15.000', '7.000 a 12.000 €', 'Nueva', 'Con acompañante', '600 a 900 limitable', 'Sí'])
   const vote = page.getByRole('button', { name: '¿Te encaja? Votar' }).first()
   await vote.click()
   await expect(page.getByRole('button', { name: /Votada/ }).first()).toHaveAttribute('aria-pressed', 'true')
@@ -118,7 +118,7 @@ test('voto interruptor, aviso de precio local y comparativa ordenable', async ({
 
 test('kit por uso: aparece, precios cuadran, interés sin duplicar y sin scroll lateral', async ({ page }) => {
   const motoideal = new MotoIdealPage(page)
-  await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85', 'Viajes', '8.000 a 15.000', '7.000 a 12.000 €', 'Nueva', 'Solo', '600 a 900', 'Sí'])
+  await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85', 'Viajes', '8.000 a 15.000', '7.000 a 12.000 €', 'Nueva', 'Solo', '600 a 900 limitable', 'Sí'])
   await expect(page.getByRole('heading', { name: 'Lo básico para empezar con tu moto' })).toBeVisible()
   await expect(page.locator('.kit')).toContainText('82,90 €')
   await expect(page.locator('.kit')).toContainText('ahorras 5,00 €')
@@ -175,7 +175,7 @@ test('filtro de estilo en resultados, combinado con marca y ver más', async ({ 
 test('comparativa móvil: Mantenimiento no se pisa con la primera columna', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 844 })
   const motoideal = new MotoIdealPage(page)
-  await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85', 'Viajes', '8.000 a 15.000', '7.000 a 12.000 €', 'Nueva', 'Solo', '600 a 900', 'Sí'])
+  await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85', 'Viajes', '8.000 a 15.000', '7.000 a 12.000 €', 'Nueva', 'Solo', '600 a 900 limitable', 'Sí'])
   await expect(page.getByRole('heading', { name: 'Comparativa' })).toBeVisible()
   const measure = () => page.evaluate(() => {
     const btn = [...document.querySelectorAll<HTMLElement>('.compare tbody th, .compare-overlay tbody th')].find(b => /Mantenimiento|Maintenance|Entretien|Manutenção|Wartung|Manutenzione/.test(b.textContent ?? ''))
@@ -281,7 +281,7 @@ test('portada estilo espacio en móvil: título, chips y sin scroll lateral', as
 
 test('sin foto verificada: silueta sólida naranja/azul y enlace ficha en pestaña nueva', async ({ page }) => {
   const motoideal = new MotoIdealPage(page)
-  await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85', 'Campo', '8.000 a 15.000', '7.000 a 12.000 €', 'Nueva', 'Solo', '600 a 900', 'Sí'])
+  await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85', 'Campo', '8.000 a 15.000', '7.000 a 12.000 €', 'Nueva', 'Solo', '600 a 900 limitable', 'Sí'])
   await expect(page.locator('.card .sil-black').first()).toBeVisible()
   // Silueta sólida original naranja/azul por estilo, fondo claro
   await expect(page.locator('.card .sil-black').first()).toHaveAttribute('data-style', 'Trail')
@@ -447,7 +447,7 @@ test('opciones: ninguna parece marcada y al pulsar se ve el efecto antes de avan
 test('costes y detalles: flecha grande, zona pulsable y gira al abrir', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   const motoideal = new MotoIdealPage(page)
-  await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85', 'Campo', '8.000 a 15.000', '7.000 a 12.000 €', 'Nueva', 'Solo', '600 a 900', 'Sí'])
+  await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85', 'Campo', '8.000 a 15.000', '7.000 a 12.000 €', 'Nueva', 'Solo', '600 a 900 limitable', 'Sí'])
   await motoideal.expectTop3()
   const summary = page.locator('.more-info summary').first()
   const before = await summary.evaluate(el => {
@@ -469,7 +469,7 @@ test('filtro de estilo sin resultados: aviso claro, sin kit y volver a Todos', a
   await page.setViewportSize({ width: 390, height: 844 })
   const motoideal = new MotoIdealPage(page)
   // Campo solo recomienda familia Trail: Naked y Scooter quedan vacíos.
-  await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85', 'Campo', '8.000 a 15.000', '7.000 a 12.000 €', 'Nueva', 'Solo', '600 a 900', 'Sí'])
+  await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85', 'Campo', '8.000 a 15.000', '7.000 a 12.000 €', 'Nueva', 'Solo', '600 a 900 limitable', 'Sí'])
   await motoideal.expectTop3()
   await expect(page.locator('.kit')).toHaveCount(1)
   for (const style of ['Naked', 'Scooter']) {
@@ -577,3 +577,93 @@ test('portada: chips compactos en una fila en móvil y PC, día y noche', async 
     }
   }
 })
+
+test.describe('SEO espanol, favicon y ajuste PC', () => {
+  test('espanol por defecto aunque el navegador este en ingles, sin banderas', async ({ browser }, testInfo) => {
+    const context = await browser.newContext({ locale: 'en-US', viewport: { width: 1280, height: 900 }, baseURL: testInfo.project.use.baseURL });
+    const page = await context.newPage();
+    await page.goto('/');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'es');
+    await expect(page).toHaveTitle(/MotoIdeal.*moto ideal/i);
+    const description = await page.locator('meta[name="description"]').getAttribute('content');
+    expect(description).toMatch(/moto/i);
+    expect(description).not.toMatch(/Find your|Answer 10 questions/i);
+    await expect(page.locator('link[hreflang="es"]')).toHaveAttribute('href', 'https://motoideal.es/');
+    await expect(page.locator('link[hreflang="x-default"]')).toHaveAttribute('href', 'https://motoideal.es/');
+    await expect(page.locator('.hero-title')).toHaveText('¿Qué moto se adapta a ti?');
+    const firstLetterMargin = await page.locator('.hero-title').evaluate((el) => parseFloat(getComputedStyle(el, '::first-letter').marginRight));
+    expect(firstLetterMargin).toBeGreaterThan(0);
+    const langButtons = (await page.locator('.lang-picker [data-lang-choice]').allTextContents()).map((x) => x.trim());
+    expect(langButtons).toEqual(['Español', 'English', 'Français', 'Português', 'Deutsch', 'Italiano']); await expect(page.locator('.lang-toggle')).toHaveText('ES');
+    const iconHrefs = await page.locator('link[rel="icon"], link[rel="apple-touch-icon"]').evaluateAll((els) => els.map((el) => el.getAttribute('href')));
+    expect(iconHrefs).toEqual(expect.arrayContaining(['/favicon.ico', '/favicon-192.png', '/favicon.svg']));
+    for (const href of ['/favicon.ico', '/favicon-192.png', '/favicon.svg']) {
+      const response = await page.request.get(href);
+      expect(response.ok(), href).toBeTruthy();
+    }
+    const animation = await page.locator('#start').evaluate((el) => getComputedStyle(el).animationName);
+    expect(animation).toContain('startPulse');
+    await context.close();
+  });
+
+  test('boton Empezar sin pulso con reduced-motion', async ({ browser }, testInfo) => {
+    const context = await browser.newContext({ reducedMotion: 'reduce', baseURL: testInfo.project.use.baseURL });
+    const page = await context.newPage();
+    await page.goto('/');
+    const animation = await page.locator('#start').evaluate((el) => getComputedStyle(el).animationName);
+    expect(animation).toBe('none');
+    await context.close();
+  });
+
+  test('PC: test en tarjeta centrada con progreso alineado', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page.goto('/');
+    await page.getByRole('button', { name: /Empezar el test/i }).click();
+    const card = await page.locator('main').boundingBox();
+    const title = await page.locator('main h1').boundingBox();
+    const bar = await page.locator('.bar').boundingBox();
+    const options = await page.locator('.options').boundingBox();
+    expect(card).not.toBeNull(); expect(title).not.toBeNull(); expect(bar).not.toBeNull(); expect(options).not.toBeNull();
+    expect(card!.width).toBeLessThanOrEqual(900);
+    expect(Math.abs(card!.x - (1440 - card!.width) / 2)).toBeLessThanOrEqual(16);
+    expect(title!.width).toBeLessThanOrEqual(760);
+    expect(options!.width).toBeLessThanOrEqual(760);
+    expect(Math.abs(bar!.x - options!.x)).toBeLessThanOrEqual(2);
+    expect(Math.abs(bar!.width - options!.width)).toBeLessThanOrEqual(2);
+    const shadow = await page.locator('main').evaluate((el) => getComputedStyle(el).boxShadow);
+    expect(shadow).not.toBe('none');
+  });
+
+  test('PC: comparativa alineada y desempate coherente con el top', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    const moto = new MotoIdealPage(page);
+    await moto.completeTest(['A2', '1 a 3 años', '1,65 a 1,75', 'Viajes', '8.000 a 15.000', '7.000 a 12.000 €', 'Segunda mano', 'Solo', '600 a 900 limitable', 'Sí']);
+    const table = page.locator('.compare-table');
+    await expect(table).toBeVisible();
+    const headers = (await table.locator('thead th').allTextContents()).map((x) => x.trim());
+    expect(headers.length).toBeGreaterThan(2);
+    const leader = table.locator('thead th.leader');
+    await expect(leader).toHaveCount(1);
+    await expect(leader).toHaveAttribute('data-rank', '1');
+    const cardNames = (await page.locator('.card h3').allTextContents()).map((x) => x.trim());
+    if (cardNames.length) expect(headers.slice(1)).toContain(cardNames[0]);
+    const numericAlign = await table.locator('tbody td').nth(1).evaluate((el) => getComputedStyle(el).textAlign);
+    expect(['center', 'right']).toContain(numericAlign);
+  });
+});
+
+test('reporte con detalle en tarjeta, anonimo y sin scroll lateral en movil', async ({ page }) => {
+  await page.route('**firestore.googleapis.com/**', (route) => route.abort());
+    await page.setViewportSize({ width: 390, height: 844 });
+      const moto = new MotoIdealPage(page);
+        await moto.completeTest(['A2', '1 a 3 años', '1,65 a 1,75', 'Viajes', '8.000 a 15.000', '7.000 a 12.000 €', 'Segunda mano', 'Solo', '600 a 900 limitable', 'Sí']);
+          const card = page.locator('.card').first();
+            await card.locator('.report summary').click();
+              await card.getByLabel('Precio').check();
+                await card.getByPlaceholder('¿Qué está mal?').fill('El precio parece de otro año');
+                  await expect(card.getByText('Anónimo: no pedimos tu nombre ni tu correo.')).toBeVisible();
+                    await card.getByRole('button', { name: 'Enviar aviso' }).click();
+                      await expect(card.getByText('✓ Aviso enviado, gracias')).toBeVisible();
+                        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+                          expect(overflow).toBeLessThanOrEqual(0);
+                          });
