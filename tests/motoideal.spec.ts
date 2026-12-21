@@ -675,3 +675,12 @@ test('reporte con detalle en tarjeta, anonimo y sin scroll lateral en movil', as
                         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
                           expect(overflow).toBeLessThanOrEqual(0);
                           });
+test('hero móvil: logo a la izquierda y motero centrado en el fondo', async ({ page }) => {
+  const motoideal = new MotoIdealPage(page)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await motoideal.goto()
+  const logoBox = await page.locator('.logo').boundingBox()
+  expect(logoBox?.x ?? 999).toBeLessThan(60)
+  const heroPosition = await page.locator('.hero').evaluate((el) => getComputedStyle(el).backgroundPosition)
+  expect(heroPosition).toContain('82%')
+})

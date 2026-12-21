@@ -1003,3 +1003,5 @@ html[lang="es"] .hero-title{letter-spacing:-.01em}
 .lang-menu button{text-align:left}
 
 @media (max-width:760px){.hero-content{justify-items:center;text-align:center}.hero-title,.hero-lead{margin-inline:auto}.hero-chips{justify-content:center}}
+/* Logo móvil a la izquierda: no tapa al motero, centrado en el fondo (82%) */
+@media (max-width:760px){.hero-content .logo,.hero-content .hero-brand{justify-self:start;text-align:left}}
