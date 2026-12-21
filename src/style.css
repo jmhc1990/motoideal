@@ -1085,3 +1085,10 @@ html[lang="es"] .hero-title{letter-spacing:-.01em}
   .hero .logo { grid-column: 2; }
   .hero-brand { grid-column: 3; }
 }
+
+/* Tarjeta de resultado: marca y modelo visibles sobre el precio.
+   Sin foto, la silueta desbordaba la caja de 180px (overflow visible)
+   y tapaba el h2 y el encaje; solo se veía el precio. */
+.card .photo:not(.has-photo) { max-height: none; }
+.card .sil-black .sil-img { max-height: 128px; object-fit: contain; }
+.card h2, .card .score { flex-shrink: 0; }
