@@ -148,7 +148,7 @@ function photoHtml(b: Bike) {
   const photo = verifiedPhotos[b.name]
   if (!photo) return `<div class="photo" data-model="${b.name}">${noPhotoPlaceholder(styleOf(b))}</div>`
   return `<div class="photo has-photo bg-${photo.bg ?? 'noche'}" data-model="${b.name}"><img src="${photo.file}" alt="${b.name}" loading="lazy" />
-    <a class="photo-credit" href="${photo.sourceUrl}" target="_blank" rel="noopener noreferrer">Foto: ${photo.author} · ${photo.license}</a></div>`
+    <details class="photo-credit"><summary aria-label="Crédito de la foto" title="Crédito de la foto">•</summary><a  href="${photo.sourceUrl}" target="_blank" rel="noopener noreferrer">Foto: ${photo.author} · ${photo.license}</a><</details>/div>`
 }
 function dealerLink(name: string) { const brand = name.split(' ')[0]; const q = encodeURIComponent(`concesionario oficial ${brand} España`); return `<div class="links"><a data-event="dealer" data-model="${name}" href="https://www.google.com/search?q=${q}" target="_blank" rel="noreferrer">Concesionario oficial ${brand}</a></div>` }
 function usedLinks(name: string) {
@@ -163,6 +163,8 @@ function usedLinks(name: string) {
 }
 // Bonus de popularidad: modelos entre los más vendidos en España (orientativo, revisar cada año con datos ANESDOR)
 const popularBonus: Record<string, number> = {
+  // Jose: priorizar la Rieju 307 frente a la Voge 300 Rally, similar.
+  'Rieju Aventura Rally 307': 8,
   'Honda PCX 125': 8, 'Honda SH125i': 8, 'Yamaha NMAX 125': 7, 'Honda Forza 125': 7,
   'Yamaha XMAX 300': 7, 'Honda ADV 350': 6, 'Honda Forza 350': 6, 'Yamaha TMAX 560': 6,
   'Honda X-ADV 750': 7, 'Yamaha MT-07': 8, 'Kawasaki Z650': 7, 'Honda NC750X': 6,
