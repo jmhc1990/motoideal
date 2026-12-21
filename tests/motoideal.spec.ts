@@ -501,7 +501,7 @@ test('frases cortas en cada opción del test, en los 6 idiomas', async ({ page }
     if (answer === null) { await page.getByRole('button', { name: 'Seguir' }).click(); continue }
     const buttons = page.locator('.question-options button[data-answer]')
     const hints = page.locator('.question-options .option-hint')
-    await expect(hints).toHaveCount(await buttons.count()); if ((await page.evaluate(() => document.documentElement.lang)) === 'es') { const accent = page.locator('h1 .title-accent'); await expect(accent).toBeVisible(); expect((await accent.textContent())?.length).toBeGreaterThan(2); } const capsule = await buttons.first().evaluate((el) => ({ height: parseFloat(getComputedStyle(el).minHeight), title: parseFloat(getComputedStyle(el.querySelector('.option-title')!).fontSize), hint: parseFloat(getComputedStyle(el.querySelector('.option-hint')!).fontSize) })); expect(capsule.height).toBeLessThanOrEqual(62); expect(capsule.title).toBeGreaterThanOrEqual(18); expect(capsule.hint).toBeGreaterThanOrEqual(15)
+    await expect(hints).toHaveCount(await buttons.count()); if ((await page.evaluate(() => document.documentElement.lang)) === 'es') { await expect(page.locator('h1 .title-accent')).toHaveCount(0); await expect(page.locator('h1:not(.hero-title)')).toHaveCSS('color', 'rgb(4, 18, 31)'); } const capsule = await buttons.first().evaluate((el) => ({ height: parseFloat(getComputedStyle(el).minHeight), title: parseFloat(getComputedStyle(el.querySelector('.option-title')!).fontSize), hint: parseFloat(getComputedStyle(el.querySelector('.option-hint')!).fontSize) })); expect(capsule.height).toBeLessThanOrEqual(62); expect(capsule.title).toBeGreaterThanOrEqual(18); expect(capsule.hint).toBeGreaterThanOrEqual(15)
     for (const hint of await hints.allTextContents()) expect(hint.trim().length).toBeGreaterThan(5)
     if (answer === '600 a 900') {
       await expect(page.locator('button[data-answer="600 a 900"] .option-hint')).toHaveText('Solo aptas para tu A2.')
@@ -591,7 +591,7 @@ test.describe('SEO espanol, favicon y ajuste PC', () => {
     await expect(page.locator('link[hreflang="es"]')).toHaveAttribute('href', 'https://motoideal.es/');
     await expect(page.locator('link[hreflang="x-default"]')).toHaveAttribute('href', 'https://motoideal.es/');
     await expect(page.locator('.hero-title')).toHaveText('¿Qué moto se adapta a ti?');
-    await expect(page.locator('.hero-title .title-accent')).toHaveText('¿Qué'); const accentColor = await page.locator('.hero-title .title-accent').evaluate((el) => getComputedStyle(el).color); expect(accentColor).toBe('rgb(249, 115, 22)'); const firstLetterMargin = 0;
+    await expect(page.locator('.hero-title .title-accent')).toHaveCount(0); await expect(page.locator('.hero-title')).toHaveCSS('color', 'rgb(255, 255, 255)');  const firstLetterMargin = 0;
     expect(firstLetterMargin).toBeGreaterThanOrEqual(0);
     const langButtons = (await page.locator('.lang-picker [data-lang-choice]').allTextContents()).map((x) => x.trim());
     expect(langButtons).toEqual(['Español', 'English', 'Français', 'Português', 'Deutsch', 'Italiano']); await expect(page.locator('.lang-toggle')).toHaveText('ES');
