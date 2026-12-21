@@ -149,7 +149,7 @@ function photoHtml(b: Bike) {
   const photo = verifiedPhotos[b.name]
   if (!photo) return `<div class="photo" data-model="${b.name}">${noPhotoPlaceholder(styleOf(b))}</div>`
   return `<div class="photo has-photo bg-${photo.bg ?? 'noche'}" data-model="${b.name}"><img src="${photo.file}" alt="${b.name}" loading="lazy" />
-    <details class="photo-credit"><summary aria-label="Crédito de la foto" title="Crédito de la foto">•</summary><a  href="${photo.sourceUrl}" target="_blank" rel="noopener noreferrer">Foto: ${photo.author} · ${photo.license}</a><</details>/div>`
+    <details class="photo-credit"><summary aria-label="Crédito de la foto" title="Crédito de la foto">•</summary><a  href="${photo.sourceUrl}" target="_blank" rel="noopener noreferrer">Foto: ${photo.author} · ${photo.license}</a><</details></div>`
 }
 function dealerLink(name: string) { const brand = name.split(' ')[0]; const q = encodeURIComponent(`concesionario oficial ${brand} España`); return `<div class="links"><a data-event="dealer" data-model="${name}" href="https://www.google.com/search?q=${q}" target="_blank" rel="noreferrer">Concesionario oficial ${brand}</a></div>` }
 function usedLinks(name: string) {
