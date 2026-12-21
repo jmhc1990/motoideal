@@ -82,3 +82,14 @@ npm run dev
 ## Licencia
 
 MIT
+
+## Entornos y separación de tráfico
+
+MotoIdeal separa producción y pruebas de forma determinista:
+
+- **Producción:** solo `motoideal.es` y `www.motoideal.es`, sin automatización y sin exclusión activada en el navegador. Solo ahí se guardan tests, votos, reportes y eventos en Firebase y se incrementan los contadores.
+- **Pruebas:** `npm run dev:test`, cualquier host que no sea el dominio real (local, preview o GitHub Pages), Playwright/CI, navegadores automatizados y navegadores excluidos manualmente. En pruebas no se escribe en Firebase ni se tocan los contadores de producción, y se muestra el aviso «Entorno de pruebas · los datos no cuentan».
+- Para excluir un navegador concreto en producción, abre una vez `https://motoideal.es/?env=test`. Para reactivarlo, abre `https://motoideal.es/?env=production`.
+- Comandos: `npm run dev:test`, `npm run build:test` y `npm run preview:test`. Playwright arranca siempre el servidor en modo test.
+
+El contador público usa un espacio nuevo de producción para no arrastrar el recuento anterior contaminado por pruebas.
