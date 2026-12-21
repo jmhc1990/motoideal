@@ -6,7 +6,7 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-blue.svg)
 ![Vite](https://img.shields.io/badge/Vite-6-purple.svg)
 
-Desarrollo y mantengo MotoIdeal (motoideal.es), Beta 0.9, probado con 32 tests Playwright y CI en GitHub Actions en cada cambio. Autor: [José María Holgado Carrasco](https://www.linkedin.com/in/jose-maria-holgado-carrasco/), QA Automation Tester Junior en Málaga.
+Desarrollo y mantengo MotoIdeal (motoideal.es), Beta 0.9, probado con 51 tests Playwright y CI en GitHub Actions en cada cambio. Autor: [José María Holgado Carrasco](https://www.linkedin.com/in/jose-maria-holgado-carrasco/), QA Automation Tester Junior en Málaga.
 
 ![MotoIdeal](public/hero.webp)
 
@@ -20,7 +20,7 @@ Tu moto ideal en 1 minuto: carnet, experiencia, altura, uso, presupuesto y kiló
 
 ## Qué hace
 
-- Test guiado de 7 pasos que calcula un ranking personalizado de motos
+- Test guiado de 10 pasos que calcula un ranking personalizado de motos
 - Top 3 recomendado con % de afinidad y motivos claros ("encaja con tu carnet A2", "altura cómoda")
 - Comparativa lado a lado de hasta 3 motos
 - Estimación de coste anual: seguro, gasolina, mantenimiento, neumáticos e ITV
@@ -31,7 +31,7 @@ Tu moto ideal en 1 minuto: carnet, experiencia, altura, uso, presupuesto y kiló
 
 ## Tests
 
-Suite de 32 tests Playwright con Page Object Model, ejecutada en CI (GitHub Actions) en cada cambio a main.
+Suite de 51 tests Playwright con Page Object Model, ejecutada en CI (GitHub Actions) en cada cambio a main.
 
 Cobertura agrupada:
 
