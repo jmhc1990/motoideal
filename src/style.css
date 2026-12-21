@@ -997,8 +997,9 @@ html[lang="es"] .hero-title{letter-spacing:-.01em}
 .card .report{margin-top:0}
 .card .report summary{font-size:.9rem}
 /* Hero móvil: se ve más la moto y el piloto, con degradado más claro arriba. */
-@media (max-width:760px){.hero{background-position:92% 0;background-size:195% auto;background-repeat:no-repeat;background-color:#0b1220}.hero::after{background:linear-gradient(180deg,rgba(5,10,18,.12),rgba(5,10,18,.45) 42%,rgba(5,10,18,.94) 76%)}}
+@media (max-width:760px){.hero{background-position:82% 0;background-size:195% auto;background-repeat:no-repeat;background-color:#0b1220}.hero::after{background:linear-gradient(180deg,rgba(5,10,18,.12),rgba(5,10,18,.45) 42%,rgba(5,10,18,.94) 76%)}}
 /* Selector de idioma con banderita además de letras. */
 .lang-picker button{white-space:nowrap}
 .lang-menu button{text-align:left}
 
+@media (max-width:760px){.hero-content{justify-items:center;text-align:center}.hero-title,.hero-lead{margin-inline:auto}.hero-chips{justify-content:center}}

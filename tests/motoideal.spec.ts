@@ -10,7 +10,7 @@ test('inicio: tu moto ideal en 1 minuto', async ({ page }) => {
   await expect(page.locator('.lang-toggle')).toContainText('🇪🇸 ES')
   await page.setViewportSize({ width: 390, height: 844 })
   const heroSize = await page.locator('.hero').evaluate((el) => getComputedStyle(el).backgroundSize)
-  expect(heroSize).toContain('195%')
+  expect(heroSize).toContain('195%');expect(await page.locator('.hero').evaluate(el=>getComputedStyle(el).backgroundPosition)).toContain('82%');expect(await page.locator('.hero-content').evaluate(el=>getComputedStyle(el).textAlign)).toBe('center')
 })
 
 test('perfil trail veterano: top 3 completo y dentro de presupuesto', async ({ page }) => {
