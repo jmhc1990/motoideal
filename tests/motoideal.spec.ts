@@ -684,3 +684,30 @@ test('hero móvil: logo a la izquierda y motero centrado en el fondo', async ({ 
   const heroPosition = await page.locator('.hero').evaluate((el) => getComputedStyle(el).backgroundPosition)
   expect(heroPosition).toContain('82%')
 })
+
+test('hero móvil: logo y MotoIdeal en fila arriba sin tapar al motero', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const logo = page.locator('.hero .logo');
+  const brand = page.locator('.hero-brand');
+  const title = page.locator('.hero-title');
+  const hero = page.locator('.hero');
+  await expect(logo).toBeVisible();
+  await expect(brand).toHaveText('MotoIdeal');
+  const [l, b, t, h] = await Promise.all([logo.boundingBox(), brand.boundingBox(), title.boundingBox(), hero.boundingBox()]);
+  if (!l || !b || !t || !h) throw new Error('Sin cajas del hero');
+  expect(b.x).toBeGreaterThanOrEqual(l.x + l.width);
+  expect(b.x - (l.x + l.width)).toBeLessThanOrEqual(16);
+  expect(Math.abs((l.y + l.height / 2) - (b.y + b.height / 2))).toBeLessThanOrEqual(3);
+  expect(l.y - h.y).toBeLessThanOrEqual(24);
+  expect(l.width).toBeGreaterThanOrEqual(48);
+  expect(l.width).toBeLessThanOrEqual(64);
+  const font = await brand.evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
+  expect(l.height / font).toBeGreaterThan(1.3);
+  expect(l.height / font).toBeLessThan(2);
+  expect(await brand.evaluate((e) => getComputedStyle(e).textTransform)).toBe('none');
+  expect(t.y - (l.y + l.height)).toBeGreaterThan(220);
+  const bg = await hero.evaluate((e) => { const s = getComputedStyle(e); return { pos: s.backgroundPosition, size: s.backgroundSize }; });
+  expect(bg.pos).toContain('82% 78px');
+  expect(bg.size).toContain('195%');
+});

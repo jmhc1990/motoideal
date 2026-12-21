@@ -1005,3 +1005,29 @@ html[lang="es"] .hero-title{letter-spacing:-.01em}
 @media (max-width:760px){.hero-content{justify-items:center;text-align:center}.hero-title,.hero-lead{margin-inline:auto}.hero-chips{justify-content:center}}
 /* Logo móvil a la izquierda: no tapa al motero, centrado en el fondo (82%) */
 @media (max-width:760px){.hero-content .logo,.hero-content .hero-brand{justify-self:start;text-align:left}}
+/* Móvil: imagen del logo y palabra MotoIdeal seguidas, proporcionales y alineadas arriba; la foto de portada empieza bajo la marca y el título va tras el hueco del motero, así ninguno de los dos lo tapa. */
+@media (max-width: 760px) {
+  .hero {
+    padding: 18px 20px 42px;
+    background-image: linear-gradient(180deg, rgba(10, 15, 23, .97) 0, rgba(10, 15, 23, .94) 76px, rgba(10, 15, 23, .16) 150px, rgba(10, 15, 23, .22) 258px, rgba(10, 15, 23, .9) 344px, #0a0f17 470px), url('/hero.webp');
+    background-position: 0 0, 82% 78px;
+    background-size: auto, 195% auto;
+    background-repeat: no-repeat;
+  }
+  .hero-content { grid-template-columns: auto 1fr; align-items: center; justify-items: start; column-gap: 12px; row-gap: 18px; }
+  .hero .logo { grid-column: 1; grid-row: 1; width: 56px; height: 56px; margin: 0; object-fit: contain; align-self: center; }
+  .hero-brand { grid-column: 2; grid-row: 1; margin: 0; font-size: clamp(1.9rem, 8.5vw, 2.35rem); line-height: 1; letter-spacing: -.02em; text-transform: none; white-space: nowrap; text-align: left; align-self: center; }
+  .hero-content > :not(.logo):not(.hero-brand) { grid-column: 1 / -1; justify-self: start; }
+  .hero-title { margin-top: 236px; text-align: left; }
+  .hero-lead { text-align: left; }
+}
+@media (min-width: 521px) and (max-width: 760px) { .hero { background-size: auto, 760px auto; } }
+@media (max-width: 760px) {
+  .hero { align-content: start; }
+  .hero::after { background: none; }
+  .hero-content { margin-top: 0; }
+}
+@media (max-width: 760px) {
+ .hero { padding: 0; }
+ .hero-content { padding: 18px 20px 42px; }
+}
