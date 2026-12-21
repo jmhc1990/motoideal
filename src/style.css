@@ -986,8 +986,8 @@ html[lang="es"] .hero-title{letter-spacing:-.01em}
 .card .price{font-size:1.32rem}
 .card ul{line-height:1.45;font-size:.92rem}
 .card .photo{max-height:180px}
-.more-info summary{min-height:40px}
-.more-info summary::after{width:28px;height:28px}
+
+
 .card-actions{display:flex;flex-wrap:wrap;gap:8px;width:100%}
 .card .card-actions .fav{flex:1 1 42%;width:auto;min-height:40px;padding:8px 6px;font-size:.8rem;line-height:1.25}
 .card .links{display:flex;flex-wrap:wrap;gap:6px;width:100%}
