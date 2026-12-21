@@ -93,3 +93,13 @@ MotoIdeal separa producción y pruebas de forma determinista:
 - Comandos: `npm run dev:test`, `npm run build:test` y `npm run preview:test`. Playwright arranca siempre el servidor en modo test.
 
 El contador público usa un espacio nuevo de producción para no arrastrar el recuento anterior contaminado por pruebas.
+
+
+## Estado actual (diciembre de 2026)
+
+- **Test:** 10 pasos (carnet, experiencia, altura, uso, km/año, presupuesto, nueva/segunda mano, pasajero, cilindrada y ABS) con top 3, comparativa coherente con el ranking y explicación de apartados cuando otra moto gana más filas de la tabla.
+- **Ranking:** primero se aplican los filtros duros (carnet, presupuesto, uso y demás respuestas); después se priorizan las motos más vendidas en España y las marcas importantes, incluidas las emergentes Voge, Kove, Zontes, CFMoto, ZXMoto y QJMotor, sin romper esos filtros.
+- **Modelos:** catálogo de 1.028 modelos de 58 marcas en `src/bikes.ts`.
+- **Fotos:** 17 fotos verificadas con crédito en `src/photos.ts`; el resto usa una ilustración de reserva sin huecos. La numeración 1/2/3 va dentro de la tarjeta, arriba a la izquierda y sin pisar el borde ni la foto.
+- **Rieju:** quedan 12 modelos en catálogo. La Rieju 307 R está fuera; Rieju Aventura 500 y Rieju MR 250 figuran solo de segunda mano (`secondHandOnly`).
+- **Tests:** 51 tests Playwright en CI, incluida la matriz visual móvil/PC en modo claro y oscuro (paso 4 legible, top 3 dentro de la tarjeta, sin `/div>` visible y comparativa coherente).
