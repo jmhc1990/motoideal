@@ -303,7 +303,7 @@ main{animation:none}
 @media (max-width:640px){.compare-table tbody th{font-size:.72rem}}
 
 /* Comparativa pulida: una sola tabla, líneas sutiles y sin cortes */
-.compare { background: transparent; border: 0; padding: 0; overflow: visible; } .compare { background: rgba(249, 115, 22, .08); border: 1px solid #fdba74; border-radius: 20px; padding: 1rem; overflow-x: auto; }
+.compare { background: transparent; border: 0; padding: 0; overflow: visible; } .compare { background: rgba(249, 115, 22, .08); border: 1px solid #fdba74; border-radius: 20px; padding: .5rem; overflow-x: auto; }
 .table-wrap {
   overflow: hidden;
   border: 1px solid rgba(148,163,184,.22);

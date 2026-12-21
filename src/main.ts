@@ -350,7 +350,7 @@ function showResult(secondHand = answers.condition === 'Segunda mano', limit = 3
     void saveAnonymous('tests', { ...answers, budgetMin, budgetMax, top: topNames, lang: currentLang() })
   }
   const all = scored(secondHand)
-  const top = all.filter((r, i) => i === 0 || r.score >= Math.max(50, all[0].score - 22)).slice(0, limit)
+  const top = all.filter((r, i) => i === 0 || styleFilter !== 'Todos' || brandFilter !== 'Todas' || r.score >= Math.max(50, all[0].score - 22)).slice(0, limit)
   localStorage.setItem('motoideal-result', JSON.stringify({ answers, secondHand, limit, budgetMin, budgetMax, top: top.map(x => x.bike.name), savedAt: Date.now() }))
   const brands = ['Todas', ...new Set(bikes.map(b => b.name.split(' ')[0]))].sort()
   if (styleFilter !== 'Todos' && all.length === 0) {
