@@ -1022,3 +1022,8 @@ html[lang="es"] .hero-title{letter-spacing:-.01em}
   .hero-lead { text-align: left; }
 }
 @media (min-width: 521px) and (max-width: 760px) { .hero { background-size: auto, 760px auto; } }
+@media (max-width: 760px) {
+  .hero { align-content: start; }
+  .hero::after { background: none; }
+  .hero-content { margin-top: 0; }
+}
