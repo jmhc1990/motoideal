@@ -31,4 +31,6 @@ export const verifiedPhotos: Record<string, VerifiedPhoto> = {
   'Triumph Bonneville T120': { file: 'bikes/triumph-bonneville-t120.webp', author: 'Vauxford', license: 'CC BY-SA 4.0', sourceUrl: 'https://commons.wikimedia.org/wiki/File:2021_Triumph_Bonneville_T120.jpg', bg: 'noche' },
   'Harley-Davidson Nightster': { file: 'bikes/harley-davidson-nightster.webp', author: 'Chris Woodrich', license: 'CC BY-SA 4.0', sourceUrl: 'https://commons.wikimedia.org/wiki/File:Harley-Davidson_Nightster_parked_at_Hogs_for_Hospice,_Leamington,_Ontario,_2025-08-02.jpg', bg: 'claro' },
   'Honda Forza 350': { file: 'bikes/honda-forza-350.webp', author: 'Chanokchon', license: 'CC BY-SA 4.0', sourceUrl: 'https://commons.wikimedia.org/wiki/File:2024_Honda_Forza_350_Roadsync_Type.jpg', bg: 'claro' },
+  'Rieju Aventura Rally 307': { file: 'bikes/rieju-rally-307.webp', author: 'Rieju', license: 'Permiso de Vanessa', sourceUrl: 'https://rieju.com', bg: 'noche' },
+  'Rieju Marathon 125': { file: 'bikes/rieju-marathon-125.webp', author: 'Rieju', license: 'Permiso de Vanessa', sourceUrl: 'https://rieju.com', bg: 'noche' },
 }
