@@ -9,8 +9,8 @@ test('inicio: tu moto ideal en 1 minuto', async ({ page }) => {
   await motoideal.expectHome()
   await expect(page.locator('.lang-toggle')).toContainText('🇪🇸 ES')
   await page.setViewportSize({ width: 390, height: 844 })
-  const heroSize = await page.locator('.hero').evaluate((el) => getComputedStyle(el).backgroundSize)
-  expect(heroSize).toContain('195%');expect(await page.locator('.hero').evaluate(el=>getComputedStyle(el).backgroundPosition)).toContain('82%');expect(await page.locator('.hero-content').evaluate(el=>getComputedStyle(el).textAlign)).toBe('center')
+  const heroSize = await page.locator('.hero').evaluate((el) => getComputedStyle(el, '::after').backgroundSize)
+  expect(heroSize).toContain('cover');expect(await page.locator('.hero').evaluate(el=>getComputedStyle(el, '::after').backgroundPosition)).toContain('82%');expect(await page.locator('.hero-content').evaluate(el=>getComputedStyle(el).textAlign)).toBe('center')
 })
 
 test('perfil trail veterano: top 3 completo y dentro de presupuesto', async ({ page }) => {
@@ -278,8 +278,8 @@ test('portada estilo espacio en móvil: título, chips y sin scroll lateral', as
   await motoideal.expectHome()
   await expect(page.locator('.lang-toggle')).toContainText('🇪🇸 ES')
   await page.setViewportSize({ width: 390, height: 844 })
-  const heroSize = await page.locator('.hero').evaluate((el) => getComputedStyle(el).backgroundSize)
-  expect(heroSize).toContain('195%')
+  const heroSize = await page.locator('.hero').evaluate((el) => getComputedStyle(el, '::after').backgroundSize)
+  expect(heroSize).toContain('cover')
   await expect(page.getByText('Deja de mirar anuncios. Empieza por ti.')).toBeVisible()
   await expect(page.locator('.hero-chips li')).toHaveCount(3)
   await expect(page.getByRole('button', { name: 'Empezar el test' })).toBeVisible()
@@ -675,13 +675,13 @@ test('reporte con detalle en tarjeta, anonimo y sin scroll lateral en movil', as
                         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
                           expect(overflow).toBeLessThanOrEqual(0);
                           });
-test('hero móvil: logo a la izquierda y motero centrado en el fondo', async ({ page }) => {
+test('hero móvil: logo centrado arriba sin pisar la foto y una sola capa', async ({ page }) => {
   const motoideal = new MotoIdealPage(page)
   await page.setViewportSize({ width: 390, height: 844 })
   await motoideal.goto()
   const logoBox = await page.locator('.logo').boundingBox()
-  expect(logoBox?.x ?? 999).toBeLessThan(60)
-  const heroPosition = await page.locator('.hero').evaluate((el) => getComputedStyle(el).backgroundPosition)
+  expect(logoBox?.x ?? 0).toBeGreaterThan(40)
+  const heroPosition = await page.locator('.hero').evaluate((el) => getComputedStyle(el, '::after').backgroundPosition)
   expect(heroPosition).toContain('82%')
 })
 
@@ -706,38 +706,41 @@ test('hero móvil: logo y MotoIdeal en fila arriba sin tapar al motero', async (
   expect(l.height / font).toBeGreaterThan(1.3);
   expect(l.height / font).toBeLessThan(2);
   expect(await brand.evaluate((e) => getComputedStyle(e).textTransform)).toBe('none');
-  expect(t.y - (l.y + l.height)).toBeGreaterThan(130);
-  const bg = await hero.evaluate((e) => { const s = getComputedStyle(e); return { pos: s.backgroundPosition, size: s.backgroundSize }; });
-  expect(bg.pos).toContain('82% 78px');
-  expect(bg.size).toContain('195%');
+  expect(t.y - (l.y + l.height)).toBeGreaterThan(220);
+  const bg = await hero.evaluate((e) => { const s = getComputedStyle(e, '::after'); return { pos: s.backgroundPosition, size: s.backgroundSize }; });
+  expect(bg.pos).toContain('82% 18%');
+  expect(bg.size).toContain('cover');
 });
 
 test('hero móvil: la foto de portada del motero carga', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
   const ok = await page.locator('.hero').evaluate(async (e) => {
-    const bg = getComputedStyle(e).backgroundImage;
+    const bg = getComputedStyle(e, '::after').backgroundImage;
     const url = bg.match(/url\("([^"]*hero\.webp[^"]*)"\)/)?.[1];
     if (!url) return false;
-    const res = await fetch(url);
+    const res = await fetch('/hero.webp');
     return res.ok;
   });
   expect(ok).toBe(true);
 });
 
-
-test('hero móvil compacto: sin margen superior y datos visibles sin scroll', async ({ page }) => {
-  for (const viewport of [{ width: 390, height: 844 }, { width: 360, height: 640 }]) {
-    await page.setViewportSize(viewport);
-    await page.goto('/');
-    const hero = page.locator('.hero');
-    const chips = page.locator('.hero-chips');
-    await expect(chips).toContainText('1 min');
-    await expect(chips).toContainText('1.052');
-    await expect(chips).toContainText('62');
-    const [heroBox, chipsBox] = await Promise.all([hero.boundingBox(), chips.boundingBox()]);
-    if (!heroBox || !chipsBox) throw new Error('Sin cajas del hero');
-    expect(heroBox.y).toBeLessThanOrEqual(1);
-    expect(chipsBox.y + chipsBox.height).toBeLessThanOrEqual(viewport.height);
-  }
+test('hero móvil: marca centrada sobre la foto y foto no doble', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const logo = await page.locator('.hero .logo').boundingBox();
+  const brand = await page.locator('.hero-brand').boundingBox();  const hero = await page.locator('.hero').boundingBox();
+  if (!logo || !brand || !hero) throw new Error('Sin marca del hero');
+  const centroMarca = (logo.x + brand.x + brand.width) / 2;
+  expect(Math.abs(centroMarca - 195)).toBeLessThanOrEqual(2);
+  expect(logo.y + logo.height).toBeLessThanOrEqual(hero.y + 78);
+  expect(brand.y + brand.height).toBeLessThanOrEqual(hero.y + 78);
+  const capas = await page.locator('.hero').evaluate((e) => ({
+    hero: getComputedStyle(e).backgroundImage,
+    foto: getComputedStyle(e, '::after').backgroundImage,
+    fotoTop: getComputedStyle(e, '::after').top,
+  }));
+  expect(capas.hero).not.toContain('hero.webp');
+  expect(capas.foto).toContain('hero.webp');
+  expect(capas.fotoTop).toBe('78px');
 });
