@@ -205,7 +205,7 @@ function scored(secondHand: boolean) {
 }
 
 
-function insuranceYear(b: Bike): number { return Math.round(180 + b.power * 3.2) }
+/* CV reales; si es limitable para A2, al lado limitada a 47 CV (ej. TMAX 560). */ function powerLabel(b: Bike): string { return b.limitableA2 ? `${b.power} CV · limitada a 47 CV para A2` : `${b.power} CV` } function insuranceYear(b: Bike): number { return Math.round(180 + b.power * 3.2) }
 function card(b: Bike, i: number, score: number, price: number, secondHand: boolean) {
   const fav = favorites.has(b.name)
   return `<article class="card">
