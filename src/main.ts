@@ -7,7 +7,7 @@ type Answers = Record<string, string>
 const questions = [
   { id: 'license', title: '¿Qué carnet tienes?', options: ['B', 'A1', 'A2', 'A'] },
   { id: 'experience', title: '¿Cuánta experiencia tienes?', options: ['Empiezo ahora', '1 a 3 años', 'Más de 3 años'] },
-  { id: 'height', title: '¿Cuánto mides?', options: ['Menos de 1,65', '1,65 a 1,75', '1,75 a 1,85', 'Más de 1,85'] },
+  { id: 'height', title: '¿Cuánto mides?', options: ['Menos de 1,65 metros', '1,65 a 1,75 metros', '1,75 a 1,85 metros', 'Más de 1,85 metros'] },
   { id: 'use', title: '¿Qué uso le vas a dar?', options: ['Ciudad', 'Viajes', 'Campo', 'Carretera', 'Mixto'] },
   { id: 'km', title: '¿Cuántos kilómetros al año?', options: ['Menos de 3.000 km', '3.000 a 8.000 km', '8.000 a 15.000 km', 'Más de 15.000 km'] },
   { id: 'budget', title: '¿Presupuesto?', options: [] },
@@ -23,7 +23,7 @@ function ccOptions(): string[] { if (answers.license === 'A1' || answers.license
 const OPTION_HINTS: Record<string, Record<string, string>> = {
   license: { B: 'Coche con 3 años: solo 125 cc.', A1: 'Solo 125 cc, hasta 15 CV.', A2: 'Hasta 47 CV o limitables.', A: 'Sin límite de potencia.' },
   experience: { 'Empiezo ahora': 'Poca o ninguna experiencia real.', '1 a 3 años': 'Ya ruedo con soltura.', 'Más de 3 años': 'Años y kilómetros a la espalda.' },
-  height: { 'Menos de 1,65': 'Asiento bajo y moto ligera.', '1,65 a 1,75': 'La mayoría de motos te valen.', '1,75 a 1,85': 'Sin problema con trail altas.', 'Más de 1,85': 'Necesitas espacio para las piernas.' },
+  height: { 'Menos de 1,65 metros': 'Asiento bajo y moto ligera.', '1,65 a 1,75 metros': 'La mayoría de motos te valen.', '1,75 a 1,85 metros': 'Sin problema con trail altas.', 'Más de 1,85 metros': 'Necesitas espacio para las piernas.' },
   use: { Ciudad: 'Trabajo, recados y aparcar fácil.', Viajes: 'Kilómetros, maletas y pasajero.', Campo: 'Tierra ligera, caminos y aventura.', Carretera: 'Curvas y puerto el fin de semana.', Mixto: 'Ciudad entre semana, ruta el finde.' },
   km: { 'Menos de 3.000 km': 'Uso ocasional, fines de semana.', '3.000 a 8.000 km': 'Uso normal de aficionado.', '8.000 a 15.000 km': 'La moto es parte de tu rutina.', 'Más de 15.000 km': 'Vives sobre la moto.' },
   condition: { Nueva: 'Estrenarla tú, con garantía.', 'Segunda mano': 'Más moto por el mismo dinero.', 'Me da igual': 'Que gane la que mejor encaje.' },
@@ -59,7 +59,7 @@ function sortedTop(top: ReturnType<typeof scored>) { const value = (x: (typeof t
 let budgetMin = 500
 let budgetMax = 40000
 const kmYear: Record<string, number> = { 'Menos de 3.000 km': 2000, '3.000 a 8.000 km': 5500, '8.000 a 15.000 km': 11000, 'Más de 15.000 km': 18000 }
-const maxSeat: Record<string, number> = { 'Menos de 1,65': 80, '1,65 a 1,75': 84, '1,75 a 1,85': 88, 'Más de 1,85': 100 }
+const maxSeat: Record<string, number> = { 'Menos de 1,65 metros': 80, '1,65 a 1,75 metros': 84, '1,75 a 1,85 metros': 88, 'Más de 1,85 metros': 100 }
 
 function consumption(b: Bike): number {
   return b.cc <= 125 ? 2.2 : b.cc <= 400 ? 3.4 : b.cc <= 700 ? 4.3 : 5.2
@@ -152,9 +152,9 @@ function photoHtml(b: Bike) {
 }
 function dealerLink(name: string) { const brand = name.split(' ')[0]; const q = encodeURIComponent(`concesionario oficial ${brand} España`); return `<div class="links"><a data-event="dealer" data-model="${name}" href="https://www.google.com/search?q=${q}" target="_blank" rel="noreferrer">Concesionario oficial ${brand}</a></div>` }
 function usedLinks(name: string) {
-  const q = encodeURIComponent(name)
+  const q = encodeURIComponent(name); /* MotoOcasión indexa los modelos con espacios (CB 500 X, Z 650): sin ellos, buscar=CB500X no devuelve resultados. */ const motoOcasionQ = encodeURIComponent(name.replace(/([A-Za-z])(\d{2,})/g, '$1 $2').replace(/(\d{2,})([A-Za-z])/g, '$1 $2'));
   return `<div class="links">
-    <a data-event="used-motoocasion" data-model="${name}" target="_blank" rel="noopener" href="https://www.moto-ocasion.com/motos-de-ocasion/?buscar=${q}">MotoOcasión</a>
+    <a data-event="used-motoocasion" data-model="${name}" target="_blank" rel="noopener" href="https://www.moto-ocasion.com/motos-de-ocasion/?buscar=${motoOcasionQ}">MotoOcasión</a>
       <a data-event="used-mundimoto" data-model="${name}" target="_blank" rel="noopener" href="https://www.mundimoto.com/es/motos-segunda-mano-ocasion?textFilter=${q}&page=1">MundiMoto</a>
       <a data-event="used-wallapop" data-model="${name}" target="_blank" rel="noopener" href="https://es.wallapop.com/app/search?keywords=${q}">Wallapop</a>
     <a data-event="used-cochesnet" data-model="${name}" target="_blank" rel="noopener" href="https://motos.coches.net/segunda-mano/?q=${q}">Coches.net</a>
