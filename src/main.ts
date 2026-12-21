@@ -154,8 +154,8 @@ function dealerLink(name: string) { const brand = name.split(' ')[0]; const q = 
 function usedLinks(name: string) {
   const q = encodeURIComponent(name)
   return `<div class="links">
-    <a data-event="used-motoocasion" data-model="${name}" target="_blank" rel="noopener" href="https://motoocasion.es/motos-segunda-mano/?q=${q}">MotoOcasión</a>
-      <a data-event="used-mundimoto" data-model="${name}" target="_blank" rel="noopener" href="https://www.mundimoto.com/es/motos/?q=${q}">MundiMoto</a>
+    <a data-event="used-motoocasion" data-model="${name}" target="_blank" rel="noopener" href="https://www.moto-ocasion.com/motos-de-ocasion/?buscar=${q}">MotoOcasión</a>
+      <a data-event="used-mundimoto" data-model="${name}" target="_blank" rel="noopener" href="https://www.mundimoto.com/es/motos-segunda-mano-ocasion?textFilter=${q}&page=1">MundiMoto</a>
       <a data-event="used-wallapop" data-model="${name}" target="_blank" rel="noopener" href="https://es.wallapop.com/app/search?keywords=${q}">Wallapop</a>
     <a data-event="used-cochesnet" data-model="${name}" target="_blank" rel="noopener" href="https://motos.coches.net/segunda-mano/?q=${q}">Coches.net</a>
     <a data-event="used-milanuncios" data-model="${name}" target="_blank" rel="noopener" href="https://www.milanuncios.com/motos-de-segunda-mano/?q=${q}">Milanuncios</a>
@@ -251,7 +251,7 @@ function kitBlock() {
   const use = answers.use; const kit = KITS[use]; if (!kit) return ''
   const separate = kit.items.reduce((a, [, price]) => a + price, 0); const pack = separate - 5
   const done = localStorage.getItem('motoideal-kit-' + use) === '1'
-  return `<section class="kit" aria-label="Lo básico para empezar con tu moto"><h2>Lo básico para empezar con tu moto</h2><p class="kit-benefit">${kit.benefit}</p><ul class="kit-list">${kit.items.map(([name, price]) => `<li><span>✓ ${name}</span><strong>${eur(price)}</strong></li>`).join('')}</ul><p class="kit-price">Pack orientativo: <strong>${eur(pack)}</strong> <span class="kit-save">ahorras 5,00 €</span> <span class="kit-separate">por separado ${eur(separate)}</span></p><button type="button" class="primary kit-btn" data-kit-interest="${use}" aria-pressed="${done}" ${done ? 'disabled' : ''}>${done ? '✓ Interés registrado' : 'Me interesa, avísame'}</button><p class="note">Funcionalidad en fase de prueba. Solo medimos interés de forma anónima. Si sale, el envío lo haría el distribuidor.</p></section>`
+  return `<section class="kit" aria-label="Lo básico para empezar con tu moto"><h2>Lo básico para empezar con tu moto</h2><p class="kit-benefit">${kit.benefit}</p><ul class="kit-list">${kit.items.map(([name, price]) => `<li><span>✓ ${name}</span><strong>${eur(price)}</strong></li>`).join('')}</ul><p class="kit-price">Pack orientativo: <strong>${eur(pack)}</strong> <span class="kit-save">ahorras 5,00 €</span> <span class="kit-separate">por separado ${eur(separate)}</span></p><button type="button" class="primary kit-btn" data-kit-interest="${use}" aria-pressed="${done}" ${done ? 'disabled' : ''}>${done ? '✓ Interés registrado' : 'Me interesa, avísame'}</button><p class="note">Funcionalidad en fase de prueba. Solo medimos interés de forma anónima.</p></section>`
 }
 
 
