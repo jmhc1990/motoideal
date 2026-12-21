@@ -1027,3 +1027,7 @@ html[lang="es"] .hero-title{letter-spacing:-.01em}
   .hero::after { background: none; }
   .hero-content { margin-top: 0; }
 }
+@media (max-width: 760px) {
+ .hero { padding: 0; }
+ .hero-content { padding: 18px 20px 42px; }
+}
