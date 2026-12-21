@@ -238,7 +238,6 @@ export const bikes: Bike[] = [
   { name: "Benda Chinchilla 500", family: 'Custom', type: "Custom", cc: 476, power: 47, price: 6250, seatCm: 70, weightKg: 210, maintenanceYear: 480, limitableA2: false, use: { ciudad: 7, viaje: 6, campo: 0 } },
   { name: "Benda LFC 700", family: 'Custom', type: "Custom deportiva", cc: 676, power: 85, price: 9900, seatCm: 69, weightKg: 287, maintenanceYear: 640, limitableA2: false, use: { ciudad: 5, viaje: 7, campo: 0 } },
   { name: "KTM 390 Enduro R", family: 'Trail', type: "Enduro dual-sport", cc: 399, power: 45, price: 6399, seatCm: 89, weightKg: 165, maintenanceYear: 460, limitableA2: false, use: { ciudad: 5, viaje: 5, campo: 10 } },
-  { name: "Rieju Aventura Rally 307 R", family: 'Trail', type: "Trail rally ligera", cc: 293, power: 34, price: 5099, seatCm: 89, weightKg: 153, maintenanceYear: 440, limitableA2: false, use: { ciudad: 5, viaje: 6, campo: 10 } },
   { name: "Rieju Tango 125", family: 'Trail', type: "Trail 125", cc: 124, power: 13, price: 2999, seatCm: 84, weightKg: 120, maintenanceYear: 300, limitableA2: false, use: { ciudad: 7, viaje: 3, campo: 7 } },
   { name: "Honda CL500", family: 'Custom', type: "Scrambler", cc: 471, power: 46, price: 6850, seatCm: 79, weightKg: 192, maintenanceYear: 420, limitableA2: false, use: { ciudad: 7, viaje: 6, campo: 3 } },
   { name: "Honda CBR500R", family: 'Deportiva', type: "Deportiva A2", cc: 471, power: 47, price: 7150, seatCm: 79, weightKg: 192, maintenanceYear: 430, limitableA2: false, use: { ciudad: 7, viaje: 6, campo: 0 } },
