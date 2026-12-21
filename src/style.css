@@ -1101,3 +1101,7 @@ html[lang="es"] .hero-title{letter-spacing:-.01em}
 @media (max-width: 760px) {
   .hero { min-height: auto; }
 }
+
+@media (max-width: 760px) {
+  body:has(main.home)::before { display: none; }
+}
