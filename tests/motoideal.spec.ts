@@ -744,3 +744,35 @@ test('hero móvil: marca centrada sobre la foto y foto no doble', async ({ page 
   expect(capas.foto).toContain('hero.webp');
   expect(capas.fotoTop).toBe('78px');
 });
+
+test('entorno de pruebas: aviso visible y cero tráfico de producción', async ({ page }) => {
+  const productionRequests: string[] = []
+  page.on('request', (request) => {
+    const url = request.url()
+    if (url.includes('firestore.googleapis.com') || url.includes('abacus.jasoncameron.dev')) {
+      productionRequests.push(url)
+    }
+  })
+
+  await page.setViewportSize({ width: 390, height: 844 })
+  const motoideal = new MotoIdealPage(page)
+  await motoideal.goto()
+  await expect(page.locator('html')).toHaveAttribute('data-environment', 'test')
+  await expect(page.getByText('Entorno de pruebas · los datos no cuentan')).toBeVisible()
+  const badge = await page.locator('.environment-badge').boundingBox()
+  expect(badge).not.toBeNull()
+  expect((badge?.x ?? 0) + (badge?.width ?? 0)).toBeLessThanOrEqual(390)
+
+  await motoideal.completeTest(['A2', '1 a 3 años', '1,65 a 1,75 m', 'Mixto', '8.000 a 15.000 km', '7.000 a 12.000 €', 'Nueva', 'Solo', '600 a 900 cc', 'No'])
+  await page.locator('[data-vote]').first().click()
+  await page.waitForTimeout(300)
+  expect(productionRequests).toEqual([])
+})
+
+test('exclusión determinista por URL queda guardada en el navegador', async ({ page }) => {
+  await page.goto('/?env=test')
+  await expect(page.locator('html')).toHaveAttribute('data-environment', 'test')
+  await expect(page.evaluate(() => localStorage.getItem('motoideal-analytics-excluded'))).resolves.toBe('1')
+  await page.goto('/?env=production')
+  await expect(page.evaluate(() => localStorage.getItem('motoideal-analytics-excluded'))).resolves.toBeNull()
+})

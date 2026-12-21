@@ -1,6 +1,7 @@
 import './style.css'
 import { bikes, DATA_UPDATED, type Bike } from './bikes'
 import { saveAnonymous } from './firebase'
+import { analyticsEnabled, initEnvironmentBadge } from './environment'
 import { verifiedPhotos } from './photos'
 
 type Answers = Record<string, string>
@@ -331,7 +332,8 @@ function bindFavorites(rerender: () => void) { bindHome()
     voteSent.add(name)
     localStorage.setItem('motoideal-vote-sent', JSON.stringify([...voteSent]))
     try {
-      const data = await (await fetch(`https://abacus.jasoncameron.dev/hit/motoideal-votos/${slug}`)).json()
+      if (!analyticsEnabled) return
+      const data = await (await fetch(`https://abacus.jasoncameron.dev/hit/motoideal-votos-produccion/${slug}`)).json()
       void saveAnonymous('votes', { model: name, lang: currentLang() })
       btn.textContent = `¿Te encaja? ✓ Votada (${data.value} votos)`
     } catch { btn.textContent = '¿Te encaja? ✓ Votada' }
@@ -426,18 +428,19 @@ function showResult(secondHand = answers.condition === 'Segunda mano', limit = 3
 
 const COUNTER_URL = 'https://abacus.jasoncameron.dev'
 async function countTest() {
-  // Jose: no contar CI/pruebas (?test o automatizado).
   if (new URLSearchParams(location.search).has('test') || navigator.webdriver) return
-    if (localStorage.getItem('motoideal-counted-v2')) return
+  if (!analyticsEnabled) return
+  if (localStorage.getItem('motoideal-counted-produccion')) return
   try {
-    await fetch(`${COUNTER_URL}/hit/motoideal-es/tests-v2`)
-    localStorage.setItem('motoideal-counted-v2', '1')
+    await fetch(`${COUNTER_URL}/hit/motoideal-es/tests-produccion`)
+    localStorage.setItem('motoideal-counted-produccion', '1')
   } catch { /* el contador nunca debe romper el test */ }
 }
 async function showCounter() {
+  if (!analyticsEnabled) return
   try {
-    const r = await fetch(`${COUNTER_URL}/get/motoideal-es/tests-v2`)
-    const data = await r.json() as { value?: number }
+    const r = await fetch(`${COUNTER_URL}/get/motoideal-es/tests-produccion`)
+    const data = await r.json()
     const total = Number(data.value ?? 0)
     const el = document.getElementById('counter')
     if (el && total > 0) el.textContent = `${total} moteros ya han hecho el test`
@@ -507,6 +510,7 @@ function initTheme() {
   btn.onclick = () => { const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'; document.documentElement.dataset.theme = next; localStorage.setItem('motoideal-theme', next); paint() }
   paint(); document.body.appendChild(btn)
 }
+initEnvironmentBadge()
 initTheme()
 initLanguage()
 const params = new URLSearchParams(location.search)
