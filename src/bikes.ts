@@ -1,4 +1,4 @@
-// Base de datos MotoIdeal: 1052 modelos, 62 marcas. Los secondHandOnly son descatalogados: solo salen en segunda mano y su precio ya es orientativo usado en España.
+// Base de datos MotoIdeal: 1028 modelos, 58 marcas. Los secondHandOnly son descatalogados: solo salen en segunda mano y su precio ya es orientativo usado en España.
 // Datos orientativos España, diciembre 2026. Precios y costes a revisar en la web oficial de cada marca antes de publicar.
 // Fuentes de contraste: webs oficiales de fabricantes en España y fichas de motos.net / motofichas.
 export const DATA_UPDATED = '2026-12-20'
