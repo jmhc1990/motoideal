@@ -539,7 +539,7 @@ main.home {
   color: #c9dcee; font-size: .98rem; backdrop-filter: blur(8px);
 }
 .hero-chips strong { color: #fff; }
-main.home > .tools, main.home > #counter, main.home > footer, main.home > .note {
+main.home > .tools, main.home > footer, main.home > .note {
   width: min(880px, calc(100% - 40px)); margin-inline: auto; text-align: center;
 }
 main.home > footer, main.home > .note { max-width: 760px; }
@@ -597,7 +597,7 @@ main.home > footer, main.home > .note { max-width: 760px; }
   .hero-lead { font-size: 1.05rem; }
   .hero-start { width: 100%; }
   .hero-chips li { padding: 10px 15px; font-size: .94rem; }
-  main.home > .tools, main.home > #counter, main.home > footer, main.home > .note { width: calc(100% - 28px); }
+  main.home > .tools, main.home > footer, main.home > .note { width: calc(100% - 28px); }
   .card { border-radius: 24px; padding: 24px 18px; }
   .tools { border-radius: 24px; }
 }

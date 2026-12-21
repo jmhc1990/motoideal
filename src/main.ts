@@ -430,17 +430,6 @@ async function countTest() {
     localStorage.setItem('motoideal-counted', '1')
   } catch { /* el contador nunca debe romper el test */ }
 }
-async function showCounter() {
-  try {
-    const r = await fetch(`${COUNTER_URL}/get/motoideal-es/tests`)
-    const data = await r.json()
-    const total = Number(data.value ?? 0)
-    if (total > 50) {
-      const el = document.querySelector('#counter')
-      if (el) el.textContent = `${total} moteros ya han hecho el test`
-    }
-  } catch { /* sin contador, la portada sigue igual */ }
-}
 
 const priceAlerts = new Set<string>(JSON.parse(localStorage.getItem('motoideal-price-alerts') ?? '[]'))
 const LANGS: Record<string, { flag: string; label: string; title: string; description: string }> = { es: { flag: '🇪🇸', label: 'Español', title: 'MotoIdeal · Tu moto ideal en 1 minuto', description: 'Encuentra tu moto ideal con un test rápido y anónimo.' }, en: { flag: '🇬🇧', label: 'English', title: 'MotoIdeal · Your ideal motorbike in 1 minute', description: 'Find your ideal motorbike with a quick anonymous quiz.' }, fr: { flag: '🇫🇷', label: 'Français', title: 'MotoIdeal · Votre moto idéale en 1 minute', description: 'Trouvez votre moto idéale avec un test rapide et anonyme.' }, pt: { flag: '🇵🇹', label: 'Português', title: 'MotoIdeal · A sua moto ideal em 1 minuto', description: 'Encontre a sua moto ideal com um teste rápido e anónimo.' }, de: { flag: '🇩🇪', label: 'Deutsch', title: 'MotoIdeal · Dein ideales Motorrad in 1 Minute', description: 'Finde dein ideales Motorrad mit einem schnellen anonymen Test.' }, it: { flag: '🇮🇹', label: 'Italiano', title: 'MotoIdeal · La tua moto ideale in 1 minuto', description: 'Trova la tua moto ideale con un test rapido e anonimo.' } }
@@ -532,10 +521,8 @@ if (questions.every(q => params.get(q.id))) {
       </div>
     </section>
     ${homeTools()}
-    <p id="counter" class="note"></p>
     <footer class="note">Creado por José María Holgado Carrasco · MotoIdeal Beta 0.9, en desarrollo</footer><p class="note">Privacidad: guardamos tus respuestas, votos e interés en kits de forma anónima, sin nombre ni correo, solo para mejorar las recomendaciones.</p>
   </main>`
   document.querySelector('#start')?.addEventListener('click', showQuestion)
   bindHomeTools()
-  void showCounter()
 }
