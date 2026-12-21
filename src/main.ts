@@ -201,7 +201,7 @@ function scored(secondHand: boolean) {
       if (answers.cc === '300 a 500 cc') score += b.cc >= 250 && b.cc <= 550 ? 15 : -10
       if (answers.cc?.startsWith('600 a 900 cc')) score += b.cc >= 550 && b.cc <= 950 ? 15 : -10
       if (answers.cc === 'Más de 900 cc') score += b.cc > 900 ? 15 : -10
-      score += (popularBonus[b.name] ?? 0) * 1.5 + brandBonus(b.name)
+      score += (popularBonus[b.name] ?? 0) * 1.15 + brandBonus(b.name) / 2
       if ((answers.use === 'Campo' || answers.use === 'Mixto') && b.family === 'Trail') score += b.weightKg <= 160 ? 8 : b.weightKg <= 185 ? 4 : b.weightKg >= 230 ? -6 : 0
       if (answers.luggage === 'Sí') score += ['Trail', 'Custom', 'Scooter'].includes(b.family) ? 8 : -14; if (answers.experience === 'Empiezo ahora') score += b.weightKg <= 180 ? 6 : b.weightKg > 215 ? -16 : b.weightKg > 200 ? -9 : 0; if (answers.experience === '1 a 3 años' && b.weightKg > 235) score -= 8; if (answers.passenger === 'Con acompañante' && (answers.use === 'Viajes' || answers.km === 'Más de 15.000 km') && b.power < 35) score -= 14; if (answers.luggage === 'Sí' && answers.use === 'Viajes' && b.power < 25) score -= 10; if (answers.km === 'Más de 15.000 km') score += b.use.viaje >= 8 ? 8 : b.use.viaje <= 5 ? -10 : 0; if (answers.km === '8.000 a 15.000 km') score += b.use.viaje >= 7 ? 4 : b.use.viaje <= 4 ? -6 : 0; if (answers.km === 'Menos de 3.000 km' && answers.use === 'Ciudad') score += b.weightKg <= 160 ? 5 : b.weightKg > 210 ? -6 : 0; if (budgetMax < 40000) score += Math.round(6 * (1 - (priceOf(b) - budgetMin) / Math.max(1, budgetMax - budgetMin)));
       return { bike: b, price: priceOf(b), score: Math.min(98, Math.max(0, Math.round(score))), raw: score }
@@ -214,8 +214,8 @@ function scored(secondHand: boolean) {
 function card(b: Bike, i: number, score: number, price: number, secondHand: boolean) {
   const fav = favorites.has(b.name)
   return `<article class="card">
-    ${photoHtml(b)}
-    <div class="rank">${i + 1}</div>
+    <div class="rank">${i + 1}</div>${photoHtml(b)}
+  
     <h2>${b.name}</h2>
     ${b.secondHandOnly ? '<div class="used-only">Solo segunda mano</div>' : ''}
     ${score ? `<div class="score">${score}% de encaje</div>` : ''}
