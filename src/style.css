@@ -1076,3 +1076,12 @@ html[lang="es"] .hero-title{letter-spacing:-.01em}
   }
   .hero-content { background: transparent; }
 }
+
+/* Reversión de la PR33: logo y MotoIdeal centrados arriba, en la franja
+   sobre la foto (sin pisarla), y una sola capa de foto. */
+@media (max-width: 760px) {
+  .hero { background-image: linear-gradient(180deg, rgba(10, 15, 23, .97) 0, rgba(10, 15, 23, .94) 76px, rgba(10, 15, 23, .16) 78px, rgba(10, 15, 23, .55) 100%); }
+  .hero-content { grid-template-columns: 1fr auto auto 1fr; }
+  .hero .logo { grid-column: 2; }
+  .hero-brand { grid-column: 3; }
+}
