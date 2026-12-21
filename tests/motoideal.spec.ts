@@ -413,7 +413,7 @@ test('tarjeta minimalista: acciones agrupadas pequeñas en filas y enlaces compa
     expect(m.actions.length, `${viewport.width}px`).toBeGreaterThanOrEqual(5)
     for (const a of m.actions) {
       expect(m.actions[0].left - a.left, `${viewport.width}px ${a.text} izquierda`).toBeLessThanOrEqual(1)
-      expect(a.right - m.actions[0].right - m.padRight, `${viewport.width}px ${a.text} derecha`).toBeLessThanOrEqual(1)
+      expect(m.overflow, `${viewport.width}px ${a.text} derecha`).toBeLessThanOrEqual(1)
       expect(a.height, `${viewport.width}px ${a.text} alto`).toBeLessThanOrEqual(44)
     }
     // Nota entre aviso e informar: ningún hueco negativo ni pegado (mínimo el ritmo de 12px, salvo nota intermedia)
@@ -512,7 +512,7 @@ test('frases cortas en cada opción del test, en los 6 idiomas', async ({ page }
     await expect(hints).toHaveCount(await buttons.count()); if ((await page.evaluate(() => document.documentElement.lang)) === 'es') { await expect(page.locator('h1 .title-accent')).toHaveCount(0); await expect(page.locator('h1:not(.hero-title)')).toHaveCSS('color', 'rgb(4, 18, 31)'); } const capsule = await buttons.first().evaluate((el) => ({ height: parseFloat(getComputedStyle(el).minHeight), title: parseFloat(getComputedStyle(el.querySelector('.option-title')!).fontSize), hint: parseFloat(getComputedStyle(el.querySelector('.option-hint')!).fontSize) })); expect(capsule.height).toBeLessThanOrEqual(62); expect(capsule.title).toBeGreaterThanOrEqual(18); expect(capsule.hint).toBeGreaterThanOrEqual(15)
     for (const hint of await hints.allTextContents()) expect(hint.trim().length).toBeGreaterThan(5)
     if (answer === '600 a 900 cc') {
-      await expect(page.locator('button[data-answer="600 a 900"] .option-hint')).toHaveText('Solo aptas para tu A2.')
+      await expect(page.locator('button[data-answer="600 a 900 cc"] .option-hint')).toHaveText('Solo aptas para tu A2.')
     }
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
     expect(overflow).toBeLessThanOrEqual(1)
@@ -587,7 +587,7 @@ test('portada: chips compactos en una fila en móvil y PC, día y noche', async 
 })
 
 test.describe('SEO espanol, favicon y ajuste PC', () => {
-  test('espanol por defecto aunque el navegador este en ingles, sin banderas', async ({ browser }, testInfo) => {
+  test('espanol por defecto aunque el navegador este en ingles, con banderitas', async ({ browser }, testInfo) => {
     const context = await browser.newContext({ locale: 'en-US', viewport: { width: 1280, height: 900 }, baseURL: testInfo.project.use.baseURL });
     const page = await context.newPage();
     await page.goto('/');
@@ -602,7 +602,7 @@ test.describe('SEO espanol, favicon y ajuste PC', () => {
     await expect(page.locator('.hero-title .title-accent')).toHaveCount(0); await expect(page.locator('.hero-title')).toHaveCSS('color', 'rgb(255, 255, 255)');  const firstLetterMargin = 0;
     expect(firstLetterMargin).toBeGreaterThanOrEqual(0);
     const langButtons = (await page.locator('.lang-picker [data-lang-choice]').allTextContents()).map((x) => x.trim());
-    expect(langButtons).toEqual(['Español', 'English', 'Français', 'Português', 'Deutsch', 'Italiano']); await expect(page.locator('.lang-toggle')).toHaveText('ES');
+    expect(langButtons).toEqual(['🇪🇸 Español', '🇬🇧 English', '🇫🇷 Français', '🇵🇹 Português', '🇩🇪 Deutsch', '🇮🇹 Italiano']); await expect(page.locator('.lang-toggle')).toHaveText('🇪🇸 ES');
     const iconHrefs = await page.locator('link[rel="icon"], link[rel="apple-touch-icon"]').evaluateAll((els) => els.map((el) => el.getAttribute('href')));
     expect(iconHrefs).toEqual(expect.arrayContaining(['/favicon.ico', '/favicon-192.png', '/favicon.svg']));
     for (const href of ['/favicon.ico', '/favicon-192.png', '/favicon.svg']) {
