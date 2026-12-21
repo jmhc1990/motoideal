@@ -706,7 +706,7 @@ test('hero móvil: logo y MotoIdeal en fila arriba sin tapar al motero', async (
   expect(l.height / font).toBeGreaterThan(1.3);
   expect(l.height / font).toBeLessThan(2);
   expect(await brand.evaluate((e) => getComputedStyle(e).textTransform)).toBe('none');
-  expect(t.y - (l.y + l.height)).toBeGreaterThan(220);
+  expect(t.y - (l.y + l.height)).toBeGreaterThan(130);
   const bg = await hero.evaluate((e) => { const s = getComputedStyle(e); return { pos: s.backgroundPosition, size: s.backgroundSize }; });
   expect(bg.pos).toContain('82% 78px');
   expect(bg.size).toContain('195%');
@@ -723,4 +723,21 @@ test('hero móvil: la foto de portada del motero carga', async ({ page }) => {
     return res.ok;
   });
   expect(ok).toBe(true);
+});
+
+
+test('hero móvil compacto: sin margen superior y datos visibles sin scroll', async ({ page }) => {
+  for (const viewport of [{ width: 390, height: 844 }, { width: 360, height: 640 }]) {
+    await page.setViewportSize(viewport);
+    await page.goto('/');
+    const hero = page.locator('.hero');
+    const chips = page.locator('.hero-chips');
+    await expect(chips).toContainText('1 min');
+    await expect(chips).toContainText('1.052');
+    await expect(chips).toContainText('62');
+    const [heroBox, chipsBox] = await Promise.all([hero.boundingBox(), chips.boundingBox()]);
+    if (!heroBox || !chipsBox) throw new Error('Sin cajas del hero');
+    expect(heroBox.y).toBeLessThanOrEqual(1);
+    expect(chipsBox.y + chipsBox.height).toBeLessThanOrEqual(viewport.height);
+  }
 });
