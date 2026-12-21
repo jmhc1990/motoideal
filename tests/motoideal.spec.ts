@@ -79,7 +79,7 @@ for (const viewport of [{ name: 'móvil', width: 390, height: 844 }, { name: 'PC
         const option = main.querySelector('.options button, .option')!
         const label = option.querySelector('.option-label') ?? option
         const hint = option.querySelector('.option-hint')
-        return { title: Math.abs(lum(getComputedStyle(h1).color) - lum(getComputedStyle(main).backgroundColor)), label: Math.abs(lum(getComputedStyle(label).color) - lum(getComputedStyle(option).backgroundColor)), hint: hint ? Math.abs(lum(getComputedStyle(hint).color) - lum(getComputedStyle(option).backgroundColor)) : 1 }
+        return { title: Math.abs(lum(getComputedStyle(h1).color) - lum(getComputedStyle(getComputedStyle(main).backgroundColor === 'rgba(0, 0, 0, 0)' ? document.body : main).backgroundColor)), label: Math.abs(lum(getComputedStyle(label).color) - lum(getComputedStyle(option).backgroundColor)), hint: hint ? Math.abs(lum(getComputedStyle(hint).color) - lum(getComputedStyle(option).backgroundColor)) : 1 }
       })
       expect(contrast.title).toBeGreaterThan(0.35)
       expect(contrast.label).toBeGreaterThan(0.35)
