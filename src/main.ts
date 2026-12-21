@@ -9,7 +9,7 @@ const questions = [
   { id: 'experience', title: '¿Cuánta experiencia tienes?', options: ['Empiezo ahora', '1 a 3 años', 'Más de 3 años'] },
   { id: 'height', title: '¿Cuánto mides?', options: ['Menos de 1,65', '1,65 a 1,75', '1,75 a 1,85', 'Más de 1,85'] },
   { id: 'use', title: '¿Qué uso le vas a dar?', options: ['Ciudad', 'Viajes', 'Campo', 'Carretera', 'Mixto'] },
-  { id: 'km', title: '¿Cuántos kilómetros al año?', options: ['Menos de 3.000', '3.000 a 8.000', '8.000 a 15.000', 'Más de 15.000'] },
+  { id: 'km', title: '¿Cuántos kilómetros al año?', options: ['Menos de 3.000 km', '3.000 a 8.000 km', '8.000 a 15.000 km', 'Más de 15.000 km'] },
   { id: 'budget', title: '¿Presupuesto?', options: [] },
   { id: 'condition', title: '¿Nueva o de segunda mano?', options: ['Nueva', 'Segunda mano', 'Me da igual'] },
   { id: 'passenger', title: '¿Irás con acompañante?', options: ['Solo', 'Con acompañante'] },
@@ -25,10 +25,10 @@ const OPTION_HINTS: Record<string, Record<string, string>> = {
   experience: { 'Empiezo ahora': 'Poca o ninguna experiencia real.', '1 a 3 años': 'Ya ruedo con soltura.', 'Más de 3 años': 'Años y kilómetros a la espalda.' },
   height: { 'Menos de 1,65': 'Asiento bajo y moto ligera.', '1,65 a 1,75': 'La mayoría de motos te valen.', '1,75 a 1,85': 'Sin problema con trail altas.', 'Más de 1,85': 'Necesitas espacio para las piernas.' },
   use: { Ciudad: 'Trabajo, recados y aparcar fácil.', Viajes: 'Kilómetros, maletas y pasajero.', Campo: 'Tierra ligera, caminos y aventura.', Carretera: 'Curvas y puerto el fin de semana.', Mixto: 'Ciudad entre semana, ruta el finde.' },
-  km: { 'Menos de 3.000': 'Uso ocasional, fines de semana.', '3.000 a 8.000': 'Uso normal de aficionado.', '8.000 a 15.000': 'La moto es parte de tu rutina.', 'Más de 15.000': 'Vives sobre la moto.' },
+  km: { 'Menos de 3.000 km': 'Uso ocasional, fines de semana.', '3.000 a 8.000 km': 'Uso normal de aficionado.', '8.000 a 15.000 km': 'La moto es parte de tu rutina.', 'Más de 15.000 km': 'Vives sobre la moto.' },
   condition: { Nueva: 'Estrenarla tú, con garantía.', 'Segunda mano': 'Más moto por el mismo dinero.', 'Me da igual': 'Que gane la que mejor encaje.' },
   passenger: { Solo: 'La moto es para ti.', 'Con acompañante': 'Importan asiento y comodidad.' },
-  cc: { '125': 'Ligera, barata y fácil de llevar.', '300 a 500': 'Equilibrio para empezar y viajar.', '600 a 900': 'Potencia de sobra para todo.', 'Más de 900': 'Máxima potencia y presencia.', 'Me da igual': 'Que encaje con tu carnet y uso.' },
+  cc: { '125': 'Ligera, económica y fácil de llevar.', '300 a 500': 'Equilibrio para empezar y viajar.', '600 a 900': 'Potencia de sobra para todo.', 'Más de 900': 'Máxima potencia y presencia.', 'Me da igual': 'Que encaje con tu carnet y uso.' },
   luggage: { 'Sí': 'Maletas o baúl para cargar.', 'No': 'Con mochila vas sobrado.' },
 }
 let step = 0
@@ -58,7 +58,7 @@ function rankCompare(a:Ranked,b:Ranked){return b.score-a.score||b.raw-a.raw||a.b
 function sortedTop(top: ReturnType<typeof scored>) { const value = (x: (typeof top)[number]) => compareSort === 'precio' ? x.price : compareSort === 'consumo' ? consumption(x.bike) : compareSort === 'potencia' ? -x.bike.power : compareSort === 'asiento' ? x.bike.seatCm : compareSort === 'peso' ? x.bike.weightKg : compareSort === 'mantenimiento' ? x.bike.maintenanceYear : -x.score; return [...top].sort((a, b) => value(a) - value(b) || rankCompare(a, b)) }
 let budgetMin = 500
 let budgetMax = 40000
-const kmYear: Record<string, number> = { 'Menos de 3.000': 2000, '3.000 a 8.000': 5500, '8.000 a 15.000': 11000, 'Más de 15.000': 18000 }
+const kmYear: Record<string, number> = { 'Menos de 3.000 km': 2000, '3.000 a 8.000 km': 5500, '8.000 a 15.000 km': 11000, 'Más de 15.000 km': 18000 }
 const maxSeat: Record<string, number> = { 'Menos de 1,65': 80, '1,65 a 1,75': 84, '1,75 a 1,85': 88, 'Más de 1,85': 100 }
 
 function consumption(b: Bike): number {
@@ -71,7 +71,7 @@ function reasons(b: Bike): string[] {
   if (answers.experience === 'Más de 3 años' && b.power >= 70) list.push('Potencia de sobra para tu experiencia')
   if (b.limitableA2 && answers.license === 'A2') list.push('Limitable para tu A2 y deslimitable después')
   list.push(`Pensada para ${answers.use.toLowerCase()}: ${b.type.toLowerCase()}`)
-  return list.slice(0, 3)
+  return list.filter((r, i) => i === 0 || r.score >= Math.max(50, list[0].score - 22)).slice(0,3)
 }
 function warnings(b: Bike): string[] {
   const list: string[] = []
@@ -185,20 +185,20 @@ function scored(secondHand: boolean) {
     })
     .filter(b => priceOf(b) >= budgetMin && (budgetMax >= 40000 || priceOf(b) <= budgetMax))
     .map(b => {
-      let score = (answers.use === 'Mixto' ? (b.use.ciudad + b.use.viaje + b.use.campo) / 3 : b.use[useKey[answers.use]]) * 6
+      let score = (answers.use === 'Mixto' ? (b.use.ciudad * 0.4 + b.use.viaje * 0.4 + b.use.campo * 0.2) : b.use[useKey[answers.use]]) * 6
       if (answers.experience === 'Empiezo ahora') score += b.power <= 35 ? 25 : b.power <= 47 ? 10 : -25
       if (answers.experience === '1 a 3 años') score += b.power <= 75 ? 20 : 5
       if (answers.experience === 'Más de 3 años') score += b.power >= 70 ? 20 : 10
       const seatLimit = maxSeat[answers.height] + (answers.use === 'Campo' ? 4 : 0)
-      score += b.seatCm <= seatLimit ? 15 : -20
-      if (answers.passenger === 'Con acompañante') score += ['Trail', 'Custom'].includes(b.family) ? 12 : -8
+      score += b.seatCm <= seatLimit - 4 ? 15 : b.seatCm <= seatLimit ? 10 : b.seatCm <= seatLimit+ 3 ?-12 : -30
+      if (answers.passenger === 'Con acompañante') score += ['Trail', 'Custom'].includes(b.family) ? 12 : b.family === 'Scooter' ? 4 : -16
       if (answers.cc === '125') score += b.cc <= 125 ? 15 : -10
       if (answers.cc === '300 a 500') score += b.cc >= 250 && b.cc <= 550 ? 15 : -10
       if (answers.cc?.startsWith('600 a 900')) score += b.cc >= 550 && b.cc <= 950 ? 15 : -10
       if (answers.cc === 'Más de 900') score += b.cc > 900 ? 15 : -10
       score += popularBonus[b.name] ?? 0
       if ((answers.use === 'Campo' || answers.use === 'Mixto') && b.family === 'Trail') score += b.weightKg <= 160 ? 8 : b.weightKg <= 185 ? 4 : b.weightKg >= 230 ? -6 : 0
-      if (answers.luggage === 'Sí') score += ['Trail', 'Custom', 'Scooter'].includes(b.family) ? 8 : -6
+      if (answers.luggage === 'Sí') score += ['Trail', 'Custom', 'Scooter'].includes(b.family) ? 8 : -14; if (answers.experience === 'Empiezo ahora') score += b.weightKg <= 180 ? 6 : b.weightKg > 215 ? -16 : b.weightKg > 200 ? -9 : 0; if (answers.experience === '1 a 3 años' && b.weightKg > 235) score -= 8; if (answers.passenger === 'Con acompañante' && (answers.use === 'Viajes' || answers.km === 'Más de 15.000 km') && b.power < 35) score -= 14; if (answers.luggage === 'Sí' && answers.use === 'Viajes' && b.power < 25) score -= 10; if (answers.km === 'Más de 15.000 km') score += b.use.viaje >= 8 ? 8 : b.use.viaje <= 5 ? -10 : 0; if (answers.km === '8.000 a 15.000 km') score += b.use.viaje >= 7 ? 4 : b.use.viaje <= 4 ? -6 : 0; if (answers.km === 'Menos de 3.000 km' && answers.use === 'Ciudad') score += b.weightKg <= 160 ? 5 : b.weightKg > 210 ? -6 : 0; if (budgetMax < 40000) score += Math.round(6 * (1 - (priceOf(b) - budgetMin) / Math.max(1, budgetMax - budgetMin)));
       return { bike: b, price: priceOf(b), score: Math.min(98, Math.max(0, Math.round(score))), raw: score }
     })
     .sort(rankCompare)
@@ -251,7 +251,7 @@ function kitBlock() {
   const use = answers.use; const kit = KITS[use]; if (!kit) return ''
   const separate = kit.items.reduce((a, [, price]) => a + price, 0); const pack = separate - 5
   const done = localStorage.getItem('motoideal-kit-' + use) === '1'
-  return `<section class="kit" aria-label="Lo básico para empezar con tu moto"><h2>Lo básico para empezar con tu moto</h2><p class="kit-benefit">${kit.benefit}</p><ul class="kit-list">${kit.items.map(([name, price]) => `<li><span>✓ ${name}</span><strong>${eur(price)}</strong></li>`).join('')}</ul><p class="kit-price">Pack orientativo: <strong>${eur(pack)}</strong> <span class="kit-save">ahorras 5,00 €</span> <span class="kit-separate">por separado ${eur(separate)}</span></p><button type="button" class="primary kit-btn" data-kit-interest="${use}" aria-pressed="${done}" ${done ? 'disabled' : ''}>${done ? '✓ Interés registrado' : 'Me interesa, avísame'}</button><p class="note">Todavía no se vende. Solo medimos interés de forma anónima. Si sale, el envío lo haría el distribuidor.</p></section>`
+  return `<section class="kit" aria-label="Lo básico para empezar con tu moto"><h2>Lo básico para empezar con tu moto</h2><p class="kit-benefit">${kit.benefit}</p><ul class="kit-list">${kit.items.map(([name, price]) => `<li><span>✓ ${name}</span><strong>${eur(price)}</strong></li>`).join('')}</ul><p class="kit-price">Pack orientativo: <strong>${eur(pack)}</strong> <span class="kit-save">ahorras 5,00 €</span> <span class="kit-separate">por separado ${eur(separate)}</span></p><button type="button" class="primary kit-btn" data-kit-interest="${use}" aria-pressed="${done}" ${done ? 'disabled' : ''}>${done ? '✓ Interés registrado' : 'Me interesa, avísame'}</button><p class="note">Funcionalidad en fase de prueba. Solo medimos interés de forma anónima. Si sale, el envío lo haría el distribuidor.</p></section>`
 }
 
 
@@ -355,7 +355,7 @@ function showResult(secondHand = answers.condition === 'Segunda mano', limit = 3
   const brands = ['Todas', ...new Set(bikes.map(b => b.name.split(' ')[0]))].sort()
   if (styleFilter !== 'Todos' && all.length === 0) {
     app.innerHTML = `<main>${homeBtn}
-      <h1>Tu top 0${secondHand ? ' de segunda mano' : ''}</h1>
+      <h1>Sin resultados${secondHand ? ' de segunda mano' : ''}</h1>
       <div class="filters"><label class="brand-filter">Marca <select id="brand">${brands.map(br => `<option ${br === brandFilter ? 'selected' : ''}>${br}</option>`).join('')}</select></label></div><div class="style-row" role="group" aria-label="Estilo">${STYLES.map(st => `<button type="button" class="style-btn${st === styleFilter ? ' active' : ''}" data-style="${st}" aria-pressed="${st === styleFilter}">${st}</button>`).join('')}</div>
       <section class="empty-results" role="status" aria-live="polite">
         <h2>Sin resultados con ese estilo para tu test</h2>
@@ -476,7 +476,7 @@ Object.assign(I18N, {
   'Que gane la que mejor encaje.': ['Whichever fits best wins.', 'Que la mieux adaptée gagne.', 'Que vença a que melhor se adapta.', 'Es gewinnt, was am besten passt.', 'Vince quella più adatta a te.'],
   'La moto es para ti.': ['The bike is just for you.', 'La moto est pour vous seul.', 'A moto é só para si.', 'Das Motorrad ist nur für dich.', 'La moto è soltanto per te.'],
   'Importan asiento y comodidad.': ['Seat and comfort matter.', 'Selle et confort comptent.', 'Assento e conforto importam.', 'Sitz und Komfort zählen.', 'Contano sella e comodità.'],
-  'Ligera, barata y fácil de llevar.': ['Light, cheap and easy to ride.', 'Légère, abordable et facile à conduire.', 'Leve, barata e fácil de conduzir.', 'Leicht, günstig und einfach zu fahren.', 'Leggera, economica e facile da guidare.'],
+  'Ligera, económica y fácil de llevar.': ['Light, cheap and easy to ride.', 'Légère, abordable et facile à conduire.', 'Leve, barata e fácil de conduzir.', 'Leicht, günstig und einfach zu fahren.', 'Leggera, economica e facile da guidare.'],
   'Equilibrio para empezar y viajar.': ['A balance for starting and touring.', 'Équilibre pour débuter et voyager.', 'Equilíbrio para começar e viajar.', 'Balance zum Anfangen und Reisen.', 'Equilibrio per iniziare e viaggiare.'],
   'Potencia de sobra para todo.': ['Plenty of power for everything.', 'Puissance largement suffisante.', 'Potência de sobra para tudo.', 'Mehr als genug Leistung für alles.', 'Potenza più che sufficiente.'],
   'Solo aptas para tu A2.': ['A2-suitable bikes only.', 'Uniquement adaptées à votre A2.', 'Só aptas para a sua A2.', 'Nur für deinen A2 geeignet.', 'Soltanto adatte alla tua A2.'],

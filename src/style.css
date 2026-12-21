@@ -28,7 +28,7 @@ p { color: #cbd5e1; margin: 0; max-width: 560px; }
 body { color: #f8fafc; line-height: 1.55; }
 .note { color: #e2e8f0; }
 button, input, select { min-height: 48px; font-size: 1rem; }
-button { padding: .8rem 1.1rem; cursor: pointer; }
+button { padding: .8rem 1.1rem; cursor: pointer; } button, a, label { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid #fdba74; outline-offset: 2px; }
 .tools { display: grid; gap: .8rem; margin: 1.5rem auto; max-width: 720px; width: 100%; text-align: left; }
 .tools label { display: grid; gap: .35rem; font-weight: 700; }
@@ -303,7 +303,7 @@ main{animation:none}
 @media (max-width:640px){.compare-table tbody th{font-size:.72rem}}
 
 /* Comparativa pulida: una sola tabla, líneas sutiles y sin cortes */
-.compare { background: transparent; border: 0; padding: 0; overflow: visible; }
+.compare { background: transparent; border: 0; padding: 0; overflow: visible; } .compare { background: rgba(249, 115, 22, .08); border: 1px solid #fdba74; border-radius: 20px; padding: 1rem; overflow-x: auto; }
 .table-wrap {
   overflow: hidden;
   border: 1px solid rgba(148,163,184,.22);
