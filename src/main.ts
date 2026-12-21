@@ -71,7 +71,7 @@ function reasons(b: Bike): string[] {
   if (answers.experience === 'Más de 3 años' && b.power >= 70) list.push('Potencia de sobra para tu experiencia')
   if (b.limitableA2 && answers.license === 'A2') list.push('Limitable para tu A2 y deslimitable después')
   list.push(`Pensada para ${answers.use.toLowerCase()}: ${b.type.toLowerCase()}`)
-  return list.filter((r, i) => i === 0 || r.score >= Math.max(50, list[0].score - 22)).slice(0,3)
+  return list.slice(0,3)
 }
 function warnings(b: Bike): string[] {
   const list: string[] = []
@@ -350,7 +350,7 @@ function showResult(secondHand = answers.condition === 'Segunda mano', limit = 3
     void saveAnonymous('tests', { ...answers, budgetMin, budgetMax, top: topNames, lang: currentLang() })
   }
   const all = scored(secondHand)
-  const top = all.slice(0, limit)
+  const top = all.filter((r, i) => i === 0 || r.score >= Math.max(50, all[0].score - 22)).slice(0, limit)
   localStorage.setItem('motoideal-result', JSON.stringify({ answers, secondHand, limit, budgetMin, budgetMax, top: top.map(x => x.bike.name), savedAt: Date.now() }))
   const brands = ['Todas', ...new Set(bikes.map(b => b.name.split(' ')[0]))].sort()
   if (styleFilter !== 'Todos' && all.length === 0) {
