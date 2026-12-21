@@ -1097,3 +1097,7 @@ html[lang="es"] .hero-title{letter-spacing:-.01em}
   .hero::after { top: 58px; height: 132px; }
   .hero-title { margin-top: 104px; }
 }
+
+@media (max-width: 760px) {
+  .hero { min-height: auto; }
+}
