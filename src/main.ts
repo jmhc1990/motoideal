@@ -217,7 +217,7 @@ function card(b: Bike, i: number, score: number, price: number, secondHand: bool
     <div class="price">${price.toLocaleString('es-ES')} €${secondHand ? ' aprox.' : ''}</div>
     <div class="monthly">Consumo estimado: ${consumption(b).toFixed(1).replace('.', ',')} l/100 km</div>
     <ul>
-      <li>${b.power} CV · ${b.cc} cc</li>
+      <li>${powerLabel(b)} · ${b.cc} cc</li>
       <li>Asiento ${b.seatCm} cm · ${b.weightKg} kg</li>
     </ul>
     <details class="more-info"><summary>Costes y detalles</summary><ul>
@@ -269,7 +269,7 @@ function compareHtml(items: CompareItem[], withSort: boolean) {
       { label: 'Mantenimiento', value: x => x.bike.maintenanceYear, format: x => `${num(x.bike.maintenanceYear)} €/año`, better: 'min', delta: d => `−${num(d)} €` },
     ] },
     { title: 'Ficha técnica', rows: [
-      { label: 'Potencia', value: x => x.bike.power, format: x => `${x.bike.power} CV`, better: 'max', delta: d => `+${d} CV` },
+      { label: 'Potencia', value: x => x.bike.power, format: x => powerLabel(x.bike), better: 'max', delta: d => `+${d} CV` },
       { label: 'Cilindrada', value: x => x.bike.cc, format: x => `${num(x.bike.cc)} cc`, better: 'none', delta: () => '' },
       { label: 'Asiento', value: x => x.bike.seatCm, format: x => `${x.bike.seatCm} cm`, better: 'min', delta: d => `−${d} cm` },
       { label: 'Peso', value: x => x.bike.weightKg, format: x => `${x.bike.weightKg} kg`, better: 'min', delta: d => `−${d} kg` },
