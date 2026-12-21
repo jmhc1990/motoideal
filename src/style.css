@@ -539,7 +539,7 @@ main.home {
   color: #c9dcee; font-size: .98rem; backdrop-filter: blur(8px);
 }
 .hero-chips strong { color: #fff; }
-main.home > .tools, main.home > #counter, main.home > footer, main.home > .note {
+main.home > .tools, main.home > footer, main.home > .note {
   width: min(880px, calc(100% - 40px)); margin-inline: auto; text-align: center;
 }
 main.home > footer, main.home > .note { max-width: 760px; }
@@ -597,7 +597,7 @@ main.home > footer, main.home > .note { max-width: 760px; }
   .hero-lead { font-size: 1.05rem; }
   .hero-start { width: 100%; }
   .hero-chips li { padding: 10px 15px; font-size: .94rem; }
-  main.home > .tools, main.home > #counter, main.home > footer, main.home > .note { width: calc(100% - 28px); }
+  main.home > .tools, main.home > footer, main.home > .note { width: calc(100% - 28px); }
   .card { border-radius: 24px; padding: 24px 18px; }
   .tools { border-radius: 24px; }
 }
@@ -1092,6 +1092,17 @@ html[lang="es"] .hero-title{letter-spacing:-.01em}
 .card .photo:not(.has-photo) { max-height: none; }
 .card .sil-black .sil-img { max-height: 128px; object-fit: contain; }
 .card h2, .card .score { flex-shrink: 0; }
+/* Jose 2026-12-21: todas las fotos en recuadro blanco con esquinas
+   redondeadas, ajuste completo al recuadro sin huecos (cover). El crédito
+   queda en un punto pulsable que despliega autor y licencia. */
+.card .photo, .card .sil-black { background: #fff; border: 1px solid rgba(15, 23, 42, .12); border-radius: 20px; overflow: hidden; }
+.card .photo.has-photo { position: relative; aspect-ratio: 4 / 3; max-height: 220px; }
+.card .photo.has-photo img { display: block; width: 100%; height: 100%; object-fit: cover; padding: 0; border-radius: 20px; background: #fff; }
+.photo-credit { position: absolute; left: 8px; bottom: 8px; z-index: 2; font-size: .68rem; line-height: 1.35; }
+.photo-credit summary { list-style: none; width: 18px; height: 18px; border-radius: 50%; background: rgba(15, 23, 42, .55); color: #fff; display: grid; place-items: center; cursor: pointer; font-size: 10px; }
+.photo-credit summary::-webkit-details-marker { display: none; }
+.photo-credit[open] { display: flex; align-items: center; gap: 6px; background: rgba(15, 23, 42, .88); border-radius: 999px; padding: 4px 10px 4px 4px; max-width: calc(100% - 16px); }
+.photo-credit a { color: #e2e8f0; text-decoration: none; }
 
 
 /* Entorno separado de pruebas: visible para no confundirlo con producción. */

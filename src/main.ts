@@ -149,7 +149,7 @@ function photoHtml(b: Bike) {
   const photo = verifiedPhotos[b.name]
   if (!photo) return `<div class="photo" data-model="${b.name}">${noPhotoPlaceholder(styleOf(b))}</div>`
   return `<div class="photo has-photo bg-${photo.bg ?? 'noche'}" data-model="${b.name}"><img src="${photo.file}" alt="${b.name}" loading="lazy" />
-    <a class="photo-credit" href="${photo.sourceUrl}" target="_blank" rel="noopener noreferrer">Foto: ${photo.author} · ${photo.license}</a></div>`
+    <details class="photo-credit"><summary aria-label="Crédito de la foto" title="Crédito de la foto">•</summary><a  href="${photo.sourceUrl}" target="_blank" rel="noopener noreferrer">Foto: ${photo.author} · ${photo.license}</a><</details>/div>`
 }
 function dealerLink(name: string) { const brand = name.split(' ')[0]; const q = encodeURIComponent(`concesionario oficial ${brand} España`); return `<div class="links"><a data-event="dealer" data-model="${name}" href="https://www.google.com/search?q=${q}" target="_blank" rel="noreferrer">Concesionario oficial ${brand}</a></div>` }
 function usedLinks(name: string) {
@@ -164,6 +164,8 @@ function usedLinks(name: string) {
 }
 // Bonus de popularidad: modelos entre los más vendidos en España (orientativo, revisar cada año con datos ANESDOR)
 const popularBonus: Record<string, number> = {
+  // Jose: priorizar la Rieju 307 frente a la Voge 300 Rally, similar.
+  'Rieju Aventura Rally 307': 8,
   'Honda PCX 125': 8, 'Honda SH125i': 8, 'Yamaha NMAX 125': 7, 'Honda Forza 125': 7,
   'Yamaha XMAX 300': 7, 'Honda ADV 350': 6, 'Honda Forza 350': 6, 'Yamaha TMAX 560': 6,
   'Honda X-ADV 750': 7, 'Yamaha MT-07': 8, 'Kawasaki Z650': 7, 'Honda NC750X': 6,
@@ -426,6 +428,7 @@ function showResult(secondHand = answers.condition === 'Segunda mano', limit = 3
 
 const COUNTER_URL = 'https://abacus.jasoncameron.dev'
 async function countTest() {
+  if (new URLSearchParams(location.search).has('test') || navigator.webdriver) return
   if (!analyticsEnabled) return
   if (localStorage.getItem('motoideal-counted-produccion')) return
   try {
@@ -439,12 +442,9 @@ async function showCounter() {
     const r = await fetch(`${COUNTER_URL}/get/motoideal-es/tests-produccion`)
     const data = await r.json()
     const total = Number(data.value ?? 0)
-    if (total > 50) {
-      const el = document.querySelector('#counter')
-      if (el) el.textContent = `${total} moteros ya han hecho el test`
-    }
-  } catch { /* sin contador, la portada sigue igual */ }
-}
+    const el = document.getElementById('counter')
+    if (el && total > 0) el.textContent = `${total} moteros ya han hecho el test`
+  } catch { /* sin contador si falla la red */ }}
 
 const priceAlerts = new Set<string>(JSON.parse(localStorage.getItem('motoideal-price-alerts') ?? '[]'))
 const LANGS: Record<string, { flag: string; label: string; title: string; description: string }> = { es: { flag: '🇪🇸', label: 'Español', title: 'MotoIdeal · Tu moto ideal en 1 minuto', description: 'Encuentra tu moto ideal con un test rápido y anónimo.' }, en: { flag: '🇬🇧', label: 'English', title: 'MotoIdeal · Your ideal motorbike in 1 minute', description: 'Find your ideal motorbike with a quick anonymous quiz.' }, fr: { flag: '🇫🇷', label: 'Français', title: 'MotoIdeal · Votre moto idéale en 1 minute', description: 'Trouvez votre moto idéale avec un test rapide et anonyme.' }, pt: { flag: '🇵🇹', label: 'Português', title: 'MotoIdeal · A sua moto ideal em 1 minuto', description: 'Encontre a sua moto ideal com um teste rápido e anónimo.' }, de: { flag: '🇩🇪', label: 'Deutsch', title: 'MotoIdeal · Dein ideales Motorrad in 1 Minute', description: 'Finde dein ideales Motorrad mit einem schnellen anonymen Test.' }, it: { flag: '🇮🇹', label: 'Italiano', title: 'MotoIdeal · La tua moto ideale in 1 minuto', description: 'Trova la tua moto ideale con un test rapido e anonimo.' } }

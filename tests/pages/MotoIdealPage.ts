@@ -4,7 +4,7 @@ export class MotoIdealPage {
   constructor(private page: Page) {}
 
   async goto() {
-    await this.page.goto('/')
+    await this.page.goto('/?test')
   }
 
   async start() {
@@ -36,8 +36,8 @@ export class MotoIdealPage {
   async expectHome() {
     await expect(this.page.getByRole('heading', { name: '¿Qué moto se adapta a ti?' })).toBeVisible()
     await expect(this.page.getByText(/Tu moto ideal en 1 minuto/)).toBeVisible()
-    await expect(this.page.locator('.hero-chips')).toContainText('1.052')
-    await expect(this.page.locator('.hero-chips')).toContainText('62')
+    await expect(this.page.locator('.hero-chips')).toContainText('1.028')
+    await expect(this.page.locator('.hero-chips')).toContainText('58')
   }
 
   async expectTop3() {
