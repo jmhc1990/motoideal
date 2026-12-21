@@ -1122,7 +1122,7 @@ html[data-theme="light"] main:has(> .progress) .option { background: #fff !impor
 html[data-theme="light"] main:has(> .progress) .option-label { color: #04121f !important; }
 html[data-theme="light"] main:has(> .progress) .option-hint { color: #475569 !important; }
 html[data-theme="light"] main:has(> .progress) .options button[aria-pressed="true"],
-html[data-theme="light"] main:has(> .progress) .option.pressed { background: #f97316 !important; color: #fff !important; border-color: #ea580c !important; }
+html[data-theme="light"] main:has(> .progress) .option.pressed { background: linear-gradient(135deg, #f97316, #ea580c) !important; color: #fff !important; border-color: #ea580c !important; }
 html[data-theme="light"] main:has(> .progress) .options button[aria-pressed="true"] .option-label,
 html[data-theme="light"] main:has(> .progress) .options button[aria-pressed="true"] .option-hint,
 html[data-theme="light"] main:has(> .progress) .option.pressed .option-label,
@@ -1135,7 +1135,7 @@ html[data-theme="light"] main:has(> .progress) .ghost { color: #334155 !importan
   main:has(> .progress) .option-label { color: #04121f !important; }
   main:has(> .progress) .option-hint { color: #475569 !important; }
   main:has(> .progress) .options button[aria-pressed="true"],
-  main:has(> .progress) .option.pressed { background: #f97316 !important; color: #fff !important; border-color: #ea580c !important; }
+  main:has(> .progress) .option.pressed { background: linear-gradient(135deg, #f97316, #ea580c) !important; color: #fff !important; border-color: #ea580c !important; }
   main:has(> .progress) .options button[aria-pressed="true"] .option-label,
   main:has(> .progress) .options button[aria-pressed="true"] .option-hint,
   main:has(> .progress) .option.pressed .option-label,
