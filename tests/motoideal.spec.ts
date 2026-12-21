@@ -61,6 +61,41 @@ test('botón atrás vuelve al paso anterior', async ({ page }) => {
   await expect(page.getByText('¿Qué carnet tienes?')).toBeVisible()
 })
 
+for (const viewport of [{ name: 'móvil', width: 390, height: 844 }, { name: 'PC', width: 1280, height: 900 }]) {
+  for (const theme of ['light', 'dark']) {
+    test(`visual ${viewport.name} ${theme}: paso 4 legible, top 3 dentro y comparativa coherente`, async ({ page }) => {
+      await page.setViewportSize({ width: viewport.width, height: viewport.height })
+      const motoideal = new MotoIdealPage(page)
+      await motoideal.goto()
+      await page.evaluate((t) => { document.documentElement.dataset.theme = t; localStorage.setItem('motoideal-theme', t) }, theme)
+      await expect(page.locator('.lang-toggle')).toHaveText('🇪🇸')
+      await motoideal.start()
+      for (const answer of ['A', 'Más de 3 años', '1,75 a 1,85 m']) await motoideal.answer(answer)
+      await expect(page.getByText(/Paso 4/)).toBeVisible()
+      const contrast = await page.evaluate(() => {
+        const lum = (rgb: string) => { const [r, g, b] = rgb.match(/\d+/g)!.map(Number); return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 }
+        const main = document.querySelector('main')!
+        const h1 = main.querySelector('h1')!
+        const option = main.querySelector('.options button, .option')!
+        const label = option.querySelector('.option-label') ?? option
+        const hint = option.querySelector('.option-hint')
+        return { title: Math.abs(lum(getComputedStyle(h1).color) - lum(getComputedStyle(main).backgroundColor)), label: Math.abs(lum(getComputedStyle(label).color) - lum(getComputedStyle(option).backgroundColor)), hint: hint ? Math.abs(lum(getComputedStyle(hint).color) - lum(getComputedStyle(option).backgroundColor)) : 1 }
+      })
+      expect(contrast.title).toBeGreaterThan(0.35)
+      expect(contrast.label).toBeGreaterThan(0.35)
+      expect(contrast.hint).toBeGreaterThan(0.25)
+      for (const answer of ['Mixto', '8.000 a 15.000 km', '7.000 a 12.000 €', 'Nueva', 'Solo', '600 a 900 cc', 'Sí']) await motoideal.answer(answer)
+      await expect(page.locator('.card')).toHaveCount(3)
+      await expect(page.locator('.card .rank')).toHaveText(['1', '2', '3'])
+      await expect(page.locator('body')).not.toContainText('/div>')
+      const boxes = await page.evaluate(() => [...document.querySelectorAll('.card')].map((card) => { const c = card.getBoundingClientRect(); const r = card.querySelector('.rank')!.getBoundingClientRect(); const p = card.querySelector('.photo')?.getBoundingClientRect(); return { card: { x: c.x, y: c.y }, rank: { x: r.x, y: r.y, bottom: r.bottom }, photoY: p?.y ?? Number.POSITIVE_INFINITY } }))
+      for (const box of boxes) { expect(box.rank.x).toBeGreaterThanOrEqual(box.card.x); expect(box.rank.y).toBeGreaterThanOrEqual(box.card.y); expect(box.rank.bottom).toBeLessThanOrEqual(box.photoY + 1) }
+      const winner = (await page.locator('.card h2').first().innerText()).trim()
+      await expect(page.locator('.compare')).toContainText(winner)
+    })
+  }
+}
+
 test('segunda mano directa desde el paso 7', async ({ page }) => {
   const motoideal = new MotoIdealPage(page)
   await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85 m', 'Campo', '8.000 a 15.000 km', '7.000 a 12.000 €', 'Segunda mano', 'Solo', '600 a 900 cc', 'Sí'])
