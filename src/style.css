@@ -1038,3 +1038,23 @@ html[lang="es"] .hero-title{letter-spacing:-.01em}
     background-image: linear-gradient(180deg, rgba(10, 15, 23, .97) 0, rgba(10, 15, 23, .94) 76px, rgba(10, 15, 23, .16) 150px, rgba(10, 15, 23, .22) 258px, rgba(10, 15, 23, .9) 344px, #0a0f17 470px), url('../hero.webp');
   }
 }
+/* Foto de portada móvil en capa propia, alineada bajo la marca y sobre
+   el fondo del hero, para que el motero se vea sin que lo tape nada. */
+@media (max-width: 760px) {
+  .hero { position: relative; }
+  .hero::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 78px;
+    height: 254px;
+    z-index: 0;
+    pointer-events: none;
+    background-image: linear-gradient(180deg, rgba(10, 15, 23, .55), rgba(10, 15, 23, 0) 30%, rgba(10, 15, 23, 0) 70%, rgba(10, 15, 23, .94)), url('../hero.webp');
+    background-size: auto, 195% auto;
+    background-position: 0 0, 82% 0;
+    background-repeat: no-repeat;
+  }
+  .hero-content { position: relative; z-index: 1; background: transparent; }
+}
