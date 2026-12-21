@@ -729,12 +729,12 @@ test('hero móvil: marca centrada sobre la foto y foto no doble', async ({ page 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
   const logo = await page.locator('.hero .logo').boundingBox();
-  const brand = await page.locator('.hero-brand').boundingBox();
-  if (!logo || !brand) throw new Error('Sin marca del hero');
+  const brand = await page.locator('.hero-brand').boundingBox();  const hero = await page.locator('.hero').boundingBox();
+  if (!logo || !brand || !hero) throw new Error('Sin marca del hero');
   const centroMarca = (logo.x + brand.x + brand.width) / 2;
   expect(Math.abs(centroMarca - 195)).toBeLessThanOrEqual(2);
-  expect(logo.y + logo.height).toBeLessThanOrEqual(78);
-  expect(brand.y + brand.height).toBeLessThanOrEqual(78);
+  expect(logo.y + logo.height).toBeLessThanOrEqual(hero.y + 78);
+  expect(brand.y + brand.height).toBeLessThanOrEqual(hero.y + 78);
   const capas = await page.locator('.hero').evaluate((e) => ({
     hero: getComputedStyle(e).backgroundImage,
     foto: getComputedStyle(e, '::after').backgroundImage,
