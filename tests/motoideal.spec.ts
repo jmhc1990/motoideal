@@ -711,3 +711,16 @@ test('hero móvil: logo y MotoIdeal en fila arriba sin tapar al motero', async (
   expect(bg.pos).toContain('82% 78px');
   expect(bg.size).toContain('195%');
 });
+
+test('hero móvil: la foto de portada del motero carga', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const ok = await page.locator('.hero').evaluate(async (e) => {
+    const bg = getComputedStyle(e).backgroundImage;
+    const url = bg.match(/url\("([^"]*hero\.webp[^"]*)"\)/)?.[1];
+    if (!url) return false;
+    const res = await fetch(url);
+    return res.ok;
+  });
+  expect(ok).toBe(true);
+});

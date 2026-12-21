@@ -1031,3 +1031,10 @@ html[lang="es"] .hero-title{letter-spacing:-.01em}
  .hero { padding: 0; }
  .hero-content { padding: 18px 20px 42px; }
 }
+/* La foto va con ruta relativa al CSS compilado, como en .home; con
+   ruta absoluta no cargaba en el despliegue y el motero no se veía. */
+@media (max-width: 760px) {
+  .hero {
+    background-image: linear-gradient(180deg, rgba(10, 15, 23, .97) 0, rgba(10, 15, 23, .94) 76px, rgba(10, 15, 23, .16) 150px, rgba(10, 15, 23, .22) 258px, rgba(10, 15, 23, .9) 344px, #0a0f17 470px), url('../hero.webp');
+  }
+}
