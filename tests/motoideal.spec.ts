@@ -90,7 +90,7 @@ for (const viewport of [{ name: 'móvil', width: 390, height: 844 }, { name: 'PC
       await expect(page.locator('body')).not.toContainText('/div>')
       const boxes = await page.evaluate(() => [...document.querySelectorAll('.card')].map((card) => { const c = card.getBoundingClientRect(); const r = card.querySelector('.rank')!.getBoundingClientRect(); const p = card.querySelector('.photo')?.getBoundingClientRect(); return { card: { x: c.x, y: c.y }, rank: { x: r.x, y: r.y, bottom: r.bottom }, photoY: p?.y ?? Number.POSITIVE_INFINITY } }))
       for (const box of boxes) { expect(box.rank.x).toBeGreaterThanOrEqual(box.card.x); expect(box.rank.y).toBeGreaterThanOrEqual(box.card.y); expect(box.rank.bottom).toBeLessThanOrEqual(box.photoY + 1) }
-      const winner = (await page.locator('.card h3').first().innerText()).trim()
+      const winner = (await page.locator('.card h2').first().innerText()).trim()
       await expect(page.locator('.compare')).toContainText(winner)
     })
   }
@@ -637,7 +637,7 @@ test.describe('SEO espanol, favicon y ajuste PC', () => {
     await expect(page.locator('.hero-title .title-accent')).toHaveCount(0); await expect(page.locator('.hero-title')).toHaveCSS('color', 'rgb(255, 255, 255)');  const firstLetterMargin = 0;
     expect(firstLetterMargin).toBeGreaterThanOrEqual(0);
     const langButtons = (await page.locator('.lang-picker [data-lang-choice]').allTextContents()).map((x) => x.trim());
-    expect(langButtons).toEqual(['🇪🇸 Español', '🇬🇧 English', '🇫🇷 Français', '🇵🇹 Português', '🇩🇪 Deutsch', '🇮🇹 Italiano']); await expect(page.locator('.lang-toggle')).toHaveText('🇪🇸 ES');
+    expect(langButtons).toEqual(['🇪🇸 Español', '🇬🇧 English', '🇫🇷 Français', '🇵🇹 Português', '🇩🇪 Deutsch', '🇮🇹 Italiano']); await expect(page.locator('.lang-toggle')).toHaveText('🇪🇸');
     const iconHrefs = await page.locator('link[rel="icon"], link[rel="apple-touch-icon"]').evaluateAll((els) => els.map((el) => el.getAttribute('href')));
     expect(iconHrefs).toEqual(expect.arrayContaining(['/favicon.ico', '/favicon-192.png', '/favicon.svg']));
     for (const href of ['/favicon.ico', '/favicon-192.png', '/favicon.svg']) {
