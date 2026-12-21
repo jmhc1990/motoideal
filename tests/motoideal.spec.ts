@@ -90,7 +90,7 @@ for (const viewport of [{ name: 'móvil', width: 390, height: 844 }, { name: 'PC
       await expect(page.locator('body')).not.toContainText('/div>')
       const boxes = await page.evaluate(() => [...document.querySelectorAll('.card')].map((card) => { const c = card.getBoundingClientRect(); const r = card.querySelector('.rank')!.getBoundingClientRect(); const p = card.querySelector('.photo')?.getBoundingClientRect(); return { card: { x: c.x, y: c.y }, rank: { x: r.x, y: r.y, bottom: r.bottom }, photoY: p?.y ?? Number.POSITIVE_INFINITY } }))
       for (const box of boxes) { expect(box.rank.x).toBeGreaterThanOrEqual(box.card.x); expect(box.rank.y).toBeGreaterThanOrEqual(box.card.y); expect(box.rank.bottom).toBeLessThanOrEqual(box.photoY + 1) }
-      const winner = (await page.locator('.card h2').first().innerText()).trim()
+      const winner = (await page.locator('.card h3').first().innerText()).trim()
       await expect(page.locator('.compare')).toContainText(winner)
     })
   }
@@ -180,11 +180,11 @@ test('descatalogados: en segunda mano salen marcados, en nueva y me da igual no'
   await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85 m', 'Viajes', '8.000 a 15.000 km', 'Más de 12.000 €', 'Segunda mano', 'Con acompañante', 'Más de 900 cc', 'Sí'])
   await page.getByLabel(/Marca/).selectOption('BMW')
   await expect(page.locator('.card .used-only').first()).toHaveText('Solo segunda mano')
-  await expect(page.locator('.card h2', { hasText: 'BMW R 1250 GS' }).first()).toBeVisible()
+  await expect(page.locator('.card h3', { hasText: 'BMW R 1250 GS' }).first()).toBeVisible()
   await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85 m', 'Viajes', '8.000 a 15.000 km', 'Más de 12.000 €', 'Nueva', 'Con acompañante', 'Más de 900 cc', 'Sí'])
   await page.getByLabel(/Marca/).selectOption('BMW')
   await expect(page.locator('.card .used-only')).toHaveCount(0)
-  await expect(page.locator('.card h2', { hasText: 'BMW R 1250 GS' })).toHaveCount(0)
+  await expect(page.locator('.card h3', { hasText: 'BMW R 1250 GS' })).toHaveCount(0)
   await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85 m', 'Viajes', '8.000 a 15.000 km', 'Más de 12.000 €', 'Me da igual', 'Con acompañante', 'Más de 900 cc', 'Sí'])
   await page.getByLabel(/Marca/).selectOption('BMW')
   await expect(page.locator('.card .used-only')).toHaveCount(0)
@@ -203,7 +203,7 @@ test('filtro de estilo en resultados, combinado con marca y ver más', async ({ 
   await expect(page.locator('.card')).toHaveCount(3)
   await expect(page.locator('.card').first()).toContainText(/enduro|supermotard|motocross|trial/i)
   await page.getByLabel(/Marca/).selectOption('KTM')
-  await expect(page.locator('.card h2').first()).toContainText('KTM')
+  await expect(page.locator('.card h3').first()).toContainText('KTM')
   await expect(page.getByRole('button', { name: 'Enduro', exact: true })).toHaveAttribute('aria-pressed', 'true')
   const more = page.getByRole('button', { name: 'Ver más sugerencias' })
   if (await more.count()) { await more.click(); expect(await page.locator('.card').count()).toBeGreaterThan(3) }
