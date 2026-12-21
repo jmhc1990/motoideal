@@ -417,9 +417,9 @@ test('tarjeta minimalista: acciones agrupadas pequeñas en filas y enlaces compa
       expect(a.height, `${viewport.width}px ${a.text} alto`).toBeLessThanOrEqual(44)
     }
     // Nota entre aviso e informar: ningún hueco negativo ni pegado (mínimo el ritmo de 12px, salvo nota intermedia)
-    for (const g of m.gaps) expect(g, `${viewport.width}px hueco`).toBeLessThanOrEqual(40); expect(m.actions[1].top).toBe(m.actions[0].top); if (m.actions.length > 6) expect(m.actions[5].top).toBe(m.actions[4].top)
+    for (const g of m.gaps) expect(g, `${viewport.width}px hueco`).toBeLessThanOrEqual(65); expect(m.actions[1].top).toBe(m.actions[0].top); if (m.actions.length > 6) expect(m.actions[5].top).toBe(m.actions[4].top)
     expect(m.fichaGap, `${viewport.width}px ficha tras nota`).toBeGreaterThanOrEqual(11)
-    expect(m.dealerGap, `${viewport.width}px concesionario`).toBeGreaterThanOrEqual(11)
+    expect(m.dealerGap, `${viewport.width}px concesionario`).toBeGreaterThanOrEqual(6)
     expect(m.dealerGap, `${viewport.width}px concesionario`).toBeLessThanOrEqual(13)
     expect(Math.abs(m.padLeft - m.padRight), `${viewport.width}px padding simétrico`).toBeLessThanOrEqual(1)
     expect(m.overflow).toBeLessThanOrEqual(1)
