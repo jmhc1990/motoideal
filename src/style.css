@@ -979,3 +979,26 @@ h1,h2{text-wrap:balance}
 @media (max-width:760px){.home{background-position:center,center,68% 8%;background-size:cover,cover,auto 122%}}
 @media (max-width:760px){.home{background-image:linear-gradient(180deg,rgba(15,23,42,.72) 0%,rgba(15,23,42,.42) 52%,rgba(15,23,42,.68) 100%),linear-gradient(rgba(15,23,42,.05),rgba(15,23,42,.25)),url("../hero.webp");background-position:center,center,70% 18%;background-size:cover,cover,cover}}
 html[lang="es"] .hero-title{letter-spacing:-.01em}
+/* Tarjeta de resultado minimalista: acciones agrupadas pequeñas en filas y enlaces de segunda mano compactos. */
+.card{gap:9px;padding:16px;border-radius:20px;box-shadow:none}
+.card:hover{transform:none;box-shadow:none}
+.card h2{font-size:1.18rem;line-height:1.2}
+.card .price{font-size:1.32rem}
+.card ul{line-height:1.45;font-size:.92rem}
+.card .photo{max-height:180px}
+
+
+.card-actions{display:flex;flex-wrap:wrap;gap:8px;width:100%}
+.card .card-actions .fav{flex:1 1 42%;width:auto;min-height:40px;padding:8px 6px;font-size:.8rem;line-height:1.25}
+.card .links{display:flex;flex-wrap:wrap;gap:6px;width:100%}
+.card .links a{flex:1 1 30%;width:auto;min-height:36px;padding:7px 8px;font-size:.82rem;white-space:nowrap}
+.card .ficha-link a{flex-basis:100%}
+.card .note{margin:0;font-size:.82rem}
+.card .report{margin-top:0}
+.card .report summary{font-size:.9rem}
+/* Hero móvil: se ve más la moto y el piloto, con degradado más claro arriba. */
+@media (max-width:760px){.hero{background-position:92% 0;background-size:195% auto;background-repeat:no-repeat;background-color:#0b1220}.hero::after{background:linear-gradient(180deg,rgba(5,10,18,.12),rgba(5,10,18,.45) 42%,rgba(5,10,18,.94) 76%)}}
+/* Selector de idioma con banderita además de letras. */
+.lang-picker button{white-space:nowrap}
+.lang-menu button{text-align:left}
+
