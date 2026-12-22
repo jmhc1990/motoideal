@@ -1233,3 +1233,13 @@ html[data-theme="light"] main:has(> .progress) h1 { border: none !important; out
   }
 }
 @media (max-width: 760px) { .hero .logo, .hero .hero-brand { transform: none; } }
+/* Foto entera (1280×609) y título debajo, sin pisarla. */
+@media (max-width: 760px) {
+  .hero::after {
+    height: calc(100vw * 609 / 1280);
+    background-size: contain;
+    background-position: center top;
+    background-repeat: no-repeat;
+  }
+  .hero h1 { margin-top: calc(47.578vw + 8px); }
+}
