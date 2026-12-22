@@ -860,3 +860,26 @@ test('marcas prioritarias y filtros coherentes: cilindrada pedida y nombres comp
   const prioritarias = ['Honda', 'Yamaha', 'BMW', 'Kawasaki', 'Suzuki', 'KTM', 'Triumph', 'Ducati', 'Aprilia', 'Royal Enfield', 'Harley-Davidson', 'Indian', 'Benelli', 'Kymco', 'SYM', 'Piaggio', 'Vespa', 'Macbor', 'Rieju', 'Moto Guzzi', 'Husqvarna', 'Voge', 'Kove', 'Zontes', 'CFMoto', 'QJ Motor']
   for (const name of names) expect(prioritarias.some(brand => name.startsWith(brand)), name).toBe(true)
 })
+
+test('portada móvil: título alineado, logo centrado y datos visibles', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/?test')
+  const title = page.locator('.hero-title')
+  const lead = page.locator('.hero-lead')
+  const logo = page.locator('.hero .logo')
+  const brand = page.locator('.hero-brand')
+  const chips = page.locator('.hero-chips')
+  await expect(title).toBeVisible()
+  await expect(chips).toContainText('1.028')
+  const [titleBox, leadBox, logoBox, brandBox, chipsBox, fontSize] = await Promise.all([
+    title.boundingBox(), lead.boundingBox(), logo.boundingBox(), brand.boundingBox(), chips.boundingBox(),
+    title.evaluate(el => parseFloat(getComputedStyle(el).fontSize)),
+  ])
+  expect(titleBox).not.toBeNull(); expect(leadBox).not.toBeNull()
+  expect(logoBox).not.toBeNull(); expect(brandBox).not.toBeNull(); expect(chipsBox).not.toBeNull()
+  expect(fontSize).toBeLessThanOrEqual(38)
+  expect(Math.abs(titleBox!.x - leadBox!.x)).toBeLessThanOrEqual(1)
+  const conjuntoCentro = (logoBox!.x + brandBox!.x + brandBox!.width) / 2
+  expect(Math.abs(conjuntoCentro - 195)).toBeLessThanOrEqual(2)
+  expect(chipsBox!.y + chipsBox!.height).toBeLessThanOrEqual(844)
+})
