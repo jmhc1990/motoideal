@@ -10,7 +10,7 @@ test('inicio: tu moto ideal en 1 minuto', async ({ page }) => {
   await expect(page.locator('.lang-toggle')).toContainText('🇪🇸ES')
   await page.setViewportSize({ width: 390, height: 844 })
   const heroSize = await page.locator('.hero').evaluate((el) => getComputedStyle(el, '::after').backgroundSize)
-  expect(heroSize).toContain('cover');expect(await page.locator('.hero').evaluate(el=>getComputedStyle(el, '::after').backgroundPosition)).toContain('82%');expect(await page.locator('.hero-content').evaluate(el=>getComputedStyle(el).textAlign)).toBe('center')
+  expect(heroSize).toContain('contain');expect(await page.locator('.hero').evaluate(el=>getComputedStyle(el, '::after').backgroundPosition)).toContain('50%');expect(await page.locator('.hero-content').evaluate(el=>getComputedStyle(el).textAlign)).toBe('center')
 })
 
 test('perfil trail veterano: top 3 completo y dentro de presupuesto', async ({ page }) => {
@@ -314,7 +314,7 @@ test('portada estilo espacio en móvil: título, chips y sin scroll lateral', as
   await expect(page.locator('.lang-toggle')).toContainText('🇪🇸ES')
   await page.setViewportSize({ width: 390, height: 844 })
   const heroSize = await page.locator('.hero').evaluate((el) => getComputedStyle(el, '::after').backgroundSize)
-  expect(heroSize).toContain('cover')
+  expect(heroSize).toContain('contain')
   await expect(page.getByText('Deja de mirar anuncios. Empieza por ti.')).toBeVisible()
   await expect(page.locator('.hero-chips li')).toHaveCount(3)
   await expect(page.getByRole('button', { name: 'Empezar el test' })).toBeVisible()
@@ -717,7 +717,7 @@ test('hero móvil: logo centrado arriba sin pisar la foto y una sola capa', asyn
   const logoBox = await page.locator('.logo').boundingBox()
   expect(logoBox?.x ?? 0).toBeGreaterThan(40)
   const heroPosition = await page.locator('.hero').evaluate((el) => getComputedStyle(el, '::after').backgroundPosition)
-  expect(heroPosition).toContain('82%')
+  expect(heroPosition).toContain('50%')
 })
 
 test('hero móvil: logo y MotoIdeal en fila arriba sin tapar al motero', async ({ page }) => {
@@ -744,7 +744,7 @@ test('hero móvil: logo y MotoIdeal en fila arriba sin tapar al motero', async (
   expect(t.y - (l.y + l.height)).toBeGreaterThan(90);
   const bg = await hero.evaluate((e) => { const s = getComputedStyle(e, '::after'); return { pos: s.backgroundPosition, size: s.backgroundSize }; });
   expect(bg.pos).toContain('82% 18%');
-  expect(bg.size).toContain('cover');
+  expect(bg.size).toContain('contain');
 });
 
 test('hero móvil: la foto de portada del motero carga', async ({ page }) => {
@@ -882,4 +882,17 @@ test('portada móvil: título alineado, logo centrado y datos visibles', async (
   const conjuntoCentro = (logoBox!.x + brandBox!.x + brandBox!.width) / 2
   expect(Math.abs(conjuntoCentro - 195)).toBeLessThanOrEqual(2)
   expect(chipsBox!.y + chipsBox!.height).toBeLessThanOrEqual(844)
+})
+test('portada móvil: foto entera y título debajo sin pisarla', async ({ page }) => {
+  const motoideal = new MotoIdealPage(page)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await motoideal.goto()
+  const foto = await page.locator('.hero').evaluate((el) => {
+    const s = getComputedStyle(el, '::after')
+    return { top: parseFloat(s.top), height: parseFloat(s.height), size: s.backgroundSize }
+  })
+  const titulo = await page.locator('.hero h1').boundingBox()
+  expect(foto.size).toBe('contain')
+  expect(foto.height).toBeCloseTo(390 * 609 / 1280, 0)
+  expect(titulo!.y).toBeGreaterThanOrEqual(foto.top + foto.height)
 })
