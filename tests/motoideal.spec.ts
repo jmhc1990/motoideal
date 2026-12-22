@@ -896,3 +896,86 @@ test('portada móvil: foto entera y título debajo sin pisarla', async ({ page }
   expect(foto.height).toBeCloseTo(390 * 609 / 1280, 0)
   expect(titulo!.y).toBeGreaterThanOrEqual(foto.top + foto.height)
 })
+
+// Jose 2026-12-22: al cambiar de idioma, en resultados quedaban textos en español
+// (encaje, aprox., imagen no disponible, motivos, avisos, ficha, Inicio).
+test('resultados en los 5 idiomas sin restos en español', async ({ page }) => {
+  const base = { license: 'B', experience: 'Empiezo ahora', height: 'Menos de 1,65 m', use: 'Campo', km: '3.000 a 8.000 km', budget: '500-40000', condition: 'Segunda mano', passenger: 'Solo', cc: '125 cc', luggage: 'No' }
+  const expected: Record<string, string[]> = {
+    en: ['Home', 'fit', 'approx.', 'Image not available', 'Designed for off-road', 'high for you', 'try it first', 'See specs and photos'],
+    fr: ['Accueil', 'd’adéquation', 'environ', 'Image non disponible', 'Pensée pour le tout-terrain', 'haute pour vous', 'essayez-la avant', 'Voir fiche et photos'],
+    pt: ['Início', 'de adequação', 'Imagem não disponível', 'alto para si', 'Ver ficha e fotos'],
+    de: ['Start', 'Passung', 'ca.', 'Bild nicht verfügbar', 'Gedacht für Gelände', 'hoch für dich', 'Daten und Fotos ansehen'],
+    it: ['Home', 'di compatibilità', 'circa', 'Immagine non disponibile', 'Pensata per fuoristrada', 'alta per te', 'Vedi scheda e foto'],
+  }
+  const remnants = ['de encaje', 'IMAGEN NO DISPONIBLE', 'Imagen no disponible', 'pruébala antes', 'alto para ti', 'Ver ficha y fotos', '⌂ Inicio', 'Lo básico para empezar', 'Me interesa, avísame', '¿Ves un error?', 'Enviar aviso', 'Funcionalidad en fase de prueba', 'Seguro estimado', 'Equipamiento inicial', 'Limitable para']
+  for (const [lang, texts] of Object.entries(expected)) {
+    await page.goto('/?' + new URLSearchParams({ ...base, lang }).toString())
+    await expect(page.locator('.card').first()).toBeVisible()
+    for (const text of texts) await expect(page.locator('main')).toContainText(text)
+    const all = await page.locator('main').evaluate(el => el.textContent ?? '')
+    for (const remnant of remnants) { if (lang === 'pt' && ['Enviar aviso', 'Seguro estimado'].includes(remnant)) continue; expect(all, `${lang}: queda «${remnant}»`).not.toContain(remnant) }
+    if (lang !== 'pt') expect(all).not.toContain('Pensada para')
+    if (lang !== 'pt') expect(all).not.toContain(' aprox.')
+  }
+})
+
+test('resultados en español siguen igual tras completar idiomas', async ({ page }) => {
+  const base = { license: 'B', experience: 'Empiezo ahora', height: 'Menos de 1,65 m', use: 'Campo', km: '3.000 a 8.000 km', budget: '500-40000', condition: 'Segunda mano', passenger: 'Solo', cc: '125 cc', luggage: 'No', lang: 'es' }
+  await page.goto('/?' + new URLSearchParams(base).toString())
+  await expect(page.locator('.card').first()).toBeVisible()
+  await expect(page.locator('main')).toContainText('de encaje')
+  await expect(page.locator('main')).toContainText('aprox.')
+  await expect(page.locator('main')).toContainText('Pensada para campo')
+  await expect(page.locator('main')).toContainText('Ver ficha y fotos')
+  await expect(page.locator('main')).toContainText('⌂ Inicio')
+})
+
+// Jose 2026-12-22 (capturas en italiano): también el test completo, no solo
+// resultados: paso X de 10, opciones Menos/Más de, presupuesto y Seguir.
+test('flujo completo en los 5 idiomas sin restos en español', async ({ page }) => {
+  test.setTimeout(180000)
+  const remnants = ['hasta sin límite', 'sin límite', 'Presupuesto mínimo', 'Presupuesto máximo', 'Entorno de pruebas', 'Nonrge', 'Neinrge', 'Nãorge', 'Nonrden', 'Neinrden', 'Nãorden', 'Nonus', 'testee']
+  const budget: Record<string, string[]> = {
+    en: ['From 500 € to no limit', 'Continue'],
+    fr: ['De 500 € à sans limite', 'Continuer'],
+    pt: ['Desde 500 € até sem limite', 'Seguir'],
+    de: ['Von 500 € bis ohne Grenze', 'Weiter'],
+    it: ['Da 500 € fino a senza limite', 'Continua'],
+  }
+  for (const lang of Object.keys(budget)) {
+    await page.goto(`/?lang=${lang}`)
+    await page.waitForTimeout(600)
+    const home = await page.locator('body').evaluate(el => el.textContent ?? '')
+    expect(home).toContain('Moto Guzzi Norge 1200')
+    expect(home).toContain('Husqvarna Norden 901')
+    await page.click('#start')
+    const answers = ['A', 'Más de 3 años', 'Más de 1,85 m', 'Viajes', 'Más de 15.000 km']
+    for (const answer of answers) {
+      await page.waitForTimeout(300)
+      const stepText = await page.locator('main').evaluate(el => el.textContent ?? '')
+      expect(stepText, `${lang} paso`).not.toMatch(/\bDE 10\b/)
+      if (lang !== 'pt') { expect(stepText).not.toContain('Menos de'); expect(stepText).not.toContain('Más de') }
+      await page.locator(`button[data-answer="${answer}"]`).click()
+      await page.waitForTimeout(400)
+    }
+    await page.waitForTimeout(300)
+    for (const text of budget[lang]) await expect(page.locator('main')).toContainText(text)
+    const budgetText = await page.locator('main').evaluate(el => el.textContent ?? '')
+    for (const remnant of remnants) { if (lang === 'pt' && remnant === 'sin límite') continue; expect(budgetText, `${lang}: queda «${remnant}»`).not.toContain(remnant) }
+    if (lang !== 'pt') expect(budgetText).not.toContain('Seguir')
+    await page.click('#budget-next')
+    await page.waitForTimeout(400)
+    for (const answer of ['Nueva', 'Con acompañante', 'Más de 900 cc', 'Sí']) {
+      await page.waitForTimeout(300)
+      const stepText = await page.locator('main').evaluate(el => el.textContent ?? '')
+      if (lang !== 'pt') expect(stepText).not.toContain('Más de 900 cc')
+      await page.locator(`button[data-answer="${answer}"]`).click()
+      await page.waitForTimeout(400)
+    }
+    await expect(page.locator('.card').first()).toBeVisible()
+    await page.waitForTimeout(600)
+    const results = await page.locator('body').evaluate(el => el.textContent ?? '')
+    for (const remnant of remnants) { if (lang === 'pt' && remnant === 'sin límite') continue; expect(results, `${lang} resultados: queda «${remnant}»`).not.toContain(remnant) }
+  }
+})
