@@ -1215,3 +1215,20 @@ html[data-theme="light"] main:has(> .progress) h1 { border: none !important; out
     white-space: nowrap;
   }
 }
+
+/* Corrección CI: centros de logo/marca y chips uniformes en una línea. */
+@media (max-width: 760px) {
+  .hero-content { align-items: center; }
+  .hero .logo, .hero-brand { align-self: center; }
+  .hero-chips { align-items: stretch; }
+  .hero-chips li {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    height: 38px;
+    min-height: 38px;
+    padding-block: 2px;
+    line-height: 1.1;
+  }
+}
