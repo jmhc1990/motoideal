@@ -1168,3 +1168,9 @@ html[data-theme="light"] main:has(> .progress) .option { background: #fff !impor
 }
 /* Preguntas día (móvil y PC): título sin borde ni recuadro */
 html[data-theme="light"] main:has(> .progress) h1 { border: none !important; outline: none !important; box-shadow: none !important; }
+
+/* Móvil: logo centrado, un poco más arriba (logo y marca juntos, sin mover el resto). */
+@media (max-width: 760px) {
+  .hero .logo,
+  .hero .hero-brand { transform: translateY(-8px); }
+}
