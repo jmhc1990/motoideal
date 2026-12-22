@@ -1154,3 +1154,11 @@ html[data-theme="light"] main:has(> .progress) .ghost { color: #334155 !importan
   .hero h1 { margin-top: 152px; }
   .hero::after { background: linear-gradient(180deg, transparent 0, transparent 31%, rgba(11,18,32,.55) 49%, #0b1220 65%); }
 }
+
+/* Corrección: la foto es .hero::after; mismos márgenes y encuadre, solo menos alto */
+@media (max-width: 760px) {
+  .hero::after { height: 170px; background: linear-gradient(180deg, rgba(7,13,26,0) 55%, rgba(7,13,26,.82) 88%, #070d1a 100%), url('/hero.webp') 82% 0%/195% auto no-repeat; }
+}
+/* Preguntas en modo día (móvil y PC): sin recuadro blanco tras el título, texto oscuro sobre el fondo claro */
+html[data-theme="light"] main:has(> .progress) h1 { background: transparent !important; border: 0; box-shadow: none; color: #102033; }
+html[data-theme="light"] main:has(> .progress) .option { background: #fff !important; color: #102033; border-color: #c3cede; }
