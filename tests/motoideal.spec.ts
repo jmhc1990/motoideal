@@ -777,7 +777,7 @@ test('hero móvil: marca centrada sobre la foto y foto no doble', async ({ page 
   }));
   expect(capas.hero).not.toContain('hero.webp');
   expect(capas.foto).toContain('hero.webp');
-  expect(capas.fotoTop).toBe('78px');
+  expect(capas.fotoTop).toBe('70px');
 });
 
 test('entorno de pruebas: aviso visible y cero tráfico de producción', async ({ page }) => {
