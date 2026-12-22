@@ -390,7 +390,7 @@ body::before {
 }
 .home-btn { top: 8px; left: 10px; min-height: 36px; }
 .lang-picker { top: 8px; right: 10px; z-index: 60; }
-.lang-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; white-space: nowrap; min-height: 36px; } .lang-code { font-size: 0.85rem; font-weight: 800; letter-spacing: 0.04em; line-height: 1; } .lang-option .lang-code { margin-right: 0.35rem; }
+.lang-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; white-space: nowrap; min-height: 36px; } .lang-code { font-size: 0.85rem; font-weight: 800; letter-spacing: 0.04em; line-height: 1; } .lang-menu .lang-code, .lang-option .lang-code { margin-right: 0.35rem; }
 main { padding-top: 72px; }
 .kit, .compare, .result-actions, .cards { scroll-margin-top: 64px; }
 @media (max-width: 640px) {
