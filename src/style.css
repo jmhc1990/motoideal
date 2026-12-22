@@ -1243,3 +1243,33 @@ html[data-theme="light"] main:has(> .progress) h1 { border: none !important; out
   }
   .hero h1 { margin-top: calc(47.578vw + 8px); }
 }
+
+/* ===== Contrastes AA claro/oscuro, móvil y PC (2026-12-23) ===== */
+@media (min-width: 641px) {
+  main:has(> .progress) .back { background: #fff; color: #04121f; border: 1px solid #cbd5e1; }
+  main:has(> .progress) .back:hover { background: #fff7ed; border-color: #c2410c; color: #04121f; }
+  main:has(> .progress) .budget-slider label, main:has(> .progress) .budget-value { color: #04121f; }
+  main:has(> .progress) .budget-manual input { background: #fff; color: #04121f; border-color: #94a3b8; }
+  main:has(> .progress) .bar { background: #e2e8f0; }
+  main:has(> .progress) p, main:has(> .progress) .note { color: #334155; }
+  main:has(> .progress) button:focus-visible, main:has(> .progress) input:focus-visible, main:has(> .progress) select:focus-visible, main:has(> .progress) a:focus-visible { outline-color: #c2410c; }
+}
+@media (min-width: 900px) {
+  html[data-theme="dark"] .compare-table td { color: #04121f; }
+  html[data-theme="dark"] .compare-table tbody th { color: #334155; }
+  html[data-theme="dark"] .compare-table td.best { background: rgba(249,115,22,.14); color: #9a3412; }
+  html[data-theme="dark"] .compare-table .compare-delta { color: #475569; }
+  html[data-theme="dark"] .compare-table td.best .compare-delta { color: #9a3412; }
+  html[data-theme="dark"] .compare-table .compare-sub { color: #9a3412; }
+  html[data-theme="dark"] .compare-table .compare-group th { background: rgba(249,115,22,.14) !important; color: #9a3412 !important; }
+  .compare-table tr.leader .rank-chip { color: #211005; }
+}
+.card .rank { color: #211005; }
+html[data-theme="dark"] .report summary { color: #fdba74; }
+html[data-theme="dark"] .report-message span, html[data-theme="dark"] .report-anon { color: #b8cfe3; }
+html[data-theme="dark"] .report-message textarea { background: rgba(3,18,31,.78); color: #f4f9ff; border-color: rgba(186,220,255,.35); }
+html[data-theme="dark"] .report-status { color: #86efac; }
+.sil-black-label, .sil-black .sil-black-label { color: #475569 !important; }
+.photo-credit summary { background: rgba(15,23,42,.78); }
+.photo-credit a { color: #fff; }
+html[data-theme="light"] button:focus-visible, html[data-theme="light"] input:focus-visible, html[data-theme="light"] select:focus-visible, html[data-theme="light"] a:focus-visible { outline-color: #c2410c; }
