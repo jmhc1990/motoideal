@@ -1174,3 +1174,62 @@ html[data-theme="light"] main:has(> .progress) h1 { border: none !important; out
   .hero .logo,
   .hero .hero-brand { transform: translateY(-8px); }
 }
+
+/* Jose 2026-12-22: portada móvil compacta y alineada.
+   Título proporcionado con el mismo margen lateral que el texto,
+   logo y marca centrados como conjunto, foto sin pisar y datos
+   (1 min, modelos y marcas) visibles en la primera pantalla. */
+@media (max-width: 760px) {
+  .hero-content {
+    grid-template-columns: 1fr auto auto 1fr;
+    column-gap: 10px;
+    row-gap: 12px;
+    padding: 14px 20px 28px;
+  }
+  .hero .logo { grid-column: 2; width: 48px; height: 48px; transform: none; }
+  .hero-brand { grid-column: 3; font-size: clamp(1.75rem, 7.5vw, 2rem); transform: none; }
+  .hero::after { top: 70px; height: 132px; }
+  .hero h1, .hero-title {
+    grid-column: 1 / -1;
+    width: 100%;
+    margin: 88px 0 0;
+    font-size: clamp(2rem, 9vw, 2.35rem);
+    line-height: 1.05;
+    text-align: left;
+  }
+  .hero-lead { width: 100%; margin: 0; font-size: .98rem; line-height: 1.45; text-align: left; }
+  .hero-start { width: 100%; min-height: 54px; margin: 0; }
+  .hero-chips {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 8px;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+  .hero-chips li {
+    flex: 1 1 0;
+    min-height: 42px;
+    padding: 6px 8px;
+    font-size: .82rem;
+    white-space: nowrap;
+  }
+}
+
+/* Corrección CI: centros de logo/marca y chips uniformes en una línea. */
+@media (max-width: 760px) {
+  .hero-content { align-items: center; }
+  .hero .logo, .hero-brand { align-self: center; }
+  .hero-chips { align-items: stretch; }
+  .hero-chips li {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    height: 38px;
+    min-height: 38px;
+    padding-block: 2px;
+    line-height: 1.1;
+  }
+}
+@media (max-width: 760px) { .hero .logo, .hero .hero-brand { transform: none; } }
