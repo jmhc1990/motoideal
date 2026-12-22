@@ -1166,3 +1166,5 @@ html[data-theme="light"] main:has(> .progress) .option { background: #fff !impor
 @media (max-width: 760px) {
   .hero::after { background-image: url("https://motoideal.es/hero.webp"); background-size: cover; background-position: 82% 18%; background-repeat: no-repeat; }
 }
+/* Preguntas día (móvil y PC): título sin borde ni recuadro */
+html[data-theme="light"] main:has(> .progress) h1 { border: none !important; outline: none !important; box-shadow: none !important; }
