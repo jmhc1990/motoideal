@@ -31,6 +31,7 @@ const OPTION_HINTS: Record<string, Record<string, string>> = {
   passenger: { Solo: 'La moto es para ti.', 'Con acompañante': 'Importan asiento y comodidad.' },
   cc: { '125 cc': 'Ligera, económica y fácil de llevar.', '300 a 500 cc': 'Equilibrio para empezar y viajar.', '600 a 900 cc': 'Potencia de sobra para todo.', 'Más de 900 cc': 'Máxima potencia y presencia.', 'Me da igual': 'Que encaje con tu carnet y uso.' },
   luggage: { 'Sí': 'Maletas o baúl para cargar.', 'No': 'Con mochila vas sobrado.' },
+  gear: { 'Scooter automática': 'Sin marchas, hueco bajo el asiento.', 'Moto de marchas': 'Cambio manual y tacto de moto.', 'Me da igual': 'Que gane la que mejor encaje.' },
 }
 let step = 0
 let brandFilter = 'Todas'
@@ -84,7 +85,10 @@ function warnings(b: Bike): string[] {
 const homeBtn = '<button type="button" class="home-btn" data-go-home aria-label="Volver a la página principal">⌂ Inicio</button>'
 function bindHome() { app.querySelectorAll<HTMLButtonElement>('[data-go-home]').forEach(btn => btn.onclick = () => { location.href = location.pathname }) }
 function showQuestion() {
-  const q = questions[step]
+  // Jose 2026-12-22: solo en Ciudad, el paso 10 pregunta scooter o marchas en vez de maletas; el resto de usos no cambia.
+  const q = questions[step].id === 'luggage' && answers.use === 'Ciudad'
+    ? { id: 'gear', title: '¿Scooter automática o moto de marchas?', options: ['Scooter automática', 'Moto de marchas', 'Me da igual'] }
+    : questions[step]
   app.innerHTML = `<main>${homeBtn}
     <p class="progress">Paso ${step + 1} de ${questions.length}</p>
     <div class="bar" role="progressbar" aria-valuenow="${step + 1}" aria-valuemax="${questions.length}"><span style="width:${((step + 1) / questions.length) * 100}%"></span></div>
@@ -129,6 +133,7 @@ function showQuestion() {
     btn.setAttribute('aria-pressed', 'true')
     answers[q.id] = btn.dataset.answer!
     if (q.id === 'license') delete answers.cc
+    if (q.id === 'use') { delete answers.gear; delete answers.luggage }
     window.setTimeout(() => { step++; step < questions.length ? showQuestion() : showResult() }, 220)
   }))
 }
@@ -181,6 +186,7 @@ function scored(secondHand: boolean) {
   return bikes
     .filter(b => secondHand || !b.secondHandOnly)
     .filter(b => families[answers.use].includes(b.family))
+    .filter(b => answers.use !== 'Ciudad' || !answers.gear || answers.gear === 'Me da igual' || (answers.gear === 'Scooter automática' ? b.family === 'Scooter' : b.family !== 'Scooter'))
     .filter(b => brandFilter === 'Todas' || b.name.startsWith(brandFilter))
     .filter(b => styleFilter === 'Todos' || styleOf(b) === styleFilter)
     .filter(b => {
@@ -493,6 +499,13 @@ Object.assign(I18N, {
   'Con mochila vas sobrado.': ['A backpack is plenty.', 'Un sac à dos suffit largement.', 'Com mochila chega e sobra.', 'Mit Rucksack reicht es locker.', 'Con lo zaino basta e avanza.'],
 })
 
+Object.assign(I18N, {
+  '¿Scooter automática o moto de marchas?': ['Automatic scooter or geared motorbike?', 'Scooter automatique ou moto à vitesses ?', 'Scooter automática ou moto com mudanças?', 'Automatikroller oder Motorrad mit Schaltung?', 'Scooter automatico o moto con le marce?'],
+  'Scooter automática': ['Automatic scooter', 'Scooter automatique', 'Scooter automática', 'Automatikroller', 'Scooter automatico'],
+  'Moto de marchas': ['Geared motorbike', 'Moto à vitesses', 'Moto com mudanças', 'Motorrad mit Schaltung', 'Moto con le marce'],
+  'Sin marchas, hueco bajo el asiento.': ['No gears, storage under the seat.', 'Sans vitesses, coffre sous la selle.', 'Sem mudanças, arrumação debaixo do assento.', 'Keine Schaltung, Stauraum unter dem Sitz.', 'Senza marce, vano sotto la sella.'],
+  'Cambio manual y tacto de moto.': ['Manual gears and a real bike feel.', 'Boîte manuelle et vrai feeling moto.', 'Caixa manual e sensação de moto.', 'Manuelle Schaltung und echtes Motorradgefühl.', 'Cambio manuale e vero feeling da moto.'],
+})
 function translateText(text: string, lang: string) { if (lang === 'es') return text; const index = ['en', 'fr', 'pt', 'de', 'it'].indexOf(lang); let out = text; Object.keys(I18N).sort((a, b) => b.length - a.length).forEach(key => { out = out.split(key).join(I18N[key][index]) }); if (lang === 'en') { out = out.replace(/(\d+),(\d) l\/100 km/g, (_m, a, b) => `${Math.round(235.214 / Number(`${a}.${b}`))} mpg`); out = out.replace(/(\d+) cm/g, (_m, cm) => `${(Number(cm) / 2.54).toFixed(1)} in`); out = out.replace(/(\d[\d.]*) km/g, (_m, km) => `${Math.round(Number(String(km).replaceAll('.', '')) * 0.621371)} mi`) } return out }
 function currentLang() { const fromUrl = new URLSearchParams(location.search).get('lang'); if (fromUrl && LANGS[fromUrl]) return fromUrl; const saved = localStorage.getItem('motoideal-lang'); if (saved && LANGS[saved]) return saved; return 'es'; } function initLanguage() { const lang = currentLang(); localStorage.setItem('motoideal-lang', lang); document.documentElement.lang = lang; document.title = LANGS[lang].title; const setMeta = (selector: string, value: string) => { const meta = document.querySelector<HTMLMetaElement>(selector); if (meta) meta.content = value }; setMeta('meta[name="description"]', LANGS[lang].description); setMeta('meta[property="og:title"]', LANGS[lang].title); setMeta('meta[property="og:description"]', LANGS[lang].description); if (!document.querySelector('.lang-picker')) { const picker = document.createElement('div'); picker.className = 'lang-picker'; picker.innerHTML = `<button type="button" class="lang-toggle" aria-label="Idioma" aria-expanded="false">${LANGS[lang].flag}<span class="lang-code" aria-hidden="true">${lang.toUpperCase()}</span></button><div class="lang-menu" hidden>${Object.entries(LANGS).map(([code, item]) => `<button type="button" data-lang-choice="${code}">${item.flag} <span class="lang-code" aria-hidden="true">${code.toUpperCase()}</span> ${item.label}</button>`).join('')}</div>`; document.body.appendChild(picker); const toggle = picker.querySelector<HTMLButtonElement>('.lang-toggle')!; const menu = picker.querySelector<HTMLElement>('.lang-menu')!; toggle.onclick = () => { menu.hidden = !menu.hidden; toggle.setAttribute('aria-expanded', String(!menu.hidden)) }; picker.querySelectorAll<HTMLButtonElement>('[data-lang-choice]').forEach(btn => btn.onclick = () => { const chosen = btn.dataset.langChoice!; localStorage.setItem('motoideal-lang', chosen); location.href = `${location.pathname}?lang=${chosen}` }) } if (lang === 'es') return; let translating = false; const translateNode = (root: Node) => { const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); const nodes: Text[] = []; while (walker.nextNode()) nodes.push(walker.currentNode as Text); nodes.forEach(node => { if (node.parentElement?.closest('.lang-picker')) return; const next = translateText(node.textContent ?? '', lang); if (next !== node.textContent) node.textContent = next }); if (root instanceof Element) root.querySelectorAll('[placeholder], [aria-label], [title]').forEach(el => { if (el.closest('.lang-picker')) return; ['placeholder', 'aria-label', 'title'].forEach(attr => { const value = el.getAttribute(attr); if (value) el.setAttribute(attr, translateText(value, lang)) }) }) }; let observer: MutationObserver; const run = () => { if (translating) return; translating = true; observer?.disconnect(); translateNode(document.body); translating = false; observer?.observe(document.body, { childList: true, subtree: true }) }; observer = new MutationObserver(() => { window.setTimeout(run, 50) }); run() }
 function bikeOptions() { return bikes.map(b => `<option value="${b.name}">${b.name}</option>`).join('') }
@@ -517,8 +530,10 @@ initEnvironmentBadge()
 initTheme()
 initLanguage()
 const params = new URLSearchParams(location.search)
-if (questions.every(q => params.get(q.id))) {
-  questions.forEach(q => (answers[q.id] = params.get(q.id)!))
+const sharedCity = params.get('use') === 'Ciudad'
+if (questions.every(q => params.get(q.id) || (sharedCity && q.id === 'luggage' && params.get('gear')))) {
+  questions.forEach(q => { const value = params.get(q.id); if (value) answers[q.id] = value })
+  if (sharedCity && params.get('gear')) { answers.gear = params.get('gear')!; delete answers.luggage }
   showResult()
 } else {
   const modelCount = String(bikes.length).replace(/\B(?=(\d{3})+(?!\d))/g, currentLang() === 'en' ? ',' : '.')
