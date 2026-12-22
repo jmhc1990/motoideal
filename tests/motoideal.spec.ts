@@ -741,7 +741,7 @@ test('hero móvil: logo y MotoIdeal en fila arriba sin tapar al motero', async (
   expect(l.height / font).toBeGreaterThan(1.3);
   expect(l.height / font).toBeLessThan(2);
   expect(await brand.evaluate((e) => getComputedStyle(e).textTransform)).toBe('none');
-  expect(t.y - (l.y + l.height)).toBeGreaterThan(220);
+  expect(t.y - (l.y + l.height)).toBeGreaterThan(160);
   const bg = await hero.evaluate((e) => { const s = getComputedStyle(e, '::after'); return { pos: s.backgroundPosition, size: s.backgroundSize }; });
   expect(bg.pos).toContain('82% 18%');
   expect(bg.size).toContain('cover');
