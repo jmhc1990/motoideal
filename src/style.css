@@ -1162,3 +1162,7 @@ html[data-theme="light"] main:has(> .progress) .ghost { color: #334155 !importan
 /* Preguntas en modo día (móvil y PC): sin recuadro blanco tras el título, texto oscuro sobre el fondo claro */
 html[data-theme="light"] main:has(> .progress) h1 { background: transparent !important; border: 0; box-shadow: none; color: #102033; }
 html[data-theme="light"] main:has(> .progress) .option { background: #fff !important; color: #102033; border-color: #c3cede; }
+/* Encuadre intacto: cover y 82% 18% como antes, solo cambia el alto */
+@media (max-width: 760px) {
+  .hero::after { background-image: url("https://motoideal.es/hero.webp"); background-size: cover; background-position: 82% 18%; background-repeat: no-repeat; }
+}
