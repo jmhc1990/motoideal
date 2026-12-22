@@ -1232,3 +1232,4 @@ html[data-theme="light"] main:has(> .progress) h1 { border: none !important; out
     line-height: 1.1;
   }
 }
+@media (max-width: 760px) { .hero .logo, .hero .hero-brand { transform: none; } }
