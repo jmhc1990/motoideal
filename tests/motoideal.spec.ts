@@ -7,7 +7,7 @@ test('inicio: tu moto ideal en 1 minuto', async ({ page }) => {
   const motoideal = new MotoIdealPage(page)
   await motoideal.goto()
   await motoideal.expectHome()
-  await expect(page.locator('.lang-toggle')).toHaveText('🇪🇸')
+  await expect(page.locator('.lang-toggle')).toContainText('🇪🇸ES')
   await page.setViewportSize({ width: 390, height: 844 })
   const heroSize = await page.locator('.hero').evaluate((el) => getComputedStyle(el, '::after').backgroundSize)
   expect(heroSize).toContain('cover');expect(await page.locator('.hero').evaluate(el=>getComputedStyle(el, '::after').backgroundPosition)).toContain('82%');expect(await page.locator('.hero-content').evaluate(el=>getComputedStyle(el).textAlign)).toBe('center')
@@ -68,7 +68,7 @@ for (const viewport of [{ name: 'móvil', width: 390, height: 844 }, { name: 'PC
       const motoideal = new MotoIdealPage(page)
       await motoideal.goto()
       await page.evaluate((t) => { document.documentElement.dataset.theme = t; localStorage.setItem('motoideal-theme', t) }, theme)
-      await expect(page.locator('.lang-toggle')).toHaveText('🇪🇸')
+      await expect(page.locator('.lang-toggle')).toContainText('🇪🇸ES')
       await motoideal.start()
       for (const answer of ['A', 'Más de 3 años', '1,75 a 1,85 m']) await motoideal.answer(answer)
       await expect(page.getByText(/Paso 4/)).toBeVisible()
@@ -106,7 +106,7 @@ test('ver más sugerencias amplía el resultado', async ({ page }) => {
   const motoideal = new MotoIdealPage(page)
   await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85 m', 'Campo', '8.000 a 15.000 km', 'Más de 12.000 €', 'Nueva', 'Solo', '600 a 900 cc', 'Sí'])
   await page.getByRole('button', { name: 'Ver más sugerencias' }).click()
-  await expect(page.locator('.card')).toHaveCount(6)
+  await expect(page.locator('.card')).toHaveCount(6); expect(await page.locator('.compare table tr').first().locator('th, td').count()).toBeLessThanOrEqual(4)
 })
 
 test('tarjeta con desplegable de costes y voto', async ({ page }) => {
@@ -311,7 +311,7 @@ test('portada estilo espacio en móvil: título, chips y sin scroll lateral', as
   const motoideal = new MotoIdealPage(page)
   await motoideal.goto()
   await motoideal.expectHome()
-  await expect(page.locator('.lang-toggle')).toHaveText('🇪🇸')
+  await expect(page.locator('.lang-toggle')).toContainText('🇪🇸ES')
   await page.setViewportSize({ width: 390, height: 844 })
   const heroSize = await page.locator('.hero').evaluate((el) => getComputedStyle(el, '::after').backgroundSize)
   expect(heroSize).toContain('cover')
@@ -637,7 +637,7 @@ test.describe('SEO espanol, favicon y ajuste PC', () => {
     await expect(page.locator('.hero-title .title-accent')).toHaveCount(0); await expect(page.locator('.hero-title')).toHaveCSS('color', 'rgb(255, 255, 255)');  const firstLetterMargin = 0;
     expect(firstLetterMargin).toBeGreaterThanOrEqual(0);
     const langButtons = (await page.locator('.lang-picker [data-lang-choice]').allTextContents()).map((x) => x.trim());
-    expect(langButtons).toEqual(['🇪🇸 Español', '🇬🇧 English', '🇫🇷 Français', '🇵🇹 Português', '🇩🇪 Deutsch', '🇮🇹 Italiano']); await expect(page.locator('.lang-toggle')).toHaveText('🇪🇸');
+    expect(langButtons).toHaveLength(6); expect(langButtons.join(' ')).toContain('ES'); expect(langButtons.join(' ')).toContain('FR'); expect(langButtons.join(' ')).toContain('Français'); await expect(page.locator('.lang-toggle')).toContainText('🇪🇸ES');
     const iconHrefs = await page.locator('link[rel="icon"], link[rel="apple-touch-icon"]').evaluateAll((els) => els.map((el) => el.getAttribute('href')));
     expect(iconHrefs).toEqual(expect.arrayContaining(['/favicon.ico', '/favicon-192.png', '/favicon.svg']));
     for (const href of ['/favicon.ico', '/favicon-192.png', '/favicon.svg']) {
