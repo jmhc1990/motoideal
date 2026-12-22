@@ -37,6 +37,9 @@ let step = 0
 let brandFilter = 'Todas'
 let styleFilter = 'Todos'
 const STYLES = ['Todos', 'Scooter', 'Naked', 'Trail', 'Deportiva', 'Custom', 'Touring', 'Enduro', 'Clásica']
+// Marcas con nombre compuesto: sin esto el filtro enseñaba «Royal», «Moto» o «QJ» a secas.
+const MULTIWORD_BRANDS = ['Royal Enfield', 'Harley-Davidson', 'Moto Guzzi', 'QJ Motor', 'MV Agusta']
+function brandOf(name: string): string { return MULTIWORD_BRANDS.find(brand => name.startsWith(brand)) ?? name.split(' ')[0] }
 function styleOf(b: Bike): string {
   const t = b.type.toLowerCase()
   if (t.includes('scooter')) return 'Scooter'
@@ -156,7 +159,7 @@ function photoHtml(b: Bike) {
   return `<div class="photo has-photo bg-${photo.bg ?? 'noche'}" data-model="${b.name}"><img src="${photo.file}" alt="${b.name}" loading="lazy" />
     <details class="photo-credit"><summary aria-label="Crédito de la foto" title="Crédito de la foto">•</summary><a  href="${photo.sourceUrl}" target="_blank" rel="noopener noreferrer">Foto: ${photo.author} · ${photo.license}</a></details></div>`
 }
-function dealerLink(name: string) { const brand = name.split(' ')[0]; const q = encodeURIComponent(`concesionario oficial ${brand} España`); return `<div class="links"><a data-event="dealer" data-model="${name}" href="https://www.google.com/search?q=${q}" target="_blank" rel="noreferrer">Concesionario oficial ${brand}</a></div>` }
+function dealerLink(name: string) { const brand = brandOf(name); const q = encodeURIComponent(`concesionario oficial ${brand} España`); return `<div class="links"><a data-event="dealer" data-model="${name}" href="https://www.google.com/search?q=${q}" target="_blank" rel="noreferrer">Concesionario oficial ${brand}</a></div>` }
 function usedLinks(name: string) {
   const q = encodeURIComponent(name); /* MotoOcasión indexa los modelos con espacios (CB 500 X, Z 650): sin ellos, buscar=CB500X no devuelve resultados. */ const motoOcasionQ = encodeURIComponent(name.replace(/([A-Za-z])(\d{2,})/g, '$1 $2').replace(/(\d{2,})([A-Za-z])/g, '$1 $2'));
   return `<div class="links">
@@ -167,13 +170,22 @@ function usedLinks(name: string) {
     <a data-event="used-milanuncios" data-model="${name}" target="_blank" rel="noopener" href="https://www.milanuncios.com/motos-de-segunda-mano/?q=${q}">Milanuncios</a>
   </div>`
 }
-// Bonus de popularidad: modelos entre los más vendidos en España (orientativo, revisar cada año con datos ANESDOR)
-const brandPriority: Record<string, number> = { Honda: 4, Yamaha: 4, BMW: 4, Kawasaki: 4, Suzuki: 4, KTM: 4, Triumph: 4, Ducati: 4, Aprilia: 4, 'Royal Enfield': 4, Voge: 6, Kove: 5, Zontes: 6, CFMoto: 6, ZXMoto: 5, QJMotor: 6, Macbor: 4, Rieju: 4 };
-const brandBonus = (name: string) => Object.entries(brandPriority).find(([brand]) => name.startsWith(brand))?.[1] ?? 0;
+// Prioridad de marcas (Jose, 2026-12-22): las de su lista van antes que el resto,
+// en dos niveles y con bonus pequeño a propósito: desempatan entre motos que encajan
+// parecido, pero nunca ganan a carnet, presupuesto, cilindrada pedida o altura.
+// Nivel 1, las que más venden y mejor red en España. Nivel 2, marcas importantes y
+// emergentes que están superándose. Fuera de la lista: 0, sin penalizar.
+const brandPriority: Record<string, number> = {
+  Honda: 4, Yamaha: 4, BMW: 4, Kawasaki: 4, Suzuki: 4,
+  KTM: 3, Triumph: 3, Ducati: 3, Aprilia: 3, 'Royal Enfield': 3, 'Harley-Davidson': 3, Indian: 3,
+  Benelli: 3, Kymco: 3, SYM: 3, Piaggio: 3, Vespa: 3, Macbor: 3, Rieju: 3, 'Moto Guzzi': 3, Husqvarna: 3,
+  Voge: 3, Kove: 3, Zontes: 3, CFMoto: 3, 'QJ Motor': 3,
+};
+const brandBonus = (name: string) => brandPriority[brandOf(name)] ?? 0;
 const popularBonus: Record<string, number> = {
   // Jose: priorizar la Rieju 307 frente a la Voge 300 Rally, similar.
   'Rieju Aventura Rally 307': 8,
-  'Voge 900DSX': 8, 'Voge 525DSX': 7, 'Zontes 368G': 7, 'CFMoto 450MT': 8, 'QJMotor SRT 700': 7, 'Kove 800X': 6, 'ZXMoto 500F': 6, 'Honda PCX 125': 8, 'Honda SH125i': 8, 'Yamaha NMAX 125': 7, 'Honda Forza 125': 7,
+  'Voge 900DSX': 8, 'Voge 525DSX': 7, 'Zontes 368G': 7, 'CFMoto 450MT': 8, 'QJ Motor SRT 700': 7, 'Kove 800X': 6, 'Honda PCX 125': 8, 'Honda SH125i': 8, 'Yamaha NMAX 125': 7, 'Honda Forza 125': 7,
   'Yamaha XMAX 300': 7, 'Honda ADV 350': 6, 'Honda Forza 350': 6, 'Yamaha TMAX 560': 6,
   'Honda X-ADV 750': 7, 'Yamaha MT-07': 8, 'Kawasaki Z650': 7, 'Honda NC750X': 6,
   'Yamaha Ténéré 700': 7, 'BMW R 1300 GS': 7, 'Honda CRF1100L Africa Twin': 6,
@@ -197,19 +209,19 @@ function scored(secondHand: boolean) {
     .filter(b => priceOf(b) >= budgetMin && (budgetMax >= 40000 || priceOf(b) <= budgetMax))
     .map(b => {
       let score = (answers.use === 'Mixto' ? (b.use.ciudad * 0.4 + b.use.viaje * 0.4 + b.use.campo * 0.2) : b.use[useKey[answers.use]]) * 6
-      if (answers.experience === 'Empiezo ahora') score += b.power <= 35 ? 25 : b.power <= 47 ? 10 : -25
-      if (answers.experience === '1 a 3 años') score += b.power <= 75 ? 20 : 5
+      if (answers.experience === 'Empiezo ahora') score += b.power <= 35 ? 25 : b.power <= 47 ? 10 : -45
+      if (answers.experience === '1 a 3 años') score += b.power <= 75 ? 20 : b.power <= 100 ? 5 : -12
       if (answers.experience === 'Más de 3 años') score += b.power >= 70 ? 20 : 10
       const seatLimit = maxSeat[answers.height] + (answers.use === 'Campo' ? 4 : 0)
       score += b.seatCm <= seatLimit - 4 ? 15 : b.seatCm <= seatLimit ? 10 : b.seatCm <= seatLimit+ 3 ?-12 : -30
       if (answers.passenger === 'Con acompañante') score += ['Trail', 'Custom'].includes(b.family) ? 12 : b.family === 'Scooter' ? 4 : -16
-      if (answers.cc === '125 cc') score += b.cc <= 125 ? 15 : -10
-      if (answers.cc === '300 a 500 cc') score += b.cc >= 250 && b.cc <= 550 ? 15 : -10
-      if (answers.cc?.startsWith('600 a 900 cc')) score += b.cc >= 550 && b.cc <= 950 ? 15 : -10
-      if (answers.cc === 'Más de 900 cc') score += b.cc > 900 ? 15 : -10
-      score += (popularBonus[b.name] ?? 0) + brandBonus(b.name) / 2
+      if (answers.cc === '125 cc') score += b.cc <= 125 ? 15 : -40
+      if (answers.cc === '300 a 500 cc') score += b.cc >= 250 && b.cc <= 550 ? 15 : -40
+      if (answers.cc?.startsWith('600 a 900 cc')) score += b.cc >= 550 && b.cc <= 950 ? 15 : -40
+      if (answers.cc === 'Más de 900 cc') score += b.cc > 900 ? 15 : -40
+      score += Math.min(10, (popularBonus[b.name] ?? 0) + brandBonus(b.name))
       if ((answers.use === 'Campo' || answers.use === 'Mixto') && b.family === 'Trail') score += b.weightKg <= 160 ? 8 : b.weightKg <= 185 ? 4 : b.weightKg >= 230 ? -6 : 0
-      if (answers.luggage === 'Sí') score += ['Trail', 'Custom', 'Scooter'].includes(b.family) ? 8 : -14; if (answers.experience === 'Empiezo ahora') score += b.weightKg <= 180 ? 6 : b.weightKg > 215 ? -16 : b.weightKg > 200 ? -9 : 0; if (answers.experience === '1 a 3 años' && b.weightKg > 235) score -= 8; if (answers.passenger === 'Con acompañante' && (answers.use === 'Viajes' || answers.km === 'Más de 15.000 km') && b.power < 35) score -= 14; if (answers.luggage === 'Sí' && answers.use === 'Viajes' && b.power < 25) score -= 10; if (answers.km === 'Más de 15.000 km') score += b.use.viaje >= 8 ? 8 : b.use.viaje <= 5 ? -10 : 0; if (answers.km === '8.000 a 15.000 km') score += b.use.viaje >= 7 ? 4 : b.use.viaje <= 4 ? -6 : 0; if (answers.km === 'Menos de 3.000 km' && answers.use === 'Ciudad') score += b.weightKg <= 160 ? 5 : b.weightKg > 210 ? -6 : 0; if (budgetMax < 40000) score += Math.round(6 * (1 - (priceOf(b) - budgetMin) / Math.max(1, budgetMax - budgetMin)));
+      if (answers.luggage === 'Sí') score += ['Trail', 'Custom', 'Scooter'].includes(b.family) ? 8 : -14; if (answers.experience === 'Empiezo ahora') score += b.weightKg <= 180 ? 6 : b.weightKg > 215 ? -16 : b.weightKg > 200 ? -9 : 0; if (answers.experience === '1 a 3 años' && b.weightKg > 235) score -= 8; if (answers.passenger === 'Con acompañante' && (answers.use === 'Viajes' || answers.km === 'Más de 15.000 km') && b.power < 35) score -= 14; if (answers.luggage === 'Sí' && answers.use === 'Viajes' && b.power < 25) score -= 10; const kmUseScore = answers.use === 'Ciudad' ? b.use.ciudad : answers.use === 'Campo' ? b.use.campo : b.use.viaje; if (answers.km === 'Más de 15.000 km') score += kmUseScore >= 8 ? 8 : kmUseScore <= 5 ? -10 : 0; if (answers.km === '8.000 a 15.000 km') score += kmUseScore >= 7 ? 4 : kmUseScore <= 4 ? -6 : 0; if (answers.km === 'Menos de 3.000 km' && answers.use === 'Ciudad') score += b.weightKg <= 160 ? 5 : b.weightKg > 210 ? -6 : 0; if (budgetMax < 40000) score += Math.round(3 * (1 - (priceOf(b) - budgetMin) / Math.max(1, budgetMax - budgetMin)));
       return { bike: b, price: priceOf(b), score: Math.min(98, Math.max(0, Math.round(score))), raw: score }
     })
     .sort(rankCompare)
@@ -365,7 +377,7 @@ function showResult(secondHand = answers.condition === 'Segunda mano', limit = 3
   const all = scored(secondHand)
   const top = all.filter((r, i) => i === 0 || styleFilter !== 'Todos' || brandFilter !== 'Todas' || r.score >= Math.max(50, all[0].score - 22)).slice(0, limit)
   localStorage.setItem('motoideal-result', JSON.stringify({ answers, secondHand, limit, budgetMin, budgetMax, top: top.map(x => x.bike.name), savedAt: Date.now() }))
-  const brands = ['Todas', ...new Set(bikes.map(b => b.name.split(' ')[0]))].sort()
+  const brands = ['Todas', ...new Set(bikes.map(b => brandOf(b.name)))].sort((a, b) => a === 'Todas' ? -1 : b === 'Todas' ? 1 : a.localeCompare(b, 'es'))
   if (styleFilter !== 'Todos' && all.length === 0) {
     app.innerHTML = `<main>${homeBtn}
       <h1>Sin resultados${secondHand ? ' de segunda mano' : ''}</h1>
@@ -537,7 +549,7 @@ if (questions.every(q => params.get(q.id) || (sharedCity && q.id === 'luggage' &
   showResult()
 } else {
   const modelCount = String(bikes.length).replace(/\B(?=(\d{3})+(?!\d))/g, currentLang() === 'en' ? ',' : '.')
-  const brandCount = new Set(bikes.map(b => b.name.split(' ')[0])).size
+  const brandCount = new Set(bikes.map(b => brandOf(b.name))).size
   app.innerHTML = `<main class="home">
     <section class="hero">
       <div class="hero-content">
