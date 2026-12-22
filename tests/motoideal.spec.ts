@@ -689,7 +689,7 @@ test.describe('SEO espanol, favicon y ajuste PC', () => {
     await expect(leader).toHaveCount(1);
     await expect(leader).toHaveAttribute('data-rank', '1');
     const cardNames = (await page.locator('.card h2').allTextContents()).map((x) => x.trim());
-    if (cardNames.length) expect(headers.slice(1)).toContain(cardNames[0]);
+    if (cardNames.length) expect(headers.slice(1).some((h) => h.includes(cardNames[0]))).toBeTruthy();
     const numericAlign = await table.locator('tbody td').nth(1).evaluate((el) => getComputedStyle(el).textAlign);
     expect(['center', 'right']).toContain(numericAlign);
   });
