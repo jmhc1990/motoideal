@@ -834,3 +834,29 @@ test('ciudad paso 10: scooter o marchas en vez de maletas, resto igual', async (
   for (const a of ['Nueva', 'Solo', '600 a 900 cc']) await motoideal.answer(a)
   await expect(page.getByText('¿Necesitas maletas o baúl?')).toBeVisible()
 })
+
+test('marcas prioritarias y filtros coherentes: cilindrada pedida y nombres compuestos', async ({ page }) => {
+  const motoideal = new MotoIdealPage(page)
+  // Cilindrada pedida manda: con 300 a 500 cc ninguna tarjeta sale de ese rango
+  await motoideal.goto()
+  await motoideal.completeTest(['A2', 'Empiezo ahora', '1,65 a 1,75 m', 'Campo', '3.000 a 8.000 km', '3.000 a 7.000 €', 'Nueva', 'Solo', '300 a 500 cc', 'No'])
+  await motoideal.expectTop3()
+  for (const text of await page.locator('.card').allTextContents()) {
+    const cc = Number(text.match(/(\d+) cc/)?.[1])
+    expect(cc, text.slice(0, 80)).toBeGreaterThanOrEqual(250)
+    expect(cc, text.slice(0, 80)).toBeLessThanOrEqual(550)
+  }
+  // Filtro de marca con nombres completos, no «Royal» o «QJ» a secas
+  const options = await page.locator('#brand option').allTextContents()
+  expect(options).toContain('Royal Enfield')
+  expect(options).toContain('Moto Guzzi')
+  expect(options).toContain('QJ Motor')
+  expect(options).not.toContain('Royal')
+  expect(options).not.toContain('QJ')
+  // Ciudad scooter: el top sale de marcas prioritarias de Jose
+  await motoideal.completeTest(['B', 'Empiezo ahora', '1,65 a 1,75 m', 'Ciudad', '3.000 a 8.000 km', '3.000 a 7.000 €', 'Nueva', 'Solo', '125 cc', 'Scooter automática'])
+  await motoideal.expectTop3()
+  const names = await page.locator('.card h2').allTextContents()
+  const prioritarias = ['Honda', 'Yamaha', 'BMW', 'Kawasaki', 'Suzuki', 'KTM', 'Triumph', 'Ducati', 'Aprilia', 'Royal Enfield', 'Harley-Davidson', 'Indian', 'Benelli', 'Kymco', 'SYM', 'Piaggio', 'Vespa', 'Macbor', 'Rieju', 'Moto Guzzi', 'Husqvarna', 'Voge', 'Kove', 'Zontes', 'CFMoto', 'QJ Motor']
+  for (const name of names) expect(prioritarias.some(brand => name.startsWith(brand)), name).toBe(true)
+})
