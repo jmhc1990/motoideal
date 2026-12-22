@@ -7,7 +7,7 @@ test('inicio: tu moto ideal en 1 minuto', async ({ page }) => {
   const motoideal = new MotoIdealPage(page)
   await motoideal.goto()
   await motoideal.expectHome()
-  await expect(page.locator('.lang-toggle')).toContainText('🇪🇸 ES')
+  await expect(page.locator('.lang-toggle')).toHaveText('🇪🇸')
   await page.setViewportSize({ width: 390, height: 844 })
   const heroSize = await page.locator('.hero').evaluate((el) => getComputedStyle(el, '::after').backgroundSize)
   expect(heroSize).toContain('cover');expect(await page.locator('.hero').evaluate(el=>getComputedStyle(el, '::after').backgroundPosition)).toContain('82%');expect(await page.locator('.hero-content').evaluate(el=>getComputedStyle(el).textAlign)).toBe('center')
@@ -60,6 +60,41 @@ test('botón atrás vuelve al paso anterior', async ({ page }) => {
   await page.getByRole('button', { name: '← Atrás' }).click()
   await expect(page.getByText('¿Qué carnet tienes?')).toBeVisible()
 })
+
+for (const viewport of [{ name: 'móvil', width: 390, height: 844 }, { name: 'PC', width: 1280, height: 900 }]) {
+  for (const theme of ['light', 'dark']) {
+    test(`visual ${viewport.name} ${theme}: paso 4 legible, top 3 dentro y comparativa coherente`, async ({ page }) => {
+      await page.setViewportSize({ width: viewport.width, height: viewport.height })
+      const motoideal = new MotoIdealPage(page)
+      await motoideal.goto()
+      await page.evaluate((t) => { document.documentElement.dataset.theme = t; localStorage.setItem('motoideal-theme', t) }, theme)
+      await expect(page.locator('.lang-toggle')).toHaveText('🇪🇸')
+      await motoideal.start()
+      for (const answer of ['A', 'Más de 3 años', '1,75 a 1,85 m']) await motoideal.answer(answer)
+      await expect(page.getByText(/Paso 4/)).toBeVisible()
+      const contrast = await page.evaluate(() => {
+        const base = document.documentElement.dataset.theme === 'light' ? [255, 247, 237] : [4, 18, 31]; const lum = (rgb: string) => { const p = rgb.match(/[\d.]+/g)!.map(Number); const a = p[3] ?? 1; const [r, g, b] = [0, 1, 2].map((i) => p[i] * a + base[i] * (1 - a)); return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 }
+        const main = document.querySelector('main')!
+        const h1 = main.querySelector('h1')!
+        const option = main.querySelector('.options button, .option')!
+        const label = option.querySelector('.option-label') ?? option
+        const hint = option.querySelector('.option-hint')
+        return { title: Math.abs(lum(getComputedStyle(h1).color) - lum(getComputedStyle(getComputedStyle(main).backgroundColor === 'rgba(0, 0, 0, 0)' ? document.body : main).backgroundColor)), label: Math.abs(lum(getComputedStyle(label).color) - lum(getComputedStyle(option).backgroundColor)), hint: hint ? Math.abs(lum(getComputedStyle(hint).color) - lum(getComputedStyle(option).backgroundColor)) : 1 }
+      })
+      expect(contrast.title).toBeGreaterThan(0.35)
+      expect(contrast.label).toBeGreaterThan(0.35)
+      expect(contrast.hint).toBeGreaterThan(0.25)
+      for (const answer of ['Mixto', '8.000 a 15.000 km', '7.000 a 12.000 €', 'Nueva', 'Solo', '600 a 900 cc', 'Sí']) await motoideal.answer(answer)
+      await expect(page.locator('.card')).toHaveCount(3)
+      await expect(page.locator('.card .rank')).toHaveText(['1', '2', '3'])
+      await expect(page.locator('body')).not.toContainText('/div>')
+      const boxes = await page.evaluate(() => [...document.querySelectorAll('.card')].map((card) => { const c = card.getBoundingClientRect(); const r = card.querySelector('.rank')!.getBoundingClientRect(); const p = card.querySelector('.photo')?.getBoundingClientRect(); return { card: { x: c.x, y: c.y }, rank: { x: r.x, y: r.y, bottom: r.bottom }, photoY: p?.y ?? Number.POSITIVE_INFINITY } }))
+      for (const box of boxes) { expect(box.rank.x).toBeGreaterThanOrEqual(box.card.x); expect(box.rank.y).toBeGreaterThanOrEqual(box.card.y); expect(box.rank.bottom).toBeLessThanOrEqual(box.photoY + 1) }
+      const winner = (await page.locator('.card h2').first().innerText()).trim()
+      await expect(page.locator('.compare')).toContainText(winner)
+    })
+  }
+}
 
 test('segunda mano directa desde el paso 7', async ({ page }) => {
   const motoideal = new MotoIdealPage(page)
@@ -276,7 +311,7 @@ test('portada estilo espacio en móvil: título, chips y sin scroll lateral', as
   const motoideal = new MotoIdealPage(page)
   await motoideal.goto()
   await motoideal.expectHome()
-  await expect(page.locator('.lang-toggle')).toContainText('🇪🇸 ES')
+  await expect(page.locator('.lang-toggle')).toHaveText('🇪🇸')
   await page.setViewportSize({ width: 390, height: 844 })
   const heroSize = await page.locator('.hero').evaluate((el) => getComputedStyle(el, '::after').backgroundSize)
   expect(heroSize).toContain('cover')
@@ -602,7 +637,7 @@ test.describe('SEO espanol, favicon y ajuste PC', () => {
     await expect(page.locator('.hero-title .title-accent')).toHaveCount(0); await expect(page.locator('.hero-title')).toHaveCSS('color', 'rgb(255, 255, 255)');  const firstLetterMargin = 0;
     expect(firstLetterMargin).toBeGreaterThanOrEqual(0);
     const langButtons = (await page.locator('.lang-picker [data-lang-choice]').allTextContents()).map((x) => x.trim());
-    expect(langButtons).toEqual(['🇪🇸 Español', '🇬🇧 English', '🇫🇷 Français', '🇵🇹 Português', '🇩🇪 Deutsch', '🇮🇹 Italiano']); await expect(page.locator('.lang-toggle')).toHaveText('🇪🇸 ES');
+    expect(langButtons).toEqual(['🇪🇸 Español', '🇬🇧 English', '🇫🇷 Français', '🇵🇹 Português', '🇩🇪 Deutsch', '🇮🇹 Italiano']); await expect(page.locator('.lang-toggle')).toHaveText('🇪🇸');
     const iconHrefs = await page.locator('link[rel="icon"], link[rel="apple-touch-icon"]').evaluateAll((els) => els.map((el) => el.getAttribute('href')));
     expect(iconHrefs).toEqual(expect.arrayContaining(['/favicon.ico', '/favicon-192.png', '/favicon.svg']));
     for (const href of ['/favicon.ico', '/favicon-192.png', '/favicon.svg']) {
@@ -653,8 +688,8 @@ test.describe('SEO espanol, favicon y ajuste PC', () => {
     const leader = table.locator('thead th.leader');
     await expect(leader).toHaveCount(1);
     await expect(leader).toHaveAttribute('data-rank', '1');
-    const cardNames = (await page.locator('.card h3').allTextContents()).map((x) => x.trim());
-    if (cardNames.length) expect(headers.slice(1)).toContain(cardNames[0]);
+    const cardNames = (await page.locator('.card h2').allTextContents()).map((x) => x.trim());
+    if (cardNames.length) expect(headers.slice(1).some((h) => h.includes(cardNames[0]))).toBeTruthy();
     const numericAlign = await table.locator('tbody td').nth(1).evaluate((el) => getComputedStyle(el).textAlign);
     expect(['center', 'right']).toContain(numericAlign);
   });
