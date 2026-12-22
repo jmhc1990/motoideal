@@ -106,7 +106,7 @@ test('ver más sugerencias amplía el resultado', async ({ page }) => {
   const motoideal = new MotoIdealPage(page)
   await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85 m', 'Campo', '8.000 a 15.000 km', 'Más de 12.000 €', 'Nueva', 'Solo', '600 a 900 cc', 'Sí'])
   await page.getByRole('button', { name: 'Ver más sugerencias' }).click()
-  await expect(page.locator('.card')).toHaveCount(6); expect(await page.locator('.compare table tr').first().locator('th, td').count()).toBeLessThanOrEqual(4)
+  await expect(page.locator('.card')).toHaveCount(6); expect(await page.locator('.compare table tr').first().locator('th, td').count()).toBeLessThanOrEqual(4); expect(await page.evaluate(() => { const h = [...document.querySelectorAll('.card .photo')].map((e) => e.getBoundingClientRect().height); return Math.max(...h) - Math.min(...h); })).toBeLessThanOrEqual(2)
 })
 
 test('tarjeta con desplegable de costes y voto', async ({ page }) => {
