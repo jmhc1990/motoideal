@@ -73,7 +73,7 @@ for (const viewport of [{ name: 'móvil', width: 390, height: 844 }, { name: 'PC
       for (const answer of ['A', 'Más de 3 años', '1,75 a 1,85 m']) await motoideal.answer(answer)
       await expect(page.getByText(/Paso 4/)).toBeVisible()
       const contrast = await page.evaluate(() => {
-        const lum = (rgb: string) => { const [r, g, b] = rgb.match(/\d+/g)!.map(Number); return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 }
+        const base = document.documentElement.dataset.theme === 'light' ? [255, 247, 237] : [4, 18, 31]; const lum = (rgb: string) => { const p = rgb.match(/[\d.]+/g)!.map(Number); const a = p[3] ?? 1; const [r, g, b] = [0, 1, 2].map((i) => p[i] * a + base[i] * (1 - a)); return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 }
         const main = document.querySelector('main')!
         const h1 = main.querySelector('h1')!
         const option = main.querySelector('.options button, .option')!
@@ -180,11 +180,11 @@ test('descatalogados: en segunda mano salen marcados, en nueva y me da igual no'
   await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85 m', 'Viajes', '8.000 a 15.000 km', 'Más de 12.000 €', 'Segunda mano', 'Con acompañante', 'Más de 900 cc', 'Sí'])
   await page.getByLabel(/Marca/).selectOption('BMW')
   await expect(page.locator('.card .used-only').first()).toHaveText('Solo segunda mano')
-  await expect(page.locator('.card h3', { hasText: 'BMW R 1250 GS' }).first()).toBeVisible()
+  await expect(page.locator('.card h2', { hasText: 'BMW R 1250 GS' }).first()).toBeVisible()
   await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85 m', 'Viajes', '8.000 a 15.000 km', 'Más de 12.000 €', 'Nueva', 'Con acompañante', 'Más de 900 cc', 'Sí'])
   await page.getByLabel(/Marca/).selectOption('BMW')
   await expect(page.locator('.card .used-only')).toHaveCount(0)
-  await expect(page.locator('.card h3', { hasText: 'BMW R 1250 GS' })).toHaveCount(0)
+  await expect(page.locator('.card h2', { hasText: 'BMW R 1250 GS' })).toHaveCount(0)
   await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85 m', 'Viajes', '8.000 a 15.000 km', 'Más de 12.000 €', 'Me da igual', 'Con acompañante', 'Más de 900 cc', 'Sí'])
   await page.getByLabel(/Marca/).selectOption('BMW')
   await expect(page.locator('.card .used-only')).toHaveCount(0)
@@ -203,7 +203,7 @@ test('filtro de estilo en resultados, combinado con marca y ver más', async ({ 
   await expect(page.locator('.card')).toHaveCount(3)
   await expect(page.locator('.card').first()).toContainText(/enduro|supermotard|motocross|trial/i)
   await page.getByLabel(/Marca/).selectOption('KTM')
-  await expect(page.locator('.card h3').first()).toContainText('KTM')
+  await expect(page.locator('.card h2').first()).toContainText('KTM')
   await expect(page.getByRole('button', { name: 'Enduro', exact: true })).toHaveAttribute('aria-pressed', 'true')
   const more = page.getByRole('button', { name: 'Ver más sugerencias' })
   if (await more.count()) { await more.click(); expect(await page.locator('.card').count()).toBeGreaterThan(3) }
@@ -688,7 +688,7 @@ test.describe('SEO espanol, favicon y ajuste PC', () => {
     const leader = table.locator('thead th.leader');
     await expect(leader).toHaveCount(1);
     await expect(leader).toHaveAttribute('data-rank', '1');
-    const cardNames = (await page.locator('.card h3').allTextContents()).map((x) => x.trim());
+    const cardNames = (await page.locator('.card h2').allTextContents()).map((x) => x.trim());
     if (cardNames.length) expect(headers.slice(1)).toContain(cardNames[0]);
     const numericAlign = await table.locator('tbody td').nth(1).evaluate((el) => getComputedStyle(el).textAlign);
     expect(['center', 'right']).toContain(numericAlign);
