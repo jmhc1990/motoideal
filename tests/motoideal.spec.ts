@@ -1265,7 +1265,8 @@ test('PWA standalone móvil: controles y cabecera bajan 22px extra, Safari norma
                                                           await cdp.send('Emulation.setEmulatedMedia', {
                                                               features: [{ name: 'display-mode', value: 'standalone' }],
                                                                 })
-                                                                  await expect.poll(async () => (await medir()).tema).toBe(28)
+                                                                  await page.reload()
+  await expect.poll(async () => (await medir()).tema).toBe(28)
                                                                     const pwa = await medir()
                                                                       expect(pwa.idioma).toBe(28)
                                                                         expect(pwa.main).toBe(74)
