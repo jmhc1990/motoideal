@@ -12,6 +12,10 @@ export class MotoIdealPage {
   }
 
   async answer(option: string) {
+    if (['Gasolina', 'Eléctrica', 'Me da igual combustible'].includes(option)) {
+      await this.page.locator(`button[data-fuel="${option === 'Me da igual combustible' ? 'Me da igual' : option}"]`).click()
+      return
+    }
     if (option.includes('€')) {
       const nums = option.replace(/\./g, '').match(/\d+/g)?.map(Number) ?? []
       const min = option.startsWith('Hasta') ? 500 : nums[0] ?? 500
@@ -36,8 +40,8 @@ export class MotoIdealPage {
   async expectHome() {
     await expect(this.page.getByRole('heading', { name: '¿Qué moto se adapta a ti?' })).toBeVisible()
     await expect(this.page.getByText(/Tu moto ideal en 1 minuto/)).toBeVisible()
-    await expect(this.page.locator('.hero-chips')).toContainText('1.022')
-    await expect(this.page.locator('.hero-chips')).toContainText('58')
+    await expect(this.page.locator('.hero-chips')).toContainText('1.029')
+    await expect(this.page.locator('.hero-chips')).toContainText('61')
   }
 
   async expectTop3() {
