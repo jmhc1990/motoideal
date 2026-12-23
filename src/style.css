@@ -1322,3 +1322,10 @@ html[data-theme="light"] .fuel-block{background:rgba(249,115,22,.10);border-colo
   main.home { padding-top: calc(74px + env(safe-area-inset-top, 0px)); }
     }
   
+/* PWA standalone movil: la barra superior llega hasta la cabecera, sin borde ni franja intermedia. */
+@media (display-mode: standalone) and (max-width: 768px) {
+  html { background: #0b1220; }
+  html[data-theme="light"] { background: #fff7ed; }
+  body::before { height: calc(74px + env(safe-area-inset-top, 0px)); border-bottom: 0; background: #0b1220; }
+  html[data-theme="light"] body::before { background: #fff7ed; }
+}
