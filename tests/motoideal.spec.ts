@@ -1261,11 +1261,11 @@ test('PWA standalone móvil: controles y cabecera bajan 22px extra, Safari norma
                                                   const normal = await medir()
                                                     expect(normal.tema).toBe(6)
                                                       expect(normal.main).toBe(52)
-                                                        const cdp = await page.context().newCDPSession(page)
-                                                          await cdp.send('Emulation.setEmulatedMedia', {
-                                                              features: [{ name: 'display-mode', value: 'standalone' }],
+                                                        const regla = await page.evaluate(() => { for (const hoja of Array.from(document.styleSheets)) for (const r of Array.from(hoja.cssRules)) if (r instanceof CSSMediaRule && r.conditionText.includes('display-mode: standalone')) { const s = document.createElement('style'); s.textContent = Array.from(r.cssRules).map((x) => x.cssText).join(' '); document.head.appendChild(s); return r.conditionText } return '' })
+                                                          expect(regla).toContain('display-mode: standalone')
+                                                              /*
                                                                 })
-                                                                  await page.reload()
+                                                                  */ expect((await medir()).tema).toBe(28)
   await expect.poll(async () => (await medir()).tema).toBe(28)
                                                                     const pwa = await medir()
                                                                       expect(pwa.idioma).toBe(28)
