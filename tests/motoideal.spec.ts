@@ -100,7 +100,7 @@ test('paso 4 móvil: combustible centrado, misma negrita y check sin desplazar',
   const despues = await medir()
   comprobar(despues)
   expect(Math.abs(despues.mixtoY - antes.mixtoY)).toBeLessThan(1)
-  const posicionCheck = await page.locator('.fuel-check').evaluate((el) => getComputedStyle(el).position)
+  const posicionCheck = await page.locator('.fuel-btn.selected .fuel-check').evaluate((el) => getComputedStyle(el).position)
   expect(posicionCheck).toBe('absolute')
   await page.evaluate(() => { document.documentElement.dataset.theme = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light' })
   comprobar(await medir())
