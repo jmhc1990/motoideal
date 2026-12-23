@@ -870,7 +870,7 @@ test('portada móvil: título alineado, logo centrado y datos visibles', async (
   const brand = page.locator('.hero-brand')
   const chips = page.locator('.hero-chips')
   await expect(title).toBeVisible()
-  await expect(chips).toContainText('1.028')
+  await expect(chips).toContainText('1.022')
   const [titleBox, leadBox, logoBox, brandBox, chipsBox, fontSize] = await Promise.all([
     title.boundingBox(), lead.boundingBox(), logo.boundingBox(), brand.boundingBox(), chips.boundingBox(),
     title.evaluate(el => parseFloat(getComputedStyle(el).fontSize)),
@@ -1037,4 +1037,39 @@ test('contraste AA: paso 6 y resultados en claro/oscuro, móvil y PC', async ({ 
       ]), `resultados ${viewport.width}px ${theme}`).toEqual([])
     }
   }
+})
+
+// Clasificación por estilo y nota de uso (Jose, 2026-12-23): Rebel fuera de
+// Viajes, Touring y maxi-scooter dentro, Custom de ciudad dentro y Enduro fuera.
+test('clasificación: Viajes sin Rebel y con Touring, Ciudad marchas con Custom', async ({ page }) => {
+  const motoideal = new MotoIdealPage(page)
+  await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85 m', 'Viajes', 'Más de 15.000 km', 'Más de 12.000 €', 'Nueva', 'Con acompañante', 'Más de 900 cc', 'Sí'])
+  await motoideal.expectTop3()
+  const viajes = (await page.locator('.card').allTextContents()).join(' ')
+  expect(viajes).not.toContain('Rebel')
+  expect(viajes).not.toContain('Custom tranquila')
+  await page.getByRole('button', { name: 'Touring', exact: true }).click()
+  await expect(page.locator('.card')).toHaveCount(3)
+  expect((await page.locator('.card').allTextContents()).join(' ').toLowerCase()).toMatch(/touring|tourer|bagger|sport-turismo/)
+  await motoideal.completeTest(['A2', '1 a 3 años', '1,65 a 1,75 m', 'Ciudad', '3.000 a 8.000 km', '3.000 a 7.000 €', 'Nueva', 'Solo', '300 a 500 cc', 'Moto de marchas'])
+  await motoideal.expectTop3()
+  await page.getByRole('button', { name: 'Custom', exact: true }).click()
+  await expect(page.locator('.card').first()).toBeVisible()
+  expect((await page.locator('.card').allTextContents()).join(' ').toLowerCase()).toContain('custom')
+  await page.getByRole('button', { name: 'Enduro', exact: true }).click()
+  await expect(page.locator('.card')).toHaveCount(0)
+})
+
+test('clasificación: Campo sin Motocross ni supermotard y catálogo 1.022', async ({ page }) => {
+  const motoideal = new MotoIdealPage(page)
+  await motoideal.goto()
+  await expect(page.locator('.hero-chips')).toContainText('1.022')
+  await expect(page.locator('.hero-chips')).toContainText('58 marcas')
+  await page.getByLabel('Modelo').fill('Fantic XX')
+  await expect(page.locator('.model-result')).toHaveCount(0)
+  await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85 m', 'Campo', '8.000 a 15.000 km', '7.000 a 12.000 €', 'Nueva', 'Solo', '600 a 900 cc', 'Sí'])
+  await motoideal.expectTop3()
+  const campo = (await page.locator('.card').allTextContents()).join(' ').toLowerCase()
+  expect(campo).not.toContain('motocross')
+  expect(campo).not.toContain('supermotard')
 })
