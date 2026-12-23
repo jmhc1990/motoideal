@@ -1274,3 +1274,21 @@ test('PWA standalone móvil: controles y cabecera bajan 22px extra, Safari norma
                                                                             expect(Math.abs(pwa.titulo - pwa.tema - (normal.titulo - normal.tema))).toBeLessThanOrEqual(1)
                                                                             })
                                                                             
+test('PWA standalone movil: barra superior sin linea ni franja', async ({ page }) => {
+  const motoideal = new MotoIdealPage(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await motoideal.goto();
+  const barra = await page.evaluate(() => {
+    const s = getComputedStyle(document.body, '::before');
+    return { height: s.height, border: s.borderBottomWidth };
+  });
+  expect(barra).toEqual({ height: '52px', border: '1px' });
+  const reglas = await page.evaluate(() => Array.from(document.styleSheets).flatMap((h) => {
+    try { return Array.from(h.cssRules).map((r) => r.cssText); } catch { return []; }
+  }).filter((t) => t.includes('display-mode: standalone')).join('\n'));
+  expect(reglas).toContain('body::before');
+  expect(reglas).toContain('74px');
+  expect(reglas).toContain('border-bottom: 0px');
+  expect(reglas).toContain('rgb(255, 247, 237)');
+  expect(reglas).toContain('rgb(11, 18, 32)');
+});
