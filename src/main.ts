@@ -59,7 +59,10 @@ function isMaxiScooter(b: Bike): boolean { return styleOf(b) === 'Scooter' && b.
 function isTouringCustom(b: Bike): boolean { return /touring|tourer|bagger|cruiser/.test(b.type.toLowerCase()) }
 function eligibleForUse(b: Bike, use: string): boolean {
   const style = styleOf(b); const type = b.type.toLowerCase()
-  if (use === 'Ciudad') return ['Scooter', 'Naked', 'Custom', 'Clásica', 'Deportiva'].includes(style) && b.use.ciudad >= 6
+  // Stark Varg EX: enduro homologada de presupuesto alto; solo Campo, para que
+  // no contamine Ciudad/Mixto pese a poder enlazar por carretera.
+  if (b.name.startsWith('Stark')) return use === 'Campo' && b.use.campo >= 6
+  if (use === 'Ciudad') return (['Scooter', 'Naked', 'Custom', 'Clásica', 'Deportiva'].includes(style) || (b.fuel === 'electrica' && style === 'Trail')) && b.use.ciudad >= 6
   if (use === 'Viajes') return b.use.viaje >= 6 && (style === 'Trail' || style === 'Touring' || isTouringCustom(b) || isMaxiScooter(b))
   if (use === 'Campo') return (style === 'Trail' || style === 'Enduro') && b.use.campo >= 6 && !type.includes('supermotard') && !type.includes('scrambler')
   if (use === 'Carretera') return ['Naked', 'Deportiva', 'Trail', 'Touring', 'Custom'].includes(style) || isMaxiScooter(b)
@@ -88,6 +91,7 @@ const kmYear: Record<string, number> = { 'Menos de 3.000 km': 2000, '3.000 a 8.0
 const maxSeat: Record<string, number> = { 'Menos de 1,65 m': 80, '1,65 a 1,75 m': 84, '1,75 a 1,85 m': 88, 'Más de 1,85 m': 100 }
 
 function consumption(b: Bike): number {
+  if (b.fuel === 'electrica') return 1.5
   return b.cc <= 125 ? 2.2 : b.cc <= 400 ? 3.4 : b.cc <= 700 ? 4.3 : 5.2
 }
 function reasons(b: Bike): string[] {
@@ -96,6 +100,7 @@ function reasons(b: Bike): string[] {
   if (answers.experience === 'Empiezo ahora' && b.power <= 47) list.push('Potencia manejable para empezar')
   if (answers.experience === 'Más de 3 años' && b.power >= 70) list.push('Potencia de sobra para tu experiencia')
   if (b.limitableA2 && answers.license === 'A2') list.push('Limitable para tu A2 y deslimitable después')
+  if (b.fuel === 'electrica' && b.rangeKm) list.push(`Eléctrica, autonomía aprox. ${b.rangeKm} km`)
   list.push(`Pensada para ${answers.use.toLowerCase()}: ${b.type.toLowerCase()}`)
   return list.slice(0,3)
 }
@@ -104,6 +109,8 @@ function warnings(b: Bike): string[] {
   if (b.seatCm > maxSeat[answers.height]) list.push(`Asiento alto para ti (${b.seatCm} cm), pruébala antes`)
   if (answers.experience === 'Empiezo ahora' && b.power > 47) list.push('Mucha potencia para empezar, respeto al gas')
   if (b.weightKg > 220) list.push(`Pesada en parado (${b.weightKg} kg)`)
+  if (b.topSpeedKmh && b.topSpeedKmh <= 45) list.push('Ciclomotor L1e: limitada a 45 km/h, no puede ir por autovía')
+  if (b.fuel === 'electrica' && b.power >= 40 && (b.licenseClass === 'A1' || b.licenseClass === 'AM')) list.push(`Homologada para tu carnet, pero con ${b.power} CV de pico: respeto al gas`)
   return list
 }
 const homeBtn = '<button type="button" class="home-btn" data-go-home aria-label="Volver a la página principal">⌂ Inicio</button>'
@@ -117,6 +124,7 @@ function showQuestion() {
     <p class="progress">Paso ${step + 1} de ${questions.length}</p>
     <div class="bar" role="progressbar" aria-valuenow="${step + 1}" aria-valuemax="${questions.length}"><span style="width:${((step + 1) / questions.length) * 100}%"></span></div>
     <h1>${q.title}</h1>
+    ${q.id === 'use' ? `<div class="fuel-row" role="group" aria-label="Combustible">${['Gasolina', 'Eléctrica', 'Me da igual'].map(f => `<button type="button" class="style-btn fuel-btn${(answers.fuel ?? 'Gasolina') === f ? ' active' : ''}" data-fuel="${f}" aria-pressed="${(answers.fuel ?? 'Gasolina') === f}">${f}</button>`).join('')}</div>` : ''}
     ${q.id === 'budget' ? `<div class="budget-slider">
       <p class="budget-value">Desde <strong id="budget-min-label">${budgetMin.toLocaleString('es-ES')} €</strong> hasta <strong id="budget-max-label">${budgetMax >= 40000 ? 'sin límite' : budgetMax.toLocaleString('es-ES') + ' €'}</strong></p>
       <label>Desde <input id="budget-min" type="range" min="500" max="40000" step="500" value="${budgetMin}" aria-label="Presupuesto mínimo"></label>
@@ -130,6 +138,7 @@ function showQuestion() {
     ${step > 0 ? '<button id="back" class="back">← Atrás</button>' : '' }
   </main>`
   bindHome(); document.querySelector('#back')?.addEventListener('click', () => { step--; showQuestion() })
+  app.querySelectorAll<HTMLButtonElement>('[data-fuel]').forEach(btn => btn.addEventListener('click', () => { answers.fuel = btn.dataset.fuel!; app.querySelectorAll<HTMLButtonElement>('[data-fuel]').forEach(b => { const active = b.dataset.fuel === answers.fuel; b.classList.toggle('active', active); b.setAttribute('aria-pressed', String(active)) }) }))
   const minInput = document.querySelector<HTMLInputElement>('#budget-min')
   const maxInput = document.querySelector<HTMLInputElement>('#budget-max')
   const syncBudget = () => {
@@ -200,7 +209,7 @@ const brandPriority: Record<string, number> = {
   Honda: 4, Yamaha: 4, BMW: 4, Kawasaki: 4, Suzuki: 4,
   KTM: 3, Triumph: 3, Ducati: 3, Aprilia: 3, 'Royal Enfield': 3, 'Harley-Davidson': 3, Indian: 3,
   Benelli: 3, Kymco: 3, SYM: 3, Piaggio: 3, Vespa: 3, Macbor: 3, Rieju: 3, 'Moto Guzzi': 3, Husqvarna: 3,
-  Voge: 3, Kove: 3, Zontes: 3, CFMoto: 3, 'QJ Motor': 3,
+  Voge: 3, Kove: 3, Zontes: 3, CFMoto: 3, 'QJ Motor': 3, Zero: 3, Talaria: 3, Stark: 3,
 };
 const brandBonus = (name: string) => brandPriority[brandOf(name)] ?? 0;
 const popularBonus: Record<string, number> = {
@@ -210,6 +219,7 @@ const popularBonus: Record<string, number> = {
   'Yamaha XMAX 300': 7, 'Honda ADV 350': 6, 'Honda Forza 350': 6, 'Yamaha TMAX 560': 6,
   'Honda X-ADV 750': 7, 'Yamaha MT-07': 8, 'Kawasaki Z650': 7, 'Honda NC750X': 6,
   'Yamaha Ténéré 700': 7, 'BMW R 1300 GS': 7, 'Honda CRF1100L Africa Twin': 6,
+  'Stark Varg EX': 8, 'Talaria Komodo L3e': 7, 'Zero XE': 7, 'Zero S': 5,
   'Royal Enfield Himalayan 450': 5, 'Kawasaki Versys 650': 5, 'Yamaha Tracer 7': 5,
 }
 function scored(secondHand: boolean) {
@@ -222,6 +232,17 @@ function scored(secondHand: boolean) {
     .filter(b => brandFilter === 'Todas' || b.name.startsWith(brandFilter))
     .filter(b => styleFilter === 'Todos' || styleOf(b) === styleFilter)
     .filter(b => {
+      const fuel = answers.fuel ?? 'Gasolina'
+      if (fuel === 'Eléctrica') return b.fuel === 'electrica'
+      if (fuel === 'Gasolina') return b.fuel !== 'electrica'
+      return true
+    })
+    .filter(b => {
+      if (b.fuel === 'electrica') {
+        if (answers.license === 'B' || answers.license === 'A1') return b.licenseClass === 'AM' || b.licenseClass === 'A1'
+        if (answers.license === 'A2') return b.licenseClass !== 'A'
+        return true
+      }
       if (answers.license === 'B' || answers.license === 'A1') return b.power <= 15 && b.cc <= 125
       if (answers.license === 'A2') return b.power <= 47 || b.limitableA2
       return true
@@ -235,10 +256,12 @@ function scored(secondHand: boolean) {
       const seatLimit = maxSeat[answers.height] + (answers.use === 'Campo' ? 4 : 0)
       score += b.seatCm <= seatLimit - 4 ? 15 : b.seatCm <= seatLimit ? 10 : b.seatCm <= seatLimit+ 3 ?-12 : -30
       if (answers.passenger === 'Con acompañante') score += comfortBonus(b)
-      if (answers.cc === '125 cc') score += b.cc <= 125 ? 15 : -40
-      if (answers.cc === '300 a 500 cc') score += b.cc >= 250 && b.cc <= 550 ? 15 : -40
-      if (answers.cc?.startsWith('600 a 900 cc')) score += b.cc >= 550 && b.cc <= 950 ? 15 : -40
-      if (answers.cc === 'Más de 900 cc') score += b.cc > 900 ? 15 : -40
+      if (b.fuel !== 'electrica') {
+        if (answers.cc === '125 cc') score += b.cc <= 125 ? 15 : -40
+        if (answers.cc === '300 a 500 cc') score += b.cc >= 250 && b.cc <= 550 ? 15 : -40
+        if (answers.cc?.startsWith('600 a 900 cc')) score += b.cc >= 550 && b.cc <= 950 ? 15 : -40
+        if (answers.cc === 'Más de 900 cc') score += b.cc > 900 ? 15 : -40
+      }
       score += Math.min(10, (popularBonus[b.name] ?? 0) + brandBonus(b.name))
       if ((answers.use === 'Campo' || answers.use === 'Mixto') && b.family === 'Trail') score += b.weightKg <= 160 ? 8 : b.weightKg <= 185 ? 4 : b.weightKg >= 230 ? -6 : 0
       if (answers.luggage === 'Sí') score += comfortBonus(b) >= 4 ? 8 : -14; if (answers.experience === 'Empiezo ahora') score += b.weightKg <= 180 ? 6 : b.weightKg > 215 ? -16 : b.weightKg > 200 ? -9 : 0; if (answers.experience === '1 a 3 años' && b.weightKg > 235) score -= 8; if (answers.passenger === 'Con acompañante' && (answers.use === 'Viajes' || answers.km === 'Más de 15.000 km') && b.power < 35) score -= 14; if (answers.luggage === 'Sí' && answers.use === 'Viajes' && b.power < 25) score -= 10; const kmUseScore = answers.use === 'Ciudad' ? b.use.ciudad : answers.use === 'Campo' ? b.use.campo : b.use.viaje; if (answers.km === 'Más de 15.000 km') score += kmUseScore >= 8 ? 8 : kmUseScore <= 5 ? -10 : 0; if (answers.km === '8.000 a 15.000 km') score += kmUseScore >= 7 ? 4 : kmUseScore <= 4 ? -6 : 0; if (answers.km === 'Menos de 3.000 km' && answers.use === 'Ciudad') score += b.weightKg <= 160 ? 5 : b.weightKg > 210 ? -6 : 0; if (budgetMax < 40000) score += Math.round(3 * (1 - (priceOf(b) - budgetMin) / Math.max(1, budgetMax - budgetMin)));
@@ -259,16 +282,16 @@ function card(b: Bike, i: number, score: number, price: number, secondHand: bool
     ${b.secondHandOnly ? '<div class="used-only">Solo segunda mano</div>' : ''}
     ${score ? `<div class="score">${score}% de encaje</div>` : ''}
     <div class="price">${price.toLocaleString('es-ES')} €${secondHand ? ' aprox.' : ''}</div>
-    <div class="monthly">Consumo estimado: ${consumption(b).toFixed(1).replace('.', ',')} l/100 km</div>
+    <div class="monthly">${b.fuel === 'electrica' ? b.rangeKm ? `Eléctrica · autonomía aprox. ${b.rangeKm} km` : 'Eléctrica · autonomía según ritmo de campo' : `Consumo estimado: ${consumption(b).toFixed(1).replace('.', ',')} l/100 km`}</div>
     <ul>
-      <li>${powerLabel(b)} · ${b.cc} cc</li>
+      <li>${b.fuel === 'electrica' ? `${b.power} CV de pico · eléctrica` : `${powerLabel(b)} · ${b.cc} cc`}</li>
       <li>Asiento ${b.seatCm} cm · ${b.weightKg} kg</li>
     </ul>
     <details class="more-info"><summary>Costes y detalles</summary><ul>
       <li>Mantenimiento ${b.maintenanceYear} €/año</li>
       ${b.limitableA2 ? '<li>Limitable para A2</li>' : ''}
       <li>Seguro estimado: ${insuranceYear(b)} €/año</li>
-      <li>Revisión cada ${b.cc <= 400 ? '6.000' : '10.000'} km aprox.</li>
+      <li>Revisión cada ${b.fuel === 'electrica' || b.cc <= 400 ? '6.000' : '10.000'} km aprox.</li>
       ${b.limitableA2 && answers.license === 'A2' ? '<li>Limitación A2: unos 250 € aprox.</li>' : ''}
       <li>Equipamiento inicial: unos 450 € (casco, guantes, chaqueta)</li>
     </ul></details>
@@ -309,12 +332,12 @@ function compareHtml(items: CompareItem[], withSort: boolean) { items = items.sl
       { label: 'Precio', value: x => x.price, format: x => `${num(x.price)} €`, better: 'min', delta: d => `−${num(d)} €` },
     ] },
     { title: 'Costes', rows: [
-      { label: 'Consumo', value: x => consumption(x.bike), format: x => `<span class="nowrap">${consumption(x.bike).toFixed(1).replace('.', ',')} l/100 km</span>`, better: 'min', delta: d => `−${d.toFixed(1).replace('.', ',')}` },
+      { label: 'Consumo', value: x => consumption(x.bike), format: x => x.bike.fuel === 'electrica' ? x.bike.rangeKm ? `<span class="nowrap">autonomía ${x.bike.rangeKm} km</span>` : '<span class="nowrap">autonomía según ritmo</span>' : `<span class="nowrap">${consumption(x.bike).toFixed(1).replace('.', ',')} l/100 km</span>`, better: 'min', delta: d => `−${d.toFixed(1).replace('.', ',')}` },
       { label: 'Mantenimiento', value: x => x.bike.maintenanceYear, format: x => `${num(x.bike.maintenanceYear)} €/año`, better: 'min', delta: d => `−${num(d)} €` },
     ] },
     { title: 'Ficha técnica', rows: [
       { label: 'Potencia', value: x => x.bike.power, format: x => powerLabel(x.bike), better: 'max', delta: d => `+${d} CV` },
-      { label: 'Cilindrada', value: x => x.bike.cc, format: x => `${num(x.bike.cc)} cc`, better: 'none', delta: () => '' },
+      { label: 'Cilindrada', value: x => x.bike.cc, format: x => x.bike.fuel === 'electrica' ? 'eléctrica' : `${num(x.bike.cc)} cc`, better: 'none', delta: () => '' },
       { label: 'Asiento', value: x => x.bike.seatCm, format: x => `${x.bike.seatCm} cm`, better: 'min', delta: d => `−${d} cm` },
       { label: 'Peso', value: x => x.bike.weightKg, format: x => `${x.bike.weightKg} kg`, better: 'min', delta: d => `−${d} kg` },
     ] },
@@ -411,7 +434,7 @@ function showResult(secondHand = answers.condition === 'Segunda mano', limit = 3
         <button onclick="location.reload()">Repetir</button>
         <button id="back" class="back">← Atrás</button>
       </div>
-      <p class="note">Precios y costes orientativos, revisados el ${DATA_UPDATED}.</p>
+      <p class="note">Precios y costes orientativos, actualizados en cada revisión del catálogo (revisados el ${DATA_UPDATED}).</p>
       <footer class="note">Creado por José María Holgado Carrasco · MotoIdeal Beta 0.9, en desarrollo</footer><p class="note">Privacidad: guardamos tus respuestas, votos e interés en kits de forma anónima, sin nombre ni correo, solo para mejorar las recomendaciones.</p>
     </main>`
     bindFavorites(() => showResult(secondHand))
@@ -457,7 +480,7 @@ function showResult(secondHand = answers.condition === 'Segunda mano', limit = 3
       <a class="button" target="_blank" rel="noopener" href="https://www.google.com/search?q=rutas+en+moto+cerca+de+mi">Rutas en moto cerca de ti</a>
       <button id="back" class="back">← Atrás</button>
     </div>
-    <p class="note">Precios y costes orientativos, revisados el ${DATA_UPDATED}.</p>
+    <p class="note">Precios y costes orientativos, actualizados en cada revisión del catálogo (revisados el ${DATA_UPDATED}).</p>
     <footer class="note">Creado por José María Holgado Carrasco · MotoIdeal Beta 0.9, en desarrollo</footer><p class="note">Privacidad: guardamos tus respuestas, votos e interés en kits de forma anónima, sin nombre ni correo, solo para mejorar las recomendaciones.</p>
   </main>`
   bindFavorites(() => showResult(secondHand, limit))
@@ -656,6 +679,19 @@ Object.assign(I18N, {
   'Ej.': ['e.g.', 'Ex. :', 'Ex.:', 'z. B.', 'Es.'],
   'sport-turismo': ['sport-touring', 'sport-touring', 'sport-turismo', 'Sporttouring', 'sport-touring'],
   '3 ruedas': ['3 wheels', '3 roues', '3 rodas', '3 Räder', '3 ruote'],
+  'Combustible': ['Fuel', 'Carburant', 'Combustível', 'Kraftstoff', 'Carburante'],
+  'Gasolina': ['Petrol', 'Essence', 'Gasolina', 'Benzin', 'Benzina'],
+  'Eléctrica': ['Electric', 'Électrique', 'Elétrica', 'Elektrisch', 'Elettrica'],
+  'eléctrica': ['electric', 'électrique', 'elétrica', 'elektrisch', 'elettrica'],
+  'autonomía aprox.': ['approx. range', 'autonomie env.', 'autonomia aprox.', 'ca. Reichweite', 'autonomia circa'],
+  'Autonomía aprox.': ['Approx. range', 'Autonomie env.', 'Autonomia aprox.', 'Ca. Reichweite', 'Autonomia circa'],
+  'autonomía': ['range', 'autonomie', 'autonomia', 'Reichweite', 'autonomia'],
+  'CV de pico': ['peak hp', 'ch en crête', 'cv de pico', 'PS Spitzenleistung', 'CV di picco'],
+  'trail ligera': ['light trail', 'trail légère', 'trail ligeira', 'leichte Trail', 'trail leggera'],
+  'Ciclomotor L1e: limitada a 45 km/h, no puede ir por autovía': ['L1e moped: limited to 45 km/h, cannot use motorways', 'Cyclomoteur L1e : limité à 45 km/h, interdit sur autoroute', 'Ciclomotor L1e: limitado a 45 km/h, não pode ir em autoestrada', 'L1e-Kleinkraftrad: auf 45 km/h begrenzt, keine Autobahn', 'Ciclomotore L1e: limitato a 45 km/h, niente autostrada'],
+  'Homologada para tu carnet, pero con': ['Approved for your licence, but with', 'Homologuée pour votre permis, mais avec', 'Homologada para a sua carta, mas com', 'Für deinen Führerschein zugelassen, aber mit', 'Omologata per la tua patente, ma con'],
+  'CV de pico: respeto al gas': ['peak hp: respect the throttle', 'ch en crête : respectez la poignée', 'cv de pico: respeito pelo acelerador', 'PS Spitzenleistung: Respekt am Gasgriff', 'CV di picco: rispetto per il gas'],
+  'Precios y costes orientativos, actualizados en cada revisión del catálogo (revisados el': ['Indicative prices and costs, updated at each catalogue review (checked on', 'Prix et coûts indicatifs, mis à jour à chaque révision du catalogue (vérifiés le', 'Preços e custos orientativos, atualizados em cada revisão do catálogo (revistos em', 'Richtpreise und -kosten, bei jeder Katalogprüfung aktualisiert (geprüft am', 'Prezzi e costi indicativi, aggiornati a ogni revisione del catalogo (verificati il'],
 })
 for (let i = 1; i <= 10; i++) I18N[`${i} de 10`] = [`${i} of 10`, `${i} sur 10`, `${i} de 10`, `${i} von 10`, `${i} di 10`]
 // Traducción en una sola pasada: si se sustituyera clave a clave, una traducción
@@ -688,6 +724,7 @@ const params = new URLSearchParams(location.search)
 const sharedCity = params.get('use') === 'Ciudad'
 if (questions.every(q => params.get(q.id) || (sharedCity && q.id === 'luggage' && params.get('gear')))) {
   questions.forEach(q => { const value = params.get(q.id); if (value) answers[q.id] = value })
+  if (params.get('fuel')) answers.fuel = params.get('fuel')!
   if (sharedCity && params.get('gear')) { answers.gear = params.get('gear')!; delete answers.luggage }
   showResult()
 } else {
@@ -711,6 +748,7 @@ if (questions.every(q => params.get(q.id) || (sharedCity && q.id === 'luggage' &
     </section>
     ${homeTools()}
     <p id="counter" class="note"></p>
+    <p class="note">Precios y costes orientativos, actualizados en cada revisión del catálogo (revisados el ${DATA_UPDATED}).</p>
     <footer class="note">Creado por José María Holgado Carrasco · MotoIdeal Beta 0.9, en desarrollo</footer><p class="note">Privacidad: guardamos tus respuestas, votos e interés en kits de forma anónima, sin nombre ni correo, solo para mejorar las recomendaciones.</p>
   </main>`
   document.querySelector('#start')?.addEventListener('click', showQuestion)

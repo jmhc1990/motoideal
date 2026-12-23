@@ -1273,3 +1273,7 @@ html[data-theme="dark"] .report-status { color: #86efac; }
 .photo-credit summary { background: rgba(15,23,42,.78); }
 .photo-credit a { color: #fff; }
 html[data-theme="light"] button:focus-visible, html[data-theme="light"] input:focus-visible, html[data-theme="light"] select:focus-visible, html[data-theme="light"] a:focus-visible { outline-color: #c2410c; }
+
+/* Selector de combustible dentro del paso de uso (sin añadir pregunta) */
+.fuel-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:0 auto 18px;width:min(720px,100%)}
+.fuel-btn{flex:1 1 0;min-width:0;min-height:48px;padding-inline:8px;background:#fff;color:#17202a}
