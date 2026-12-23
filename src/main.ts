@@ -45,12 +45,33 @@ function styleOf(b: Bike): string {
   if (t.includes('scooter')) return 'Scooter'
   if (t.includes('trail') || t.includes('crossover') || t.includes('rally')) return 'Trail'
   if (t.includes('enduro') || t.includes('supermotard') || t.includes('motocross') || t.includes('trial') || t.includes('flat track')) return 'Enduro'
+  if (t.includes('sport-turismo') || t.includes('touring') || t.includes('tourer') || t.includes('bagger') || t.includes('deportiva viajera')) return 'Touring'
   if (t.includes('custom') || t.includes('cruiser') || t.includes('bobber') || t.includes('chopper')) return 'Custom'
-  if (t.includes('sport-turismo') || t.includes('touring') || t.includes('deportiva viajera')) return 'Touring'
   if (t.includes('naked')) return 'Naked'
   if (t.includes('deportiva') || t.includes('superbike') || t.includes('superdeportiva')) return 'Deportiva'
   if (t.includes('clásica') || t.includes('clasica') || t.includes('scrambler') || t.includes('neo-retro') || t.includes('café racer') || t.includes('cafe racer') || t.includes('retro') || t.includes('mini')) return 'Clásica'
   return b.family
+}
+// Clasificación por estilo y nota de uso (auditoría 2026-12-22, ok Jose 2026-12-23):
+// la familia gruesa dejaba fuera Touring y maxi-scooters en Viajes y colaba
+// Custom tranquilas tipo Rebel. Motocross retirado del catálogo (1022 modelos).
+function isMaxiScooter(b: Bike): boolean { return styleOf(b) === 'Scooter' && b.cc > 300 }
+function isTouringCustom(b: Bike): boolean { return /touring|tourer|bagger|cruiser/.test(b.type.toLowerCase()) }
+function eligibleForUse(b: Bike, use: string): boolean {
+  const style = styleOf(b); const type = b.type.toLowerCase()
+  if (use === 'Ciudad') return ['Scooter', 'Naked', 'Custom', 'Clásica', 'Deportiva'].includes(style) && b.use.ciudad >= 6
+  if (use === 'Viajes') return b.use.viaje >= 6 && (style === 'Trail' || style === 'Touring' || isTouringCustom(b) || isMaxiScooter(b))
+  if (use === 'Campo') return (style === 'Trail' || style === 'Enduro') && b.use.campo >= 6 && !type.includes('supermotard') && !type.includes('scrambler')
+  if (use === 'Carretera') return ['Naked', 'Deportiva', 'Trail', 'Touring', 'Custom'].includes(style) || isMaxiScooter(b)
+  // Mixto: todo salvo Enduro hard y Motocross (retirado del catálogo).
+  return !type.includes('enduro hard') && !type.includes('motocross')
+}
+function comfortBonus(b: Bike): number {
+  const style = styleOf(b)
+  if (style === 'Touring' || isTouringCustom(b) || isMaxiScooter(b)) return 12
+  if (style === 'Trail' && b.use.viaje >= 7) return 12
+  if (style === 'Scooter' || style === 'Custom') return 4
+  return -16
 }
 const app = document.querySelector<HTMLDivElement>('#app')!
 const favorites = new Set<string>(JSON.parse(localStorage.getItem('motoideal-favorites') ?? '[]'))
@@ -193,12 +214,11 @@ const popularBonus: Record<string, number> = {
 }
 function scored(secondHand: boolean) {
   const priceOf = (b: Bike) => secondHand ? (b.secondHandOnly ? b.price : Math.round(b.price * 0.65)) : b.price
-  const families: Record<string, string[]> = { Ciudad: ['Scooter', 'Deportiva'], Viajes: ['Trail', 'Custom'], Campo: ['Trail'], Carretera: ['Trail', 'Deportiva', 'Custom'], Mixto: ['Scooter', 'Deportiva', 'Trail', 'Custom'] }
   const useKey: Record<string, 'ciudad' | 'viaje' | 'campo'> = { Ciudad: 'ciudad', Viajes: 'viaje', Campo: 'campo', Carretera: 'viaje', Mixto: 'viaje' }
   return bikes
     .filter(b => secondHand || !b.secondHandOnly)
-    .filter(b => families[answers.use].includes(b.family))
-    .filter(b => answers.use !== 'Ciudad' || !answers.gear || answers.gear === 'Me da igual' || (answers.gear === 'Scooter automática' ? b.family === 'Scooter' : b.family !== 'Scooter'))
+    .filter(b => eligibleForUse(b, answers.use))
+    .filter(b => answers.use !== 'Ciudad' || !answers.gear || answers.gear === 'Me da igual' || (answers.gear === 'Scooter automática' ? styleOf(b) === 'Scooter' : styleOf(b) !== 'Scooter'))
     .filter(b => brandFilter === 'Todas' || b.name.startsWith(brandFilter))
     .filter(b => styleFilter === 'Todos' || styleOf(b) === styleFilter)
     .filter(b => {
@@ -214,14 +234,14 @@ function scored(secondHand: boolean) {
       if (answers.experience === 'Más de 3 años') score += b.power >= 70 ? 20 : 10
       const seatLimit = maxSeat[answers.height] + (answers.use === 'Campo' ? 4 : 0)
       score += b.seatCm <= seatLimit - 4 ? 15 : b.seatCm <= seatLimit ? 10 : b.seatCm <= seatLimit+ 3 ?-12 : -30
-      if (answers.passenger === 'Con acompañante') score += ['Trail', 'Custom'].includes(b.family) ? 12 : b.family === 'Scooter' ? 4 : -16
+      if (answers.passenger === 'Con acompañante') score += comfortBonus(b)
       if (answers.cc === '125 cc') score += b.cc <= 125 ? 15 : -40
       if (answers.cc === '300 a 500 cc') score += b.cc >= 250 && b.cc <= 550 ? 15 : -40
       if (answers.cc?.startsWith('600 a 900 cc')) score += b.cc >= 550 && b.cc <= 950 ? 15 : -40
       if (answers.cc === 'Más de 900 cc') score += b.cc > 900 ? 15 : -40
       score += Math.min(10, (popularBonus[b.name] ?? 0) + brandBonus(b.name))
       if ((answers.use === 'Campo' || answers.use === 'Mixto') && b.family === 'Trail') score += b.weightKg <= 160 ? 8 : b.weightKg <= 185 ? 4 : b.weightKg >= 230 ? -6 : 0
-      if (answers.luggage === 'Sí') score += ['Trail', 'Custom', 'Scooter'].includes(b.family) ? 8 : -14; if (answers.experience === 'Empiezo ahora') score += b.weightKg <= 180 ? 6 : b.weightKg > 215 ? -16 : b.weightKg > 200 ? -9 : 0; if (answers.experience === '1 a 3 años' && b.weightKg > 235) score -= 8; if (answers.passenger === 'Con acompañante' && (answers.use === 'Viajes' || answers.km === 'Más de 15.000 km') && b.power < 35) score -= 14; if (answers.luggage === 'Sí' && answers.use === 'Viajes' && b.power < 25) score -= 10; const kmUseScore = answers.use === 'Ciudad' ? b.use.ciudad : answers.use === 'Campo' ? b.use.campo : b.use.viaje; if (answers.km === 'Más de 15.000 km') score += kmUseScore >= 8 ? 8 : kmUseScore <= 5 ? -10 : 0; if (answers.km === '8.000 a 15.000 km') score += kmUseScore >= 7 ? 4 : kmUseScore <= 4 ? -6 : 0; if (answers.km === 'Menos de 3.000 km' && answers.use === 'Ciudad') score += b.weightKg <= 160 ? 5 : b.weightKg > 210 ? -6 : 0; if (budgetMax < 40000) score += Math.round(3 * (1 - (priceOf(b) - budgetMin) / Math.max(1, budgetMax - budgetMin)));
+      if (answers.luggage === 'Sí') score += comfortBonus(b) >= 4 ? 8 : -14; if (answers.experience === 'Empiezo ahora') score += b.weightKg <= 180 ? 6 : b.weightKg > 215 ? -16 : b.weightKg > 200 ? -9 : 0; if (answers.experience === '1 a 3 años' && b.weightKg > 235) score -= 8; if (answers.passenger === 'Con acompañante' && (answers.use === 'Viajes' || answers.km === 'Más de 15.000 km') && b.power < 35) score -= 14; if (answers.luggage === 'Sí' && answers.use === 'Viajes' && b.power < 25) score -= 10; const kmUseScore = answers.use === 'Ciudad' ? b.use.ciudad : answers.use === 'Campo' ? b.use.campo : b.use.viaje; if (answers.km === 'Más de 15.000 km') score += kmUseScore >= 8 ? 8 : kmUseScore <= 5 ? -10 : 0; if (answers.km === '8.000 a 15.000 km') score += kmUseScore >= 7 ? 4 : kmUseScore <= 4 ? -6 : 0; if (answers.km === 'Menos de 3.000 km' && answers.use === 'Ciudad') score += b.weightKg <= 160 ? 5 : b.weightKg > 210 ? -6 : 0; if (budgetMax < 40000) score += Math.round(3 * (1 - (priceOf(b) - budgetMin) / Math.max(1, budgetMax - budgetMin)));
       return { bike: b, price: priceOf(b), score: Math.min(98, Math.max(0, Math.round(score))), raw: score }
     })
     .sort(rankCompare)
