@@ -61,6 +61,51 @@ test('botón atrás vuelve al paso anterior', async ({ page }) => {
   await expect(page.getByText('¿Qué carnet tienes?')).toBeVisible()
 })
 
+test('paso 4 móvil: combustible centrado, misma negrita y check sin desplazar', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  const motoideal = new MotoIdealPage(page)
+  await motoideal.goto()
+  await motoideal.start()
+  await motoideal.answer('A')
+  await motoideal.answer('Más de 3 años')
+  await motoideal.answer('1,75 a 1,85 m')
+  const medir = () => page.evaluate(() => {
+    const botones = [...document.querySelectorAll('.fuel-block .fuel-btn')].map((b) => {
+      const r = b.getBoundingClientRect()
+      const cs = getComputedStyle(b)
+      const nodo = [...b.childNodes].find((n) => n.nodeType === 3 && n.textContent?.trim())
+      const range = document.createRange()
+      if (nodo?.textContent) {
+        range.setStart(nodo, nodo.textContent.search(/\S/))
+        range.setEnd(nodo, nodo.textContent.trimEnd().length)
+      }
+      const t = range.getBoundingClientRect()
+      return { centroX: r.x + r.width / 2, textoCentroX: t.x + t.width / 2, centroY: r.y + r.height / 2, textoCentroY: t.y + t.height / 2, peso: cs.fontWeight, tamano: cs.fontSize }
+    })
+    const mixto = [...document.querySelectorAll('button')].find((b) => b.textContent?.includes('Mixto'))
+    return { botones, mixtoY: mixto?.getBoundingClientRect().y ?? -1 }
+  })
+  const comprobar = (m: Awaited<ReturnType<typeof medir>>) => {
+    expect(m.botones).toHaveLength(3)
+    expect(new Set(m.botones.map((b) => b.peso)).size).toBe(1)
+    expect(new Set(m.botones.map((b) => b.tamano)).size).toBe(1)
+    for (const b of m.botones) {
+      expect(Math.abs(b.textoCentroX - b.centroX)).toBeLessThan(1.5)
+      expect(Math.abs(b.textoCentroY - b.centroY)).toBeLessThan(2.5)
+    }
+  }
+  const antes = await medir()
+  comprobar(antes)
+  await page.locator('.fuel-block .fuel-btn', { hasText: 'Eléctrica' }).click()
+  const despues = await medir()
+  comprobar(despues)
+  expect(Math.abs(despues.mixtoY - antes.mixtoY)).toBeLessThan(1)
+  const posicionCheck = await page.locator('.fuel-check', { hasText: '✓' }).evaluate((el) => getComputedStyle(el).position)
+  expect(posicionCheck).toBe('absolute')
+  await page.evaluate(() => { document.documentElement.dataset.theme = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light' })
+  comprobar(await medir())
+})
+
 for (const viewport of [{ name: 'móvil', width: 390, height: 844 }, { name: 'PC', width: 1280, height: 900 }]) {
   for (const theme of ['light', 'dark']) {
     test(`visual ${viewport.name} ${theme}: paso 4 legible, top 3 dentro y comparativa coherente`, async ({ page }) => {
