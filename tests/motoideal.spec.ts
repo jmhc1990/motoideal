@@ -1243,3 +1243,34 @@ test('manifest e iconos PWA con el logo', async ({ request }) => {
   const apple = await request.get('/apple-touch-icon.png');
   expect(apple.status()).toBe(200);
 });
+
+test('PWA standalone móvil: controles y cabecera bajan 22px extra, Safari normal no', async ({ page }) => {
+  const motoideal = new MotoIdealPage(page)
+    await page.setViewportSize({ width: 390, height: 844 })
+      await motoideal.goto()
+        await expect(page.locator('meta[name="apple-mobile-web-app-capable"]')).toHaveAttribute('content', 'yes')
+          const medir = () => page.evaluate(() => {
+              const top = (s: string) => document.querySelector(s)!.getBoundingClientRect().top
+                  return {
+                        tema: top('.theme-toggle'),
+                              idioma: top('.lang-toggle'),
+                                    titulo: top('h1'),
+                                          main: parseFloat(getComputedStyle(document.querySelector('main')!).paddingTop),
+                                              }
+                                                })
+                                                  const normal = await medir()
+                                                    expect(normal.tema).toBe(6)
+                                                      expect(normal.main).toBe(52)
+                                                        const regla = await page.evaluate(() => { for (const hoja of Array.from(document.styleSheets)) for (const r of Array.from(hoja.cssRules)) if (r instanceof CSSMediaRule && r.conditionText.includes('display-mode: standalone')) { const s = document.createElement('style'); s.textContent = Array.from(r.cssRules).map((x) => x.cssText).join(' '); document.head.appendChild(s); return r.conditionText } return '' })
+                                                          expect(regla).toContain('display-mode: standalone')
+                                                              /*
+                                                                })
+                                                                  */ expect((await medir()).tema).toBe(28)
+  await expect.poll(async () => (await medir()).tema).toBe(28)
+                                                                    const pwa = await medir()
+                                                                      expect(pwa.idioma).toBe(28)
+                                                                        expect(pwa.main).toBe(74)
+                                                                          expect(Math.abs(pwa.titulo - normal.titulo - 22)).toBeLessThanOrEqual(1)
+                                                                            expect(Math.abs(pwa.titulo - pwa.tema - (normal.titulo - normal.tema))).toBeLessThanOrEqual(1)
+                                                                            })
+                                                                            

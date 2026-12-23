@@ -1312,6 +1312,13 @@ html[data-theme="light"] .fuel-block{background:rgba(249,115,22,.10);border-colo
 
 /* PWA iPhone: bajar controles fijos y cabecera bajo Dynamic Island/notch. En Safari normal y PC el inset es 0. */
 @media (max-width: 768px) {
-  .home-btn, .theme-btn, .lang-toggle { top: calc(6px + env(safe-area-inset-top, 0px)); }
+  .home-btn, .theme-toggle, .lang-picker { top: calc(6px + env(safe-area-inset-top, 0px)); }
     } main { padding-top: calc(64px + env(safe-area-inset-top, 0px)); }
    
+/* PWA instalada (standalone): en iPhone env(safe-area-inset-top) no siempre baja el contenido lo suficiente y los controles quedan pegados arriba (confirmado tras PR57). Margen fijo extra de 22px solo en display-mode standalone y ancho móvil: Safari normal y PC no cambian. */
+@media (display-mode: standalone) and (max-width: 768px) {
+  .home-btn, .theme-toggle, .lang-picker { top: calc(28px + env(safe-area-inset-top, 0px)); }
+    main { padding-top: calc(86px + env(safe-area-inset-top, 0px)); }
+  main.home { padding-top: calc(74px + env(safe-area-inset-top, 0px)); }
+    }
+  
