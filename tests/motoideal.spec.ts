@@ -177,17 +177,33 @@ test('kit cambia según uso ciudad', async ({ page }) => {
 
 test('descatalogados: en segunda mano salen marcados, en nueva y me da igual no', async ({ page }) => {
   const motoideal = new MotoIdealPage(page)
+  // Con la clasificación por estilo, las Touring BMW también son elegibles en
+  // Viajes y desplazan a la R 1250 GS fuera del top 3 de la marca: hay que
+  // desplegar todas las sugerencias para comprobar elegibilidad, no ranking.
+  const expandAll = async () => {
+    for (let i = 0; i < 20; i++) {
+      const more = page.getByRole('button', { name: 'Ver más sugerencias' })
+      if (!(await more.count())) break
+      await more.click()
+    }
+  }
   await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85 m', 'Viajes', '8.000 a 15.000 km', 'Más de 12.000 €', 'Segunda mano', 'Con acompañante', 'Más de 900 cc', 'Sí'])
   await page.getByLabel(/Marca/).selectOption('BMW')
+  await expandAll()
   await expect(page.locator('.card .used-only').first()).toHaveText('Solo segunda mano')
-  await expect(page.locator('.card h2', { hasText: 'BMW R 1250 GS' }).first()).toBeVisible()
+  const gs = page.locator('.card').filter({ has: page.getByRole('heading', { name: 'BMW R 1250 GS', exact: true }) })
+  await expect(gs).toHaveCount(1)
+  await expect(gs.locator('.used-only')).toHaveText('Solo segunda mano')
   await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85 m', 'Viajes', '8.000 a 15.000 km', 'Más de 12.000 €', 'Nueva', 'Con acompañante', 'Más de 900 cc', 'Sí'])
   await page.getByLabel(/Marca/).selectOption('BMW')
+  await expandAll()
   await expect(page.locator('.card .used-only')).toHaveCount(0)
   await expect(page.locator('.card h2', { hasText: 'BMW R 1250 GS' })).toHaveCount(0)
   await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85 m', 'Viajes', '8.000 a 15.000 km', 'Más de 12.000 €', 'Me da igual', 'Con acompañante', 'Más de 900 cc', 'Sí'])
   await page.getByLabel(/Marca/).selectOption('BMW')
+  await expandAll()
   await expect(page.locator('.card .used-only')).toHaveCount(0)
+  await expect(page.locator('.card h2', { hasText: 'BMW R 1250 GS' })).toHaveCount(0)
 })
 
 
@@ -367,7 +383,7 @@ test('chips portada: espacios entre palabras y mismo alto en móvil', async ({ p
   const chips = page.locator('.hero-chips li')
   await expect(chips).toHaveCount(3)
   await expect(chips.nth(0)).toHaveText('1 min')
-  await expect(chips.nth(1)).toHaveText(/1\.028 modelos/)
+  await expect(chips.nth(1)).toHaveText(/1\.022 modelos/)
   await expect(chips.nth(2)).toHaveText(/58 marcas/)
   await expect(page.locator('.hero-chips')).not.toContainText('Top 3')
   const boxes = await chips.evaluateAll(els => els.map(el => { const r = el.getBoundingClientRect(); const s = getComputedStyle(el); return { h: r.height, gap: s.columnGap, align: s.justifyContent } }))
@@ -606,7 +622,7 @@ test('portada: chips compactos en una fila en móvil y PC, día y noche', async 
       const chips = page.locator('.hero-chips li')
       await expect(chips).toHaveCount(3)
       await expect(chips.nth(0)).toHaveText('1 min')
-      await expect(chips.nth(1)).toHaveText(/1\.028 modelos/)
+      await expect(chips.nth(1)).toHaveText(/1\.022 modelos/)
       await expect(chips.nth(2)).toHaveText(/58 marcas/)
       await expect(page.locator('.hero-chips')).not.toContainText('Top 3')
       const boxes = []
