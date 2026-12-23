@@ -1260,7 +1260,7 @@ test('PWA standalone móvil: controles y cabecera bajan 22px extra, Safari norma
                                                 })
                                                   const normal = await medir()
                                                     expect(normal.tema).toBe(6)
-                                                      expect(normal.main).toBe(64)
+                                                      expect(normal.main).toBe(52)
                                                         const cdp = await page.context().newCDPSession(page)
                                                           await cdp.send('Emulation.setEmulatedMedia', {
                                                               features: [{ name: 'display-mode', value: 'standalone' }],
@@ -1268,7 +1268,7 @@ test('PWA standalone móvil: controles y cabecera bajan 22px extra, Safari norma
                                                                   await expect.poll(async () => (await medir()).tema).toBe(28)
                                                                     const pwa = await medir()
                                                                       expect(pwa.idioma).toBe(28)
-                                                                        expect(pwa.main).toBe(86)
+                                                                        expect(pwa.main).toBe(74)
                                                                           expect(Math.abs(pwa.titulo - normal.titulo - 22)).toBeLessThanOrEqual(1)
                                                                             expect(Math.abs(pwa.titulo - pwa.tema - (normal.titulo - normal.tema))).toBeLessThanOrEqual(1)
                                                                             })
