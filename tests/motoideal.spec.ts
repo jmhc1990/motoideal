@@ -918,6 +918,41 @@ test('portada móvil: foto entera y título debajo sin pisarla', async ({ page }
 // (encaje, aprox., imagen no disponible, motivos, avisos, ficha, Inicio).
 test('resultados en los 5 idiomas sin restos en español', async ({ page }) => {
   const base = { license: 'B', experience: 'Empiezo ahora', height: 'Menos de 1,65 m', use: 'Campo', km: '3.000 a 8.000 km', budget: '500-40000', condition: 'Segunda mano', passenger: 'Solo', cc: '125 cc', luggage: 'No' }
+    const expected: Record<string, strin
+
+    test('PWA standalone móvil: controles y cabecera bajan 22px extra, Safari normal no', async ({ page }) => {
+      const motoideal = new MotoIdealPage(page)
+        await page.setViewportSize({ width: 390, height: 844 })
+          await motoideal.goto()
+            await expect(page.locator('meta[name="apple-mobile-web-app-capable"]')).toHaveAttribute('content', 'yes')
+              const medir = () => page.evaluate(() => {
+                  const top = (s: string) => document.querySelector(s)!.getBoundingClientRect().top
+                      return {
+                            tema: top('.theme-btn'),
+                                  idioma: top('.lang-toggle'),
+                                        titulo: top('h1'),
+                                              main: parseFloat(getComputedStyle(document.querySelector('main')!).paddingTop),
+                                                  }
+                                                    })
+                                                      const normal = await medir()
+                                                        expect(normal.tema).toBe(6)
+                                                          expect(normal.main).toBe(64)
+                                                            const cdp = await page.context().newCDPSession(page)
+                                                              await cdp.send('Emulation.setEmulatedMedia', {
+                                                                  features: [{ name: 'display-mode', value: 'standalone' }],
+                                                                    })
+                                                                      await expect.poll(async () => (await medir()).tema).toBe(28)
+                                                                        const pwa = await medir()
+                                                                          expect(pwa.idioma).toBe(28)
+                                                                            expect(pwa.main).toBe(86)
+                                                                              expect(Math.abs(pwa.titulo - normal.titulo - 22)).toBeLessThanOrEqual(1)
+                                                                                expect(Math.abs(pwa.titulo - pwa.tema - (normal.titulo - normal.tema))).toBeLessThanOrEqual(1)
+                                                                                })
+
+// Jose 2026-12-22: al cambiar de idioma, en resultados quedaban textos en español
+// (encaje, aprox., imagen no disponible, motivos, avisos, ficha, Inicio).
+test('resultados en los 5 idiomas sin restos en español', async ({ page }) => {
+  const base = { license: 'B', experience: 'Empiezo ahora', height: 'Menos de 1,65 m', use: 'Campo', km: '3.000 a 8.000 km', budget: '500-40000', condition: 'Segunda mano', passenger: 'Solo', cc: '125 cc', luggage: 'No' }
   const expected: Record<string, string[]> = {
     en: ['Home', 'fit', 'approx.', 'Image not available', 'Designed for off-road', 'high for you', 'try it first', 'See specs and photos'],
     fr: ['Accueil', 'd’adéquation', 'environ', 'Image non disponible', 'Pensée pour le tout-terrain', 'haute pour vous', 'essayez-la avant', 'Voir fiche et photos'],
