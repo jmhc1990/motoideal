@@ -1252,7 +1252,7 @@ test('PWA standalone móvil: controles y cabecera bajan 22px extra, Safari norma
           const medir = () => page.evaluate(() => {
               const top = (s: string) => document.querySelector(s)!.getBoundingClientRect().top
                   return {
-                        tema: top('.theme-btn'),
+                        tema: top('.theme-toggle'),
                               idioma: top('.lang-toggle'),
                                     titulo: top('h1'),
                                           main: parseFloat(getComputedStyle(document.querySelector('main')!).paddingTop),
