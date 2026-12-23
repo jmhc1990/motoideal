@@ -1158,3 +1158,77 @@ test('catálogo eléctricas: conteo 1.029 y 61 marcas, sin versiones MX no matri
   await page.getByLabel('Modelo').fill('Zero XE')
   await expect(page.locator('.model-result')).toHaveCount(1)
 })
+
+// Selector de combustible visible y Solo diferencias (Jose, 2026-12-23):
+// no encontró las eléctricas porque el selector se veía poco.
+test('combustible: título claro en paso 4, botones grandes y marca en el elegido, en 6 idiomas', async ({ page }) => {
+  const motoideal = new MotoIdealPage(page)
+  await motoideal.goto()
+  await motoideal.start()
+  for (const answer of ['B', 'Empiezo ahora', '1,65 a 1,75 m']) await motoideal.answer(answer)
+  await expect(page.getByText('Paso 4 de 10')).toBeVisible()
+  await expect(page.getByRole('heading', { name: '¿Gasolina o eléctrica?' })).toBeVisible()
+  await expect(page.getByText('Elige primero el combustible y después el uso.')).toBeVisible()
+  const gasolina = page.locator('[data-fuel="Gasolina"]')
+  const electrica = page.locator('[data-fuel="Eléctrica"]')
+  await expect(gasolina).toHaveAttribute('aria-pressed', 'true')
+  await expect(gasolina).toContainText('✓')
+  const box = await electrica.boundingBox()
+  expect(box?.height ?? 0).toBeGreaterThanOrEqual(56)
+  await electrica.click()
+  await expect(electrica).toHaveAttribute('aria-pressed', 'true')
+  await expect(electrica).toContainText('✓')
+  await expect(gasolina).not.toContainText('✓')
+  // En móvil el paso 4 entero entra sin bajar (Jose, 2026-12-23): selector,
+  // los 5 usos incluido Mixto y el botón Atrás dentro de la pantalla.
+  await page.setViewportSize({ width: 390, height: 700 })
+  await page.goto('/?test')
+  await page.waitForTimeout(300)
+  await page.locator('#start').click()
+  await page.waitForTimeout(300)
+  for (let i = 0; i < 3; i++) { await page.locator('button[data-answer]').first().click(); await page.waitForTimeout(300) }
+  await expect(page.getByText('Paso 4 de 10')).toBeVisible()
+  for (const label of ['[data-fuel="Eléctrica"]', 'button[data-answer="Mixto"]', '#back']) {
+    const itemBox = await page.locator(label).boundingBox()
+    expect(itemBox, label).not.toBeNull()
+    expect((itemBox?.y ?? 9999) + (itemBox?.height ?? 0), label).toBeLessThanOrEqual(700)
+  }
+  const titles: Record<string, string> = { en: 'Petrol or electric?', fr: 'Essence ou électrique ?', pt: 'Gasolina ou elétrica?', de: 'Benzin oder elektrisch?', it: 'Benzina o elettrica?' }
+  for (const [lang, title] of Object.entries(titles)) {
+    await page.goto(`/?lang=${lang}&test`)
+    await page.waitForTimeout(300)
+    await page.locator('#start').click()
+    await page.waitForTimeout(300)
+    await page.locator('button[data-answer]').first().click()
+    await page.waitForTimeout(300)
+    await page.locator('button[data-answer]').first().click()
+    await page.waitForTimeout(300)
+    await page.locator('button[data-answer]').first().click()
+    await page.waitForTimeout(300)
+    await expect(page.locator('.fuel-title')).toHaveText(title)
+  }
+})
+
+test('solo diferencias: sin cabeceras huérfanas, aviso de filas ocultas y estado si todo coincide', async ({ page }) => {
+  const motoideal = new MotoIdealPage(page)
+  await motoideal.goto()
+  // Misma moto contra sí misma: todo coincide, no debe quedar ni una
+  // cabecera de grupo suelta y debe salir el aviso de coincidencia total.
+  const first = await page.locator('#compare-a option').first().getAttribute('value')
+  await page.locator('#compare-a').selectOption(first!)
+  await page.locator('#compare-b').selectOption(first!)
+  await page.getByRole('button', { name: 'Comparar', exact: true }).click()
+  await page.locator('#manual-compare-result [data-compare-diff]').check()
+  await expect(page.locator('#manual-compare-result .compare-group')).toHaveCount(0)
+  await expect(page.locator('#manual-compare-result .compare-empty')).toContainText('Coinciden en todo lo comparado')
+  await expect(page.locator('#manual-compare-result .compare-hidden-note')).toContainText('filas iguales ocultas:')
+  // Dos motos distintas: cada cabecera de grupo lleva filas debajo.
+  const options = await page.locator('#compare-b option').all()
+  await page.locator('#compare-b').selectOption((await options[5].getAttribute('value'))!)
+  await page.getByRole('button', { name: 'Comparar', exact: true }).click()
+  await page.locator('#manual-compare-result [data-compare-diff]').check()
+  const groups = await page.locator('#manual-compare-result .compare-group').count()
+  expect(groups).toBeGreaterThan(0)
+  const orphan = await page.evaluate(() => [...document.querySelectorAll('#manual-compare-result .compare-group')].some(g => !g.nextElementSibling || g.nextElementSibling.classList.contains('compare-group')))
+  expect(orphan).toBe(false)
+})
