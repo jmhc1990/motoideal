@@ -1312,6 +1312,6 @@ html[data-theme="light"] .fuel-block{background:rgba(249,115,22,.10);border-colo
 
 /* PWA iPhone: bajar controles fijos y cabecera bajo Dynamic Island/notch. En Safari normal y PC el inset es 0. */
 @media (max-width: 768px) {
-  .home-btn, .theme-btn, .lang-toggle { top: calc(10px + env(safe-area-inset-top, 0px)); }
+  .home-btn, .theme-btn, .lang-toggle { top: calc(6px + env(safe-area-inset-top, 0px)); }
     } main { padding-top: calc(64px + env(safe-area-inset-top, 0px)); }
    
