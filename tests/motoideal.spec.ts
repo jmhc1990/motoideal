@@ -655,7 +655,8 @@ test.describe('SEO espanol, favicon y ajuste PC', () => {
     const langButtons = (await page.locator('.lang-picker [data-lang-choice]').allTextContents()).map((x) => x.trim());
     expect(langButtons).toHaveLength(6); expect(langButtons.join(' ')).toContain('ES'); expect(langButtons.join(' ')).toContain('FR'); expect(langButtons.join(' ')).toContain('Français'); await expect(page.locator('.lang-toggle')).toContainText('🇪🇸ES');
     const iconHrefs = await page.locator('link[rel="icon"], link[rel="apple-touch-icon"]').evaluateAll((els) => els.map((el) => el.getAttribute('href')));
-    expect(iconHrefs).toEqual(expect.arrayContaining(['/favicon.ico', '/icon-192.png', '/favicon.svg']));
+    expect(iconHrefs).toEqual(['/icon-192.png', '/apple-touch-icon.png']);
+    await expect(page.locator('meta[name="viewport"]')).toHaveAttribute('content', /viewport-fit=cover/);
     for (const href of ['/favicon.ico', '/icon-192.png', '/favicon.svg']) {
       const response = await page.request.get(href);
       expect(response.ok(), href).toBeTruthy();
