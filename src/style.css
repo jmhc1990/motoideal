@@ -1277,3 +1277,35 @@ html[data-theme="light"] button:focus-visible, html[data-theme="light"] input:fo
 /* Selector de combustible dentro del paso de uso (sin añadir pregunta) */
 .fuel-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:0 auto 18px;width:min(720px,100%)}
 .fuel-btn{flex:1 1 0;min-width:0;min-height:48px;padding-inline:8px;background:#fff;color:#17202a}
+
+/* Selector de combustible bien visible (Jose, 2026-12-23): no encontró las
+   eléctricas porque el selector se veía poco. Bloque propio con título,
+   botones grandes como los del uso y marca evidente en el elegido. */
+.fuel-block{width:min(560px,100%);margin:0 auto 22px;padding:16px;border:1px solid color-mix(in srgb,var(--orange) 45%,var(--line));border-radius:18px;background:rgba(249,115,22,.08);text-align:center}
+.fuel-title{margin:0 0 4px;font-size:1.35rem;line-height:1.2}
+.fuel-hint{margin:0 0 14px;opacity:.85}
+.fuel-block .fuel-row{width:100%;margin:0}
+.fuel-block .fuel-btn{min-height:58px;font-size:1.05rem;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:6px}
+.fuel-check{width:1em;font-weight:900}
+.compare-hidden-note{font-weight:600;opacity:.8;font-size:.9em}
+.compare-empty td{padding:16px;text-align:center}
+html[data-theme="light"] .fuel-block{background:rgba(249,115,22,.10);border-color:#fdba74}
+
+/* Paso 4 en móvil sin bajar (Jose, 2026-12-23): no le gusta tener que bajar
+   para ver Mixto. Solo en móvil y solo en el paso con selector de
+   combustible: bloque más bajo en una fila de 3, ayuda corta, usos y
+   huecos más juntos. El selector sigue viéndose de un vistazo con su ✓. */
+@media (max-width: 640px) {
+  main:has(> .fuel-block) { gap: 10px; padding-top: 56px; padding-bottom: 16px; }
+  main:has(> .fuel-block) h1 { font-size: 1.7rem; }
+  main:has(> .fuel-block) .fuel-block { margin-bottom: 0; padding: 10px; }
+  main:has(> .fuel-block) .fuel-title { font-size: 1.15rem; margin-bottom: 2px; }
+  main:has(> .fuel-block) .fuel-hint { font-size: .88rem; margin-bottom: 8px; }
+  main:has(> .fuel-block) .fuel-row { gap: 8px; flex-wrap: nowrap; }
+  main:has(> .fuel-block) .fuel-btn { min-height: 48px; font-size: .98rem; padding-inline: 4px; gap: 4px; }
+  main:has(> .fuel-block) .options.question-options { gap: 8px; }
+  main:has(> .fuel-block) .options.question-options button { min-height: 52px; padding: 6px 16px; }
+  main:has(> .fuel-block) .option-title { font-size: 1.125rem; }
+  main:has(> .fuel-block) .option-hint { font-size: .9375rem; }
+  main:has(> .fuel-block) .back { min-height: 44px; padding: 8px 18px; }
+}
