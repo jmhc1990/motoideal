@@ -1,7 +1,10 @@
-// Base de datos MotoIdeal: 1022 modelos, 58 marcas. Los secondHandOnly son descatalogados: solo salen en segunda mano y su precio ya es orientativo usado en España.
+// Base de datos MotoIdeal: 1029 modelos, 61 marcas. Los secondHandOnly son descatalogados: solo salen en segunda mano y su precio ya es orientativo usado en España.
 // Datos orientativos España, diciembre 2026. Precios y costes a revisar en la web oficial de cada marca antes de publicar.
 // Fuentes de contraste: webs oficiales de fabricantes en España y fichas de motos.net / motofichas.
-export const DATA_UPDATED = '2026-12-20'
+// Eléctricas (2026-12-23): solo versiones homologadas y matriculables en España.
+// En eléctricas el carnet lo marca la potencia nominal continua homologada
+// (licenseClass), no el pico; power guarda el pico en CV para puntuar y avisar.
+export const DATA_UPDATED = '2026-12-23'
 
 export type Bike = {
   name: string
@@ -15,6 +18,12 @@ export type Bike = {
   maintenanceYear: number
   limitableA2: boolean
   secondHandOnly?: boolean
+  fuel?: 'electrica'
+  rangeKm?: number
+  licenseClass?: 'AM' | 'A1' | 'A2' | 'A'
+  primaryUse?: string
+  secondaryUse?: string
+  topSpeedKmh?: number
   use: { ciudad: number; viaje: number; campo: number }
 }
 
@@ -1041,4 +1050,14 @@ export const bikes: Bike[] = [
   { name: "AJP PR4 240 Supermoto", family: 'Deportiva', type: "Supermotard", cc: 233, power: 20, price: 4399, seatCm: 88, weightKg: 115, maintenanceYear: 460, limitableA2: false, secondHandOnly: true, use: { ciudad: 7, viaje: 3, campo: 3 } },
   { name: "AJP PR7 650 Adventure", family: 'Trail', type: "Trail adventure", cc: 600, power: 58, price: 11650, seatCm: 92, weightKg: 165, maintenanceYear: 650, limitableA2: true, use: { ciudad: 4, viaje: 8, campo: 9 } },
   { name: "TM Racing EN 144", family: 'Trail', type: "Enduro", cc: 144, power: 38, price: 3800, seatCm: 96, weightKg: 100, maintenanceYear: 1000, limitableA2: false, secondHandOnly: true, use: { ciudad: 1, viaje: 1, campo: 10 } },
+  // Eléctricas homologadas y matriculables en España (2026-12-23). Fuera las
+  // versiones MX/circuito no matriculables. power = pico en CV; el carnet lo
+  // marca licenseClass por potencia nominal continua homologada.
+  { name: "Talaria Komodo L3e", family: 'Trail', type: "Eléctrica trail ligera", cc: 0, power: 30, price: 7390, seatCm: 91, weightKg: 98, maintenanceYear: 220, limitableA2: false, fuel: 'electrica', rangeKm: 115, licenseClass: 'A1', primaryUse: 'Campo', secondaryUse: 'Ciudad y mixto ligero', topSpeedKmh: 105, use: { ciudad: 7, viaje: 2, campo: 10 } },
+  { name: "Talaria Sting Pro L1e", family: 'Trail', type: "Eléctrica trail ligera", cc: 0, power: 12, price: 5490, seatCm: 84, weightKg: 74, maintenanceYear: 200, limitableA2: false, fuel: 'electrica', rangeKm: 100, licenseClass: 'AM', primaryUse: 'Mixto ligero', secondaryUse: 'Ciudad y campo', topSpeedKmh: 45, use: { ciudad: 8, viaje: 1, campo: 9 } },
+  { name: "Zero XE", family: 'Trail', type: "Eléctrica trail ligera", cc: 0, power: 21, price: 6715, seatCm: 90, weightKg: 101, maintenanceYear: 230, limitableA2: false, fuel: 'electrica', rangeKm: 100, licenseClass: 'A1', primaryUse: 'Campo', secondaryUse: 'Mixto ligero', topSpeedKmh: 85, use: { ciudad: 6, viaje: 2, campo: 10 } },
+  { name: "Zero S", family: 'Deportiva', type: "Eléctrica naked", cc: 0, power: 60, price: 17280, seatCm: 79, weightKg: 223, maintenanceYear: 300, limitableA2: false, fuel: 'electrica', rangeKm: 262, licenseClass: 'A1', primaryUse: 'Ciudad', secondaryUse: 'Carretera', topSpeedKmh: 139, use: { ciudad: 9, viaje: 6, campo: 0 } },
+  { name: "Zero SR/F", family: 'Deportiva', type: "Eléctrica naked", cc: 0, power: 111, price: 21090, seatCm: 79, weightKg: 227, maintenanceYear: 360, limitableA2: false, fuel: 'electrica', rangeKm: 283, licenseClass: 'A', primaryUse: 'Carretera', secondaryUse: 'Ciudad', topSpeedKmh: 200, use: { ciudad: 7, viaje: 7, campo: 0 } },
+  { name: "Zero DSR/X", family: 'Trail', type: "Eléctrica trail viajera", cc: 0, power: 100, price: 21600, seatCm: 83, weightKg: 247, maintenanceYear: 390, limitableA2: false, fuel: 'electrica', rangeKm: 288, licenseClass: 'A', primaryUse: 'Viajes', secondaryUse: 'Campo', topSpeedKmh: 180, use: { ciudad: 5, viaje: 9, campo: 7 } },
+  { name: "Stark Varg EX", family: 'Trail', type: "Eléctrica enduro", cc: 0, power: 60, price: 12990, seatCm: 99, weightKg: 120, maintenanceYear: 320, limitableA2: false, fuel: 'electrica', licenseClass: 'A1', primaryUse: 'Campo', secondaryUse: 'Mixto', use: { ciudad: 2, viaje: 1, campo: 10 } },
 ]
