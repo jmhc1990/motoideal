@@ -383,8 +383,8 @@ test('chips portada: espacios entre palabras y mismo alto en móvil', async ({ p
   const chips = page.locator('.hero-chips li')
   await expect(chips).toHaveCount(3)
   await expect(chips.nth(0)).toHaveText('1 min')
-  await expect(chips.nth(1)).toHaveText(/1\.022 modelos/)
-  await expect(chips.nth(2)).toHaveText(/58 marcas/)
+  await expect(chips.nth(1)).toHaveText(/1\.029 modelos/)
+  await expect(chips.nth(2)).toHaveText(/61 marcas/)
   await expect(page.locator('.hero-chips')).not.toContainText('Top 3')
   const boxes = await chips.evaluateAll(els => els.map(el => { const r = el.getBoundingClientRect(); const s = getComputedStyle(el); return { h: r.height, gap: s.columnGap, align: s.justifyContent } }))
   expect(new Set(boxes.map(b => Math.round(b.h))).size).toBe(1)
@@ -622,8 +622,8 @@ test('portada: chips compactos en una fila en móvil y PC, día y noche', async 
       const chips = page.locator('.hero-chips li')
       await expect(chips).toHaveCount(3)
       await expect(chips.nth(0)).toHaveText('1 min')
-      await expect(chips.nth(1)).toHaveText(/1\.022 modelos/)
-      await expect(chips.nth(2)).toHaveText(/58 marcas/)
+      await expect(chips.nth(1)).toHaveText(/1\.029 modelos/)
+      await expect(chips.nth(2)).toHaveText(/61 marcas/)
       await expect(page.locator('.hero-chips')).not.toContainText('Top 3')
       const boxes = []
       for (let i = 0; i < 3; i++) boxes.push(await chips.nth(i).boundingBox())
@@ -886,7 +886,7 @@ test('portada móvil: título alineado, logo centrado y datos visibles', async (
   const brand = page.locator('.hero-brand')
   const chips = page.locator('.hero-chips')
   await expect(title).toBeVisible()
-  await expect(chips).toContainText('1.022')
+  await expect(chips).toContainText('1.029')
   const [titleBox, leadBox, logoBox, brandBox, chipsBox, fontSize] = await Promise.all([
     title.boundingBox(), lead.boundingBox(), logo.boundingBox(), brand.boundingBox(), chips.boundingBox(),
     title.evaluate(el => parseFloat(getComputedStyle(el).fontSize)),
@@ -1076,11 +1076,11 @@ test('clasificación: Viajes sin Rebel y con Touring, Ciudad marchas con Custom'
   await expect(page.locator('.card')).toHaveCount(0)
 })
 
-test('clasificación: Campo sin Motocross ni supermotard y catálogo 1.022', async ({ page }) => {
+test('clasificación: Campo sin Motocross ni supermotard y catálogo 1.029', async ({ page }) => {
   const motoideal = new MotoIdealPage(page)
   await motoideal.goto()
-  await expect(page.locator('.hero-chips')).toContainText('1.022')
-  await expect(page.locator('.hero-chips')).toContainText('58 marcas')
+  await expect(page.locator('.hero-chips')).toContainText('1.029')
+  await expect(page.locator('.hero-chips')).toContainText('61 marcas')
   await page.getByLabel('Modelo').fill('Fantic XX')
   await expect(page.locator('.model-result')).toHaveCount(0)
   await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85 m', 'Campo', '8.000 a 15.000 km', '7.000 a 12.000 €', 'Nueva', 'Solo', '600 a 900 cc', 'Sí'])
@@ -1088,4 +1088,73 @@ test('clasificación: Campo sin Motocross ni supermotard y catálogo 1.022', asy
   const campo = (await page.locator('.card').allTextContents()).join(' ').toLowerCase()
   expect(campo).not.toContain('motocross')
   expect(campo).not.toContain('supermotard')
+})
+
+// Eléctricas homologadas (Jose, 2026-12-23): combustible dentro del paso de
+// uso, sin pasar de 10 preguntas. Stark solo campo y presupuesto alto.
+test('eléctricas: 10 preguntas, Stark solo campo presupuesto alto y gasolina sin eléctricas', async ({ page }) => {
+  const motoideal = new MotoIdealPage(page)
+  await motoideal.goto()
+  await motoideal.start()
+  for (const answer of ['A', 'Más de 3 años', '1,75 a 1,85 m']) await motoideal.answer(answer)
+  await expect(page.getByText('Paso 4 de 10')).toBeVisible()
+  await expect(page.locator('[data-fuel]')).toHaveCount(3)
+  await motoideal.answer('Eléctrica')
+  for (const answer of ['Campo', '8.000 a 15.000 km', 'Más de 12.000 €', 'Nueva', 'Solo', 'Me da igual', 'No']) await motoideal.answer(answer)
+  const alto = (await page.locator('.card').allTextContents()).join(' ')
+  expect(alto).toContain('Stark Varg EX')
+  expect(alto).toContain('eléctrica')
+  expect(alto).not.toContain('Talaria Komodo')
+  await motoideal.completeTest(['A1', '1 a 3 años', '1,75 a 1,85 m', 'Eléctrica', 'Campo', '3.000 a 8.000 km', '7.000 a 12.000 €', 'Nueva', 'Solo', 'Me da igual', 'No'])
+  const medio = (await page.locator('.card').allTextContents()).join(' ')
+  expect(medio).toMatch(/Talaria Komodo L3e|Zero XE/)
+  expect(medio).not.toContain('Stark')
+  await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85 m', 'Campo', '8.000 a 15.000 km', 'Más de 12.000 €', 'Nueva', 'Solo', '600 a 900 cc', 'No'])
+  const gasolina = (await page.locator('.card').allTextContents()).join(' ')
+  expect(gasolina).not.toContain('Stark')
+  expect(gasolina).not.toContain('CV de pico')
+})
+
+test('eléctricas: encaje ciudad y mixto ligero con carnet B y aviso L1e', async ({ page }) => {
+  const motoideal = new MotoIdealPage(page)
+  await motoideal.completeTest(['B', '1 a 3 años', '1,65 a 1,75 m', 'Eléctrica', 'Ciudad', '3.000 a 8.000 km', 'Más de 12.000 €', 'Nueva', 'Solo', 'Me da igual', 'Me da igual'])
+  const ciudad = (await page.locator('.card').allTextContents()).join(' ')
+  expect(ciudad).toContain('Zero S')
+  expect(ciudad).toContain('autonomía aprox. 262 km')
+  expect(ciudad).toContain('CV de pico')
+  expect(ciudad).not.toContain('Stark')
+  await motoideal.completeTest(['B', 'Empiezo ahora', '1,65 a 1,75 m', 'Eléctrica', 'Mixto', 'Menos de 3.000 km', '3.000 a 7.000 €', 'Nueva', 'Solo', 'Me da igual', 'No'])
+  const mixto = (await page.locator('.card').allTextContents()).join(' ')
+  expect(mixto).toContain('Talaria Sting Pro L1e')
+  expect(mixto).toContain('Ciclomotor L1e')
+  expect(mixto).toContain('45 km/h')
+})
+
+test('nota de precios y costes en el pie, en los 6 idiomas', async ({ page }) => {
+  const expected: Record<string, string> = {
+    es: 'Precios y costes orientativos, actualizados en cada revisión del catálogo',
+    en: 'Indicative prices and costs, updated at each catalogue review',
+    fr: 'Prix et coûts indicatifs, mis à jour à chaque révision du catalogue',
+    pt: 'Preços e custos orientativos, atualizados em cada revisão do catálogo',
+    de: 'Richtpreise und -kosten, bei jeder Katalogprüfung aktualisiert',
+    it: 'Prezzi e costi indicativi, aggiornati a ogni revisione del catalogo',
+  }
+  for (const [lang, text] of Object.entries(expected)) {
+    await page.goto(`/?lang=${lang}`)
+    await page.waitForTimeout(400)
+    await expect(page.locator('main')).toContainText(text)
+  }
+})
+
+test('catálogo eléctricas: conteo 1.029 y 61 marcas, sin versiones MX no matriculables', async ({ page }) => {
+  const motoideal = new MotoIdealPage(page)
+  await motoideal.goto()
+  await expect(page.locator('.hero-chips')).toContainText('1.029')
+  await expect(page.locator('.hero-chips')).toContainText('61 marcas')
+  await page.getByLabel('Modelo').fill('Stark Varg EX')
+  await expect(page.locator('.model-result')).toHaveCount(1)
+  await page.getByLabel('Modelo').fill('Komodo MX')
+  await expect(page.locator('.model-result')).toHaveCount(0)
+  await page.getByLabel('Modelo').fill('Zero XE')
+  await expect(page.locator('.model-result')).toHaveCount(1)
 })
