@@ -1329,3 +1329,7 @@ html[data-theme="light"] .fuel-block{background:rgba(249,115,22,.10);border-colo
   body::before { height: calc(74px + env(safe-area-inset-top, 0px)); border-bottom: 0; background: #0b1220; }
   html[data-theme="light"] body::before { background: #fff7ed; }
 }
+/* Selector de combustible del paso 4 centrado (Jose, 2026-12-23): Gasolina, Eléctrica y Me da igual con la misma negrita y tamaño, texto centrado horizontal y vertical, y check en la esquina sin desplazar el texto ni bajar Mixto. Válido en claro y oscuro. */
+.fuel-block .fuel-btn{position:relative;font-weight:800;line-height:1.15;text-align:center;white-space:nowrap}
+.fuel-block .fuel-btn.selected{font-weight:800}
+.fuel-check{position:absolute;top:-.45rem;left:-.45rem;width:1.2rem;height:1.2rem;display:grid;place-items:center;border:2px solid var(--orange);border-radius:50%;background:#fff;color:#c2410c;font-size:.78rem;font-weight:900;line-height:1;box-shadow:0 2px 8px rgba(0,0,0,.18);pointer-events:none}
