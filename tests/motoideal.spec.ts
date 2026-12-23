@@ -655,8 +655,8 @@ test.describe('SEO espanol, favicon y ajuste PC', () => {
     const langButtons = (await page.locator('.lang-picker [data-lang-choice]').allTextContents()).map((x) => x.trim());
     expect(langButtons).toHaveLength(6); expect(langButtons.join(' ')).toContain('ES'); expect(langButtons.join(' ')).toContain('FR'); expect(langButtons.join(' ')).toContain('Français'); await expect(page.locator('.lang-toggle')).toContainText('🇪🇸ES');
     const iconHrefs = await page.locator('link[rel="icon"], link[rel="apple-touch-icon"]').evaluateAll((els) => els.map((el) => el.getAttribute('href')));
-    expect(iconHrefs).toEqual(expect.arrayContaining(['/favicon.ico', '/favicon-192.png', '/favicon.svg']));
-    for (const href of ['/favicon.ico', '/favicon-192.png', '/favicon.svg']) {
+    expect(iconHrefs).toEqual(expect.arrayContaining(['/favicon.ico', '/icon-192.png', '/favicon.svg']));
+    for (const href of ['/favicon.ico', '/icon-192.png', '/favicon.svg']) {
       const response = await page.request.get(href);
       expect(response.ok(), href).toBeTruthy();
     }
@@ -1232,3 +1232,13 @@ test('solo diferencias: sin cabeceras huérfanas, aviso de filas ocultas y estad
   const orphan = await page.evaluate(() => [...document.querySelectorAll('#manual-compare-result .compare-group')].some(g => !g.nextElementSibling || g.nextElementSibling.classList.contains('compare-group')))
   expect(orphan).toBe(false)
 })
+
+test('manifest e iconos PWA con el logo', async ({ request }) => {
+  const manifest = await request.get('/manifest.webmanifest');
+  expect(manifest.ok()).toBeTruthy();
+  const data = await manifest.json();
+  expect(data.icons.some((icon: { src: string }) => icon.src.includes('icon-512'))).toBeTruthy();
+  expect(data.icons.some((icon: { purpose: string }) => icon.purpose === 'maskable')).toBeTruthy();
+  const apple = await request.get('/apple-touch-icon.png');
+  expect(apple.status()).toBe(200);
+});
