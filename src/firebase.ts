@@ -19,11 +19,11 @@ function toFields(data: Record<string, string | number>): Record<string, unknown
   return fields
 }
 
-export async function saveAnonymous(collection: 'tests' | 'votes' | 'reports' | 'events', data: Record<string, string | number>): Promise<void> {
+export async function saveAnonymous(collection: 'tests' | 'votes' | 'reports' | 'events', data: Record<string, string | number>): Promise<boolean> {
   // Separación determinista: en pruebas no se escribe en producción.
-  if (!analyticsEnabled) return
+  if (!analyticsEnabled) return false
   try {
-    await fetch(
+    const response = await fetch(
       `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents/${collection}?key=${firebaseConfig.apiKey}`,
       {
         method: 'POST',
@@ -31,7 +31,9 @@ export async function saveAnonymous(collection: 'tests' | 'votes' | 'reports' | 
         body: JSON.stringify({ fields: toFields(data) }),
       },
     )
+    return response.ok
   } catch {
     // Sin conexión o reglas cerradas: la web sigue funcionando igual.
+    return false
   }
 }

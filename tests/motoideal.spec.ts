@@ -176,7 +176,7 @@ test('privacidad, buscador, comparativa manual e idiomas', async ({ page }) => {
   await expect(page).toHaveURL(/lang=en/)
 })
 
-test('voto interruptor, aviso de precio local y comparativa ordenable', async ({ page }) => {
+test('voto interruptor, seguir precio local y comparativa ordenable', async ({ page }) => {
   const motoideal = new MotoIdealPage(page)
   await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85 m', 'Campo', '8.000 a 15.000 km', '7.000 a 12.000 €', 'Nueva', 'Con acompañante', '600 a 900 cc', 'Sí'])
   const vote = page.getByRole('button', { name: '¿Te encaja? Votar' }).first()
@@ -184,8 +184,9 @@ test('voto interruptor, aviso de precio local y comparativa ordenable', async ({
   await expect(page.getByRole('button', { name: /Votada/ }).first()).toHaveAttribute('aria-pressed', 'true')
   await page.getByRole('button', { name: /Votada/ }).first().click()
   await expect(page.getByRole('button', { name: '¿Te encaja? Votar' }).first()).toHaveAttribute('aria-pressed', 'false')
-  await page.getByRole('button', { name: 'Guardar aviso de precio' }).first().click()
-  await expect(page.getByRole('button', { name: /Aviso guardado en este navegador/ }).first()).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Guardar aviso de precio' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Seguir precio' }).first().click()
+  await expect(page.getByRole('button', { name: /Siguiendo precio/ }).first()).toBeVisible()
   await expect(page.getByText('Se guarda solo en este navegador. No enviamos correos ni avisos automáticos.').first()).toBeVisible()
   await expect(page.getByRole('button', { name: 'Informar de un error' })).toHaveCount(0)
   await expect(page.getByText(/Aviso anónimo/)).toHaveCount(0)
@@ -501,8 +502,8 @@ test('tarjeta minimalista: acciones agrupadas pequeñas en filas y enlaces compa
       return {
         actions, gaps,
         padLeft: actions[0].left - cr.left, padRight: cr.right - Math.max(...actions.map((a) => a.right)),
-        fichaGap: byText('Ver ficha').top - byText('Guardar aviso').bottom,
-        dealerGap: byText('Concesionario').top - byText('Ver ficha').bottom,
+        fichaGap: byText('Ver ficha').top - byText('Seguir precio').bottom,
+        dealerGap: byText('Buscar concesionario').top - byText('Ver ficha').bottom,
         overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
       }
     })
@@ -768,7 +769,7 @@ test('reporte con detalle en tarjeta, anonimo y sin scroll lateral en movil', as
                 await card.getByPlaceholder('¿Qué está mal?').fill('El precio parece de otro año');
                   await expect(card.getByText('Anónimo: no pedimos tu nombre ni tu correo.')).toBeVisible();
                     await card.getByRole('button', { name: 'Enviar aviso' }).click();
-                      await expect(card.getByText('✓ Aviso enviado, gracias')).toBeVisible();
+                      await expect(card.getByText('Entorno de pruebas: aviso no enviado, no cuenta.')).toBeVisible(); await expect(card.getByRole('button', { name: 'Enviar aviso' })).toBeEnabled(); await expect(card.getByPlaceholder('¿Qué está mal?')).toHaveValue('El precio parece de otro año');
                         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
                           expect(overflow).toBeLessThanOrEqual(0);
                           });
@@ -1337,3 +1338,42 @@ test('PWA standalone movil: barra superior sin linea ni franja', async ({ page }
   expect(reglas).toContain('rgb(255, 247, 237)');
   expect(reglas).toContain('rgb(11, 18, 32)');
 });
+
+
+test('píldoras de portada con contraste AA en claro y oscuro, móvil y PC', async ({ page }) => {
+  const motoideal = new MotoIdealPage(page)
+  for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 900 }]) {
+    for (const theme of ['light', 'dark']) {
+      await page.setViewportSize(viewport)
+      await motoideal.goto()
+      await page.evaluate((t) => { document.documentElement.dataset.theme = t; localStorage.setItem('motoideal-theme', t) }, theme)
+      await expect(page.locator('.hero-chips')).toContainText('1.029')
+      const ratios = await page.evaluate(() => {
+        const parse = (rgb: string) => rgb.match(/[\d.]+/g)!.map(Number)
+        const lum = (c: number[]) => { const f = (v: number) => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4) }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]) }
+        const ratio = (fg: string, bg: string) => { const a = lum(parse(fg)); const b = lum(parse(bg)); return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) }
+        return [...document.querySelectorAll('.hero-chips li')].flatMap(li => {
+          const bg = getComputedStyle(li).backgroundColor
+          const strong = li.querySelector('strong')!
+          return [ratio(getComputedStyle(li).color, bg), ratio(getComputedStyle(strong).color, bg)]
+        })
+      })
+      for (const r of ratios) expect(r, `${viewport.width}px ${theme}`).toBeGreaterThanOrEqual(4.5)
+    }
+  }
+})
+
+test('solo diferencias: checkbox junto a su etiqueta en móvil y precios con separador', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  const motoideal = new MotoIdealPage(page)
+  await motoideal.goto()
+  await page.getByRole('button', { name: 'Comparar', exact: true }).click()
+  const box = await page.locator('#manual-compare-result [data-compare-diff]').boundingBox()
+  const label = await page.locator('#manual-compare-result .compare-check-label').boundingBox()
+  expect(box).not.toBeNull(); expect(label).not.toBeNull()
+  expect(Math.abs((box!.y + box!.height / 2) - (label!.y + label!.height / 2))).toBeLessThanOrEqual(2)
+  expect(label!.x - (box!.x + box!.width)).toBeGreaterThanOrEqual(0)
+  expect(label!.x - (box!.x + box!.width)).toBeLessThanOrEqual(12)
+  const prices = await page.locator('#manual-compare-result .compare-table tbody tr').first().locator('td').allTextContents()
+  for (const price of prices) expect(price).not.toMatch(/\b\d{4} €/)
+})
