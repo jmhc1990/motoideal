@@ -65,7 +65,7 @@ export class MotoIdealPage {
     await expect(this.page.getByRole('heading', { name: /segunda mano/ })).toBeVisible()
   }
 
-  async expectDealerLinks() { await expect(this.page.getByRole('link', { name: /Concesionario oficial/ })).toHaveCount(3); await expect(this.page.getByRole('link', { name: 'Wallapop' })).toHaveCount(0); await expect(this.page.getByRole('link', { name: 'Coches.net' })).toHaveCount(0); await expect(this.page.getByRole('link', { name: 'Milanuncios' })).toHaveCount(0) } async expectUsedLinks() {
+  async expectDealerLinks() { const links = this.page.getByRole('link', { name: /Buscar concesionario oficial/ }); await expect(links).toHaveCount(3); for (const href of await links.evaluateAll(els => els.map(el => el.getAttribute('href') ?? ''))) { expect(href).toContain('https://www.google.com/search?q='); expect(decodeURIComponent(href)).toContain('concesionario oficial') } await expect(this.page.getByRole('link', { name: 'Wallapop' })).toHaveCount(0); await expect(this.page.getByRole('link', { name: 'Coches.net' })).toHaveCount(0); await expect(this.page.getByRole('link', { name: 'Milanuncios' })).toHaveCount(0) } async expectUsedLinks() {
     await expect(this.page.getByRole('link', { name: 'Wallapop' })).toHaveCount(3)
     await expect(this.page.getByRole('link', { name: 'Coches.net' })).toHaveCount(3)
     await expect(this.page.getByRole('link', { name: 'Milanuncios' })).toHaveCount(3)
