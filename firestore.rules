@@ -1,0 +1,44 @@
+rules_version = '2';
+// MotoIdeal: reglas endurecidas desplegadas en Firebase el 2026-12-25 y verificadas en el simulador
+// (crear votes válido permitido, leer denegado, colección inventada denegada).
+// Solo crear documentos anónimos en 4 colecciones. Sin lectura, edición ni borrado públicos.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isShortString(v, max) { return v is string && v.size() <= max; }
+    function validBase(d, fields) {
+      return d.keys().hasOnly(fields);
+    }
+    match /tests/{doc} {
+      allow create: if validBase(request.resource.data,
+          ['license','experience','height','use','km','budget','fuel','condition','passenger','cc','gear','luggage','budgetMin','budgetMax','top','lang','createdAt'])
+        && isShortString(request.resource.data.lang, 5)
+        && request.resource.data.budgetMin is int
+        && request.resource.data.budgetMax is int;
+      allow read, update, delete: if false;
+    }
+    match /votes/{doc} {
+      allow create: if validBase(request.resource.data, ['model','lang','createdAt'])
+        && isShortString(request.resource.data.model, 120)
+        && isShortString(request.resource.data.lang, 5);
+      allow read, update, delete: if false;
+    }
+    match /reports/{doc} {
+      allow create: if validBase(request.resource.data, ['model','lang','type','message','createdAt'])
+        && isShortString(request.resource.data.model, 120)
+        && isShortString(request.resource.data.lang, 5)
+        && request.resource.data.type in ['foto','precio','datos','otro']
+        && isShortString(request.resource.data.message, 200);
+      allow read, update, delete: if false;
+    }
+    match /events/{doc} {
+      allow create: if validBase(request.resource.data, ['type','model','lang','createdAt'])
+        && isShortString(request.resource.data.type, 40)
+        && isShortString(request.resource.data.model, 120)
+        && isShortString(request.resource.data.lang, 5);
+      allow read, update, delete: if false;
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

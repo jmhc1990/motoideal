@@ -1349,3 +1349,7 @@ html[data-theme="light"] .hero-chips strong{color:#9a3412}
 .report-status.error{color:#b91c1c}
 html[data-theme="dark"] .report-status.error{color:#fca5a5}
 .card .links a.dealer-link{flex-basis:100%;white-space:normal;text-align:center;font-size:.78rem;line-height:1.15;padding:6px 8px}
+/* Enlaces legales del pie */
+.legal-links{font-size:.85rem;text-align:center;margin:8px auto 20px}
+.legal-links a{color:inherit;text-decoration:underline;text-underline-offset:3px;padding:6px 2px}
+main.home > .legal-links{max-width:760px}

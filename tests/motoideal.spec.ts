@@ -165,7 +165,9 @@ test('tarjeta con desplegable de costes y voto', async ({ page }) => {
 test('privacidad, buscador, comparativa manual e idiomas', async ({ page }) => {
   const motoideal = new MotoIdealPage(page)
   await motoideal.goto()
-  await expect(page.getByText('Privacidad: guardamos tus respuestas, votos e interés en kits de forma anónima, sin nombre ni correo, solo para mejorar las recomendaciones.')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Aviso legal' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Privacidad', exact: true })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Cookies' })).toBeVisible()
   await page.getByLabel('Modelo').fill('Honda')
   await expect(page.locator('.model-result').first()).toContainText('Honda')
   await page.getByRole('button', { name: 'Comparar', exact: true }).click()
