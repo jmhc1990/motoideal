@@ -1413,3 +1413,14 @@ test('prompt top: compartir top 3 por WhatsApp conserva el resultado al reabrir'
   await motoideal.expectTop3()
   expect(await page.locator('.card h2').allTextContents()).toEqual(names)
 })
+
+
+test('sin Beta 0.9 visible en inicio ni resultados', async ({ page }) => {
+  const motoideal = new MotoIdealPage(page)
+  await motoideal.goto()
+  await expect(page.locator('body')).not.toContainText('Beta 0.9')
+  await expect(page.locator('footer')).toContainText('Creado por José María Holgado Carrasco')
+  await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85 m', 'Campo', '8.000 a 15.000 km', '7.000 a 12.000 €', 'Nueva', 'Solo', '600 a 900 cc', 'Sí'])
+  await motoideal.expectTop3()
+  await expect(page.locator('body')).not.toContainText('Beta 0.9')
+})
