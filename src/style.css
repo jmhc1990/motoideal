@@ -1353,3 +1353,11 @@ html[data-theme="dark"] .report-status.error{color:#fca5a5}
 .legal-links{font-size:.85rem;text-align:center;margin:8px auto 20px}
 .legal-links a{color:inherit;text-decoration:underline;text-underline-offset:3px;padding:6px 2px}
 main.home > .legal-links{max-width:760px}
+
+
+/* Tanda prompt top: botón principal visible sin scroll en móvil */
+@media (max-width: 760px) {
+  .hero-content { row-gap: 10px; }
+  .hero-lead { max-width: 34rem; }
+  .hero-start { min-height: 56px; font-weight: 850; }
+}

@@ -8,7 +8,7 @@ export class MotoIdealPage {
   }
 
   async start() {
-    await this.page.getByRole('button', { name: 'Empezar el test' }).click()
+    await this.page.getByRole('button', { name: 'Empezar mi test, 1 minuto' }).click()
   }
 
   async answer(option: string) {

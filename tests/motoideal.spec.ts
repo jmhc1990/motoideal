@@ -379,9 +379,9 @@ test('portada estilo espacio en móvil: título, chips y sin scroll lateral', as
   await page.setViewportSize({ width: 390, height: 844 })
   const heroSize = await page.locator('.hero').evaluate((el) => getComputedStyle(el, '::after').backgroundSize)
   expect(heroSize).toContain('contain')
-  await expect(page.getByText('Deja de mirar anuncios. Empieza por ti.')).toBeVisible()
+  await expect(page.getByText('Deja de mirar anuncios. Tu moto ideal en 1 minuto, según tu carnet, tu altura y tu bolsillo.')).toBeVisible()
   await expect(page.locator('.hero-chips li')).toHaveCount(3)
-  await expect(page.getByRole('button', { name: 'Empezar el test' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Empezar mi test, 1 minuto' })).toBeVisible()
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
   expect(overflow).toBeLessThanOrEqual(1)
 })
@@ -726,7 +726,7 @@ test.describe('SEO espanol, favicon y ajuste PC', () => {
   test('PC: test en tarjeta centrada con progreso alineado', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 1000 });
     await page.goto('/');
-    await page.getByRole('button', { name: /Empezar el test/i }).click();
+    await page.getByRole('button', { name: /Empezar mi test, 1 minuto/i }).click();
     const card = await page.locator('main').boundingBox();
     const title = await page.locator('main h1').boundingBox();
     const bar = await page.locator('.bar').boundingBox();
@@ -1378,4 +1378,38 @@ test('solo diferencias: checkbox junto a su etiqueta en móvil y precios con sep
   expect(label!.x - (box!.x + box!.width)).toBeLessThanOrEqual(12)
   const prices = await page.locator('#manual-compare-result .compare-table tbody tr').first().locator('td').allTextContents()
   for (const price of prices) expect(price).not.toMatch(/\b\d{4} €/)
+})
+
+
+test('prompt top: gancho y botón de test visibles sin scroll en móvil', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  const motoideal = new MotoIdealPage(page)
+  await motoideal.goto()
+  await expect(page.locator('.hero-lead')).toContainText('Deja de mirar anuncios. Tu moto ideal en 1 minuto, según tu carnet, tu altura y tu bolsillo.')
+  const start = page.getByRole('button', { name: 'Empezar mi test, 1 minuto' })
+  await expect(start).toBeVisible()
+  const box = await start.boundingBox()
+  expect(box).not.toBeNull()
+  expect(box!.y).toBeGreaterThanOrEqual(0)
+  expect(box!.y + box!.height).toBeLessThanOrEqual(844)
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+  expect(overflow).toBeLessThanOrEqual(1)
+})
+
+test('prompt top: compartir top 3 por WhatsApp conserva el resultado al reabrir', async ({ page }) => {
+  const motoideal = new MotoIdealPage(page)
+  await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85 m', 'Campo', '8.000 a 15.000 km', '7.000 a 12.000 €', 'Nueva', 'Solo', '600 a 900 cc', 'Sí'])
+  await motoideal.expectTop3()
+  const names = await page.locator('.card h2').allTextContents()
+  const share = page.getByRole('link', { name: 'Compartir por WhatsApp' })
+  await expect(share).toBeVisible()
+  const href = await share.getAttribute('href')
+  expect(href).toContain('https://wa.me/?text=')
+  const text = decodeURIComponent(href!.split('text=')[1])
+  for (const name of names) expect(text).toContain(name)
+  const sharedUrl = text.split('Haz tu test: ')[1]
+  expect(sharedUrl).toContain('license=A')
+  await page.goto(sharedUrl + '&test')
+  await motoideal.expectTop3()
+  expect(await page.locator('.card h2').allTextContents()).toEqual(names)
 })
