@@ -1412,9 +1412,14 @@ html[data-theme="light"] .ruta-hitos em { color: #9a3412; }
   .hero-brand { font-size: 1.8rem; }
   /* Título debajo de la foto entera, sin pisarla, como antes. */
   .hero h1.hero-title { margin-top: calc(47.578vw + 8px); font-size: 2.05rem; line-height: 1.08; }
-  .hero-lead { font-size: .98rem; line-height: 1.35; }
+  .hero-lead { font-size: .95rem; line-height: 1.32; }
   .hero-start { width: 100%; min-height: 52px; margin-top: 0; }
-  .hero-ruta { width: 100%; margin-top: 0; padding: 12px 14px; }
+  /* Tarjeta compacta en móvil: si crece, las cifras caen fuera de
+     pantalla con las barras de Safari. */
+  .hero-ruta { width: 100%; margin-top: 0; padding: 10px 12px; gap: 10px; }
+  .hero-ruta-texto strong { font-size: .98rem; }
+  .hero-ruta-texto span { font-size: .85rem; }
+  .hero-ruta-accion { padding: 7px 10px; font-size: .9rem; }
   .hero-chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; }
   /* Una línea por cifra: si "1.029 modelos" parte en dos, la chip crece
      y empuja todo fuera de pantalla (y lo caza el test de chips). */
