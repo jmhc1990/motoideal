@@ -7,7 +7,7 @@ import { expect, test, type Page } from '@playwright/test'
 async function abrirRuta(page: Page) {
   await page.goto('/')
   await page.getByRole('button', { name: /Ruta a tu moto/ }).click()
-  await expect(page.getByRole('heading', { name: 'Ruta a tu moto' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Ruta a tu moto ideal' })).toBeVisible()
 }
 
 async function verRuta(page: Page) {
@@ -45,6 +45,10 @@ test('sin carnet y 19 años, la MT-07 va A2 limitada y luego A', async ({ page }
   await abrirRuta(page)
   await page.locator('#ruta-moto').fill('Yamaha MT-07')
   await page.locator('#ruta-edad').fill('19')
+  // La opción se lee «Sin carnet», no un «Ninguno» que haya que adivinar.
+  await expect(page.locator('#ruta-carnet option[value="ninguno"]')).toHaveText('Sin carnet (empiezo de cero)')
+  await expect(page.locator('#ruta-carnet')).toHaveValue('ninguno')
+  await expect(page.locator('#ruta-anos-b')).toBeHidden()
   await verRuta(page)
 
   const resultado = page.locator('.ruta-result')
@@ -116,4 +120,34 @@ test('el botón de Ruta se lee en móvil claro y oscuro', async ({ page }) => {
     })
     expect(contraste, `contraste en modo ${tema}`).toBeGreaterThanOrEqual(4.5)
   }
+})
+
+test('el buscador tolera espacios y guiones y sugiere similares clicables', async ({ page }) => {
+  await abrirRuta(page)
+
+  // "t max" con espacio encuentra la TMAX y sugiere NMAX y XMAX.
+  await page.locator('#ruta-moto').fill('t max')
+  await expect(page.getByRole('button', { name: 'Yamaha TMAX 560' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Yamaha NMAX 125' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Yamaha XMAX 300' })).toBeVisible()
+
+  // Pulsar una sugerencia la deja elegida en el buscador.
+  await page.getByRole('button', { name: 'Yamaha XMAX 300' }).click()
+  await expect(page.locator('#ruta-moto')).toHaveValue('Yamaha XMAX 300')
+
+  // "x adv" sin guion encuentra la X-ADV y sugiere Forza y ADV 350.
+  await page.locator('#ruta-moto').fill('x adv')
+  await expect(page.getByRole('button', { name: 'Honda X-ADV 750' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Honda Forza 750' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Honda ADV 350' })).toBeVisible()
+})
+
+test('una búsqueda corta que solo encaja con un modelo calcula igual', async ({ page }) => {
+  await abrirRuta(page)
+  await page.locator('#ruta-moto').fill('xadv750')
+  await page.locator('#ruta-edad').fill('30')
+  await page.locator('#ruta-carnet').selectOption('B')
+  await page.locator('#ruta-anos').fill('5')
+  await verRuta(page)
+  await expect(page.locator('.ruta-result')).toContainText('Tu ruta hasta la Honda X-ADV 750')
 })

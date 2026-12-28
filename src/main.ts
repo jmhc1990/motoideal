@@ -3,7 +3,7 @@ import { bikes, DATA_UPDATED, type Bike } from './bikes'
 import { saveAnonymous } from './firebase'
 import { analyticsEnabled, initEnvironmentBadge } from './environment'
 import { verifiedPhotos } from './photos'
-import { calcularRuta, costeTotalRuta, type CarnetActual } from './ruta'
+import { buscarModelosRuta, calcularRuta, costeTotalRuta, resolverModeloRuta, type CarnetActual } from './ruta'
 
 type Answers = Record<string, string>
 const questions = [
@@ -705,22 +705,21 @@ function bindHomeTools() { const search = document.querySelector<HTMLInputElemen
 // sirve para afinar el consejo; no se guarda ni se envía a ningún sitio.
 const PROVINCIAS = ['A Coruña','Albacete','Alicante','Almería','Asturias','Ávila','Badajoz','Baleares','Barcelona','Burgos','Cáceres','Cádiz','Cantabria','Castellón','Ciudad Real','Córdoba','Cuenca','Girona','Granada','Guadalajara','Guipúzcoa','Huelva','Huesca','Jaén','La Rioja','Las Palmas','León','Lleida','Lugo','Madrid','Málaga','Murcia','Navarra','Ourense','Palencia','Pontevedra','Salamanca','Santa Cruz de Tenerife','Segovia','Sevilla','Soria','Tarragona','Teruel','Toledo','Valencia','Valladolid','Vizcaya','Zamora','Zaragoza','Ceuta','Melilla']
 function showRuta() {
-  const nombres = bikes.filter(b => !b.secondHandOnly).map(b => b.name)
   app.innerHTML = `<main>${homeBtn}
-    <section class="ruta" aria-label="Ruta a tu moto">
-      <h1>Ruta a tu moto</h1>
-      <p class="ruta-lead">¿Ya sabes qué moto quieres pero aún no puedes llevarla? Te enseñamos el camino: carnet, moto puente y coste orientativo por hitos.</p>
+    <section class="ruta" aria-label="Ruta a tu moto ideal">
+      <h1>Ruta a tu moto ideal</h1>
+      <p class="ruta-lead">¿Sin carnet o no sabes si puedes llevarla? Te enseñamos el camino: carnet, moto puente y coste orientativo por hitos.</p>
       <form id="ruta-form" class="ruta-form">
         <label>Tu moto soñada
-          <input id="ruta-moto" list="ruta-modelos" placeholder="Ej. Honda X-ADV 750" autocomplete="off" required>
-          <datalist id="ruta-modelos">${nombres.map(n => `<option value="${n}"></option>`).join('')}</datalist>
+          <input id="ruta-moto" type="search" placeholder="Ej. X-ADV, TMAX o Forza" autocomplete="off" required>
         </label>
+        <div id="ruta-sugerencias" class="ruta-sugerencias" aria-live="polite"></div>
         <label>Tu edad
           <input id="ruta-edad" type="number" min="14" max="99" inputmode="numeric" placeholder="Ej. 19" required>
         </label>
         <label>Carnet que tienes hoy
           <select id="ruta-carnet">
-            <option value="ninguno">Ninguno</option>
+            <option value="ninguno">Sin carnet (empiezo de cero)</option>
             <option value="AM">AM (ciclomotor)</option>
             <option value="A1">A1 (125 cc)</option>
             <option value="A2">A2 (hasta 47 CV)</option>
@@ -745,6 +744,24 @@ function showRuta() {
     </section>
   </main>`
   bindHome()
+  // Buscador tolerante: sin importar espacios ni guiones, con sugerencias
+  // clicables (también modelos similares, p. ej. TMAX -> NMAX y XMAX).
+  const buscador = document.querySelector<HTMLInputElement>('#ruta-moto')!
+  const sugerencias = document.querySelector<HTMLElement>('#ruta-sugerencias')!
+  const pintarSugerencias = () => {
+    const encontradas = buscarModelosRuta(buscador.value, bikes)
+    sugerencias.innerHTML = encontradas
+      .map(m => `<button type="button" class="ruta-sugerencia" data-modelo="${m.name}">${m.name}</button>`)
+      .join('')
+    sugerencias.querySelectorAll<HTMLButtonElement>('[data-modelo]').forEach(btn => {
+      btn.onclick = () => {
+        buscador.value = btn.dataset.modelo!
+        sugerencias.innerHTML = ''
+        document.querySelector<HTMLInputElement>('#ruta-edad')?.focus()
+      }
+    })
+  }
+  buscador.addEventListener('input', pintarSugerencias)
   const carnet = document.querySelector<HTMLSelectElement>('#ruta-carnet')!
   carnet.addEventListener('change', () => {
     document.querySelector<HTMLElement>('#ruta-anos-b')!.hidden = carnet.value !== 'B'
@@ -752,11 +769,12 @@ function showRuta() {
   document.querySelector<HTMLFormElement>('#ruta-form')!.addEventListener('submit', (event) => {
     event.preventDefault()
     const error = document.querySelector<HTMLElement>('.ruta-error')!
-    const nombre = document.querySelector<HTMLInputElement>('#ruta-moto')!.value.trim()
-    const moto = bikes.find(b => b.name.toLowerCase() === nombre.toLowerCase())
+    const nombre = buscador.value.trim()
+    const moto = resolverModeloRuta(nombre, bikes)
     const edad = Number(document.querySelector<HTMLInputElement>('#ruta-edad')!.value)
     if (!moto) {
-      error.textContent = 'Elige un modelo del catálogo, por ejemplo Honda X-ADV 750.'
+      pintarSugerencias()
+      error.textContent = 'Elige un modelo de las sugerencias, por ejemplo Honda X-ADV 750.'
       error.hidden = false
       return
     }
@@ -825,7 +843,7 @@ if (questions.every(q => params.get(q.id) || (sharedCity && q.id === 'luggage' &
         <h1 class="hero-title">¿Qué moto se adapta a ti?</h1>
         <p class="hero-lead"><strong>Deja de mirar anuncios. Tu moto ideal en 1 minuto, según tu carnet, tu altura y tu bolsillo.</strong> Tu top 3 de la misma familia, con porcentaje de encaje y consumo estimado.</p>
         <button id="start" class="hero-start">Empezar mi test, 1 minuto</button>
-        <button id="ruta-start" class="hero-ruta" type="button">Ruta a tu moto: ¿aún no puedes llevarla?</button>
+        <button id="ruta-start" class="hero-ruta" type="button">Ruta a tu moto ideal: ¿aún no puedes llevarla?</button>
         <ul class="hero-chips">
           <li><strong>1 min</strong></li>
           <li><strong>${modelCount}</strong> modelos</li>

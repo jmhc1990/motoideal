@@ -1373,8 +1373,16 @@ main.home > .legal-links{max-width:760px}
 .ruta h1, .ruta-lead { text-align: center; }
 .ruta-form { display: grid; gap: 14px; margin-top: 18px; }
 .ruta-form label { display: grid; gap: 6px; font-weight: 700; }
+/* Sin carnet no se pregunta por los años del B: el display de arriba
+   pisaba el atributo hidden y el campo salía siempre. */
+.ruta-form label[hidden] { display: none; }
 .ruta-form input, .ruta-form select { width: 100%; min-height: 52px; padding: 10px 14px; border-radius: 14px; font: inherit; }
 .ruta-submit { min-height: 56px; font-size: 1.05rem; }
+/* Sugerencias del buscador: botones secundarios legibles en claro y oscuro. */
+.ruta-sugerencias { display: grid; gap: 8px; }
+.ruta-sugerencias:empty { display: none; }
+.ruta-sugerencia { min-height: 48px; padding: 10px 16px; text-align: left; background: var(--panel); border: 1px solid var(--line); color: var(--ink); font-weight: 700; box-shadow: none; }
+.ruta-sugerencia:hover { background: var(--panel); border-color: var(--orange); color: var(--ink); }
 .ruta-error { color: #fca5a5; font-weight: 700; margin: 0; }
 html[data-theme="light"] .ruta-error { color: #b91c1c; }
 .ruta-result { margin-top: 22px; padding: 18px; border: 1px solid color-mix(in srgb, var(--orange) 45%, var(--line)); border-radius: 18px; background: rgba(249,115,22,.07); }
