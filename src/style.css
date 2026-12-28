@@ -1415,7 +1415,9 @@ html[data-theme="light"] .ruta-hitos em { color: #9a3412; }
   .hero-start { width: 100%; min-height: 52px; margin-top: 0; }
   .hero-ruta { width: 100%; margin-top: 0; padding: 12px 14px; }
   .hero-chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; }
-  .hero-chips li { min-height: 36px; padding: 6px 4px; font-size: .82rem; }
+  /* Una línea por cifra: si "1.029 modelos" parte en dos, la chip crece
+     y empuja todo fuera de pantalla (y lo caza el test de chips). */
+  .hero-chips li { min-height: 36px; padding: 6px 2px; font-size: .78rem; white-space: nowrap; }
   /* Foto en ruta relativa: carga igual en local y en producción, sin
      depender del dominio. Degradado oscuro abajo para el título. */
   .hero::after {
