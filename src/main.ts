@@ -115,6 +115,12 @@ function warnings(b: Bike): string[] {
 }
 const homeBtn = '<button type="button" class="home-btn" data-go-home aria-label="Volver a la página principal">⌂ Inicio</button>'
 function bindHome() { app.querySelectorAll<HTMLButtonElement>('[data-go-home]').forEach(btn => btn.onclick = () => { location.href = location.pathname }) }
+const repeatBtn = '<button type="button" data-repeat-test>Repetir</button>'
+function bindRepeat() {
+  // Sin onclick en el HTML: la CSP lo bloquea y el botón quedaba sin hacer nada.
+  // Ir a la raíz, no recargar, para que un enlace compartido no vuelva al resultado.
+  app.querySelectorAll<HTMLButtonElement>('[data-repeat-test]').forEach(btn => btn.onclick = () => { location.href = location.pathname })
+}
 function showQuestion() {
   // Jose 2026-12-22: solo en Ciudad, el paso 10 pregunta scooter o marchas en vez de maletas; el resto de usos no cambia.
   const q = questions[step].id === 'luggage' && answers.use === 'Ciudad'
@@ -436,13 +442,14 @@ function showResult(secondHand = answers.condition === 'Segunda mano', limit = 3
         <button type="button" id="clear-style" class="primary">Volver a Todos</button>
       </section>
       <div class="options result-actions">
-        <button onclick="location.reload()">Repetir</button>
+        ${repeatBtn}
         <button id="back" class="back">← Atrás</button>
       </div>
       <p class="note">Precios y costes orientativos, actualizados en cada revisión del catálogo (revisados el ${DATA_UPDATED}).</p>
       <footer class="note">Creado por José María Holgado Carrasco</footer><nav class="legal-links" aria-label="Legal"><a href="aviso-legal.html">Aviso legal</a> · <a href="privacidad.html">Privacidad</a> · <a href="cookies.html">Cookies</a></nav>
     </main>`
     bindFavorites(() => showResult(secondHand))
+    bindRepeat()
     document.querySelector('#clear-style')?.addEventListener('click', () => { styleFilter = 'Todos'; showResult(secondHand) })
     document.querySelector('#brand')?.addEventListener('change', e => { brandFilter = (e.target as HTMLSelectElement).value; showResult(secondHand) })
     app.querySelectorAll<HTMLButtonElement>('[data-style]').forEach(btn => btn.addEventListener('click', () => { styleFilter = btn.dataset.style!; showResult(secondHand) }))
@@ -477,7 +484,7 @@ function showResult(secondHand = answers.condition === 'Segunda mano', limit = 3
     ${top.length > 1 ? compareTable(top) : ''}
     <div class="options result-actions">
       ${all.length > limit ? '<button id="more">Ver más sugerencias</button>' : ''}
-      <button onclick="location.reload()">Repetir</button>
+      ${repeatBtn}
     </div>
     ${kitBlock()}
     <div class="options">
@@ -489,6 +496,7 @@ function showResult(secondHand = answers.condition === 'Segunda mano', limit = 3
     <footer class="note">Creado por José María Holgado Carrasco</footer><nav class="legal-links" aria-label="Legal"><a href="aviso-legal.html">Aviso legal</a> · <a href="privacidad.html">Privacidad</a> · <a href="cookies.html">Cookies</a></nav>
   </main>`
   bindFavorites(() => showResult(secondHand, limit))
+  bindRepeat()
   document.querySelector('#back')?.addEventListener('click', () => { step = questions.length - 1; showQuestion() })
   document.querySelector('#more')?.addEventListener('click', () => showResult(secondHand, limit + 3))
   document.querySelector('#brand')?.addEventListener('change', e => { brandFilter = (e.target as HTMLSelectElement).value; showResult(secondHand) })

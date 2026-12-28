@@ -595,6 +595,25 @@ test('extremo: principiante baja, ciudad, 125 y presupuesto justo: top coherente
   }
 })
 
+
+test('Repetir vuelve al inicio con resultado y sin resultados', async ({ page }) => {
+  const motoideal = new MotoIdealPage(page)
+  const answers = ['A', 'Más de 3 años', '1,75 a 1,85 m', 'Campo', '8.000 a 15.000 km', '7.000 a 12.000 €', 'Nueva', 'Solo', '600 a 900 cc', 'Sí']
+
+  await motoideal.completeTest(answers)
+  await motoideal.expectTop3()
+  await page.getByRole('button', { name: 'Repetir', exact: true }).click()
+  await motoideal.expectHome()
+
+  await motoideal.completeTest(answers)
+  await page.getByRole('button', { name: 'Naked', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Sin resultados con ese estilo para tu test' })).toBeVisible()
+  await page.getByRole('button', { name: 'Repetir', exact: true }).click()
+  await motoideal.expectHome()
+  await motoideal.start()
+  await expect(page.getByText('¿Qué carnet tienes?')).toBeVisible()
+})
+
 test('frases cortas en cada opción del test, en los 6 idiomas', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   const motoideal = new MotoIdealPage(page)
