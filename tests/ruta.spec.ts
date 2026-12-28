@@ -164,3 +164,24 @@ test('una búsqueda corta que solo encaja con un modelo calcula igual', async ({
   await verRuta(page)
   await expect(page.locator('.ruta-result')).toContainText('Tu ruta hasta la Honda X-ADV 750')
 })
+
+test('portada móvil: botones y cifras sin bajar', async ({ page }) => {
+  // Alto tipo Safari en iPhone, con sus barras: todo debe caber sin scroll.
+  await page.setViewportSize({ width: 390, height: 700 })
+  await page.goto('/')
+
+  for (const boton of [/Empezar mi test/, /Ruta a tu moto ideal/]) {
+    const caja = await page.getByRole('button', { name: boton }).boundingBox()
+    expect(caja).not.toBeNull()
+    expect(caja!.y + caja!.height).toBeLessThanOrEqual(700)
+  }
+  const chips = page.locator('.hero-chips')
+  await expect(chips).toContainText('1.029')
+  await expect(chips).toContainText('61 marcas')
+  const cajaChips = await chips.boundingBox()
+  expect(cajaChips!.y + cajaChips!.height).toBeLessThanOrEqual(700)
+  // La foto de portada carga en relativo, sin depender del dominio.
+  const fondoFoto = await page.locator('.hero').evaluate((el) => getComputedStyle(el, '::after').backgroundImage)
+  expect(fondoFoto).toContain('hero.webp')
+  expect(fondoFoto).not.toContain('motoideal.es')
+})
