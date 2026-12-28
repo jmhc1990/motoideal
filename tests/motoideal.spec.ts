@@ -595,7 +595,6 @@ test('extremo: principiante baja, ciudad, 125 y presupuesto justo: top coherente
   }
 })
 
-
 test('Repetir vuelve al inicio con resultado y sin resultados', async ({ page }) => {
   const motoideal = new MotoIdealPage(page)
   const answers = ['A', 'Más de 3 años', '1,75 a 1,85 m', 'Campo', '8.000 a 15.000 km', '7.000 a 12.000 €', 'Nueva', 'Solo', '600 a 900 cc', 'Sí']
