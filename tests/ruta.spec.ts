@@ -125,21 +125,34 @@ test('el botón de Ruta se lee en móvil claro y oscuro', async ({ page }) => {
 test('el buscador tolera espacios y guiones y sugiere similares clicables', async ({ page }) => {
   await abrirRuta(page)
 
-  // "t max" con espacio encuentra la TMAX y sugiere NMAX y XMAX.
+  // "t max" con espacio encuentra la TMAX y sugiere la escala Yamaha
+  // entera, de menor a mayor cilindrada y con el carnet de cada una.
   await page.locator('#ruta-moto').fill('t max')
-  await expect(page.getByRole('button', { name: 'Yamaha TMAX 560' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Yamaha NMAX 125' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Yamaha XMAX 300' })).toBeVisible()
+  await expect(page.locator('.ruta-sugerencias-titulo')).toContainText('Escala de menor a mayor cilindrada')
+  await expect(page.locator('.ruta-sugerencia')).toHaveText([
+    'Yamaha NMAX 125 (125 cc, carnet A1)',
+    'Yamaha XMAX 125 (125 cc, carnet A1)',
+    'Yamaha XMAX 300 (292 cc, carnet A2)',
+    'Yamaha TMAX 560 (562 cc, carnet A2)',
+  ])
 
   // Pulsar una sugerencia la deja elegida en el buscador.
   await page.getByRole('button', { name: 'Yamaha XMAX 300' }).click()
   await expect(page.locator('#ruta-moto')).toHaveValue('Yamaha XMAX 300')
 
-  // "x adv" sin guion encuentra la X-ADV y sugiere Forza y ADV 350.
+  // "x adv" sin guion encuentra la X-ADV y sugiere la escala Honda
+  // entera: 125 para empezar, 350 en medio y 750 como meta.
   await page.locator('#ruta-moto').fill('x adv')
-  await expect(page.getByRole('button', { name: 'Honda X-ADV 750' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Honda Forza 750' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Honda ADV 350' })).toBeVisible()
+  await expect(page.locator('.ruta-sugerencia')).toHaveText([
+    'Honda Forza 125 (125 cc, carnet A1)',
+    'Honda PCX 125 (125 cc, carnet A1)',
+    'Honda SH125i (125 cc, carnet A1)',
+    'Honda ADV 350 (330 cc, carnet A2)',
+    'Honda Forza 350 (330 cc, carnet A2)',
+    'Honda SH350i (330 cc, carnet A2)',
+    'Honda Forza 750 (745 cc, carnet A)',
+    'Honda X-ADV 750 (745 cc, carnet A)',
+  ])
 })
 
 test('una búsqueda corta que solo encaja con un modelo calcula igual', async ({ page }) => {

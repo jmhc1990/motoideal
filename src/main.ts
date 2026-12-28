@@ -3,7 +3,7 @@ import { bikes, DATA_UPDATED, type Bike } from './bikes'
 import { saveAnonymous } from './firebase'
 import { analyticsEnabled, initEnvironmentBadge } from './environment'
 import { verifiedPhotos } from './photos'
-import { buscarModelosRuta, calcularRuta, costeTotalRuta, resolverModeloRuta, type CarnetActual } from './ruta'
+import { buscarModelosRuta, calcularRuta, carnetQueNecesita, costeTotalRuta, resolverModeloRuta, type CarnetActual } from './ruta'
 
 type Answers = Record<string, string>
 const questions = [
@@ -744,15 +744,19 @@ function showRuta() {
     </section>
   </main>`
   bindHome()
-  // Buscador tolerante: sin importar espacios ni guiones, con sugerencias
-  // clicables (también modelos similares, p. ej. TMAX -> NMAX y XMAX).
+  // Buscador tolerante: sin importar espacios ni guiones. Las sugerencias
+  // salen en escala, de menor a mayor cilindrada y con el carnet de cada
+  // una, para que se vea el camino hasta la moto grande.
   const buscador = document.querySelector<HTMLInputElement>('#ruta-moto')!
   const sugerencias = document.querySelector<HTMLElement>('#ruta-sugerencias')!
   const pintarSugerencias = () => {
     const encontradas = buscarModelosRuta(buscador.value, bikes)
-    sugerencias.innerHTML = encontradas
-      .map(m => `<button type="button" class="ruta-sugerencia" data-modelo="${m.name}">${m.name}</button>`)
-      .join('')
+    sugerencias.innerHTML = encontradas.length
+      ? `<p class="ruta-sugerencias-titulo">Escala de menor a mayor cilindrada, pulsa tu moto:</p>` +
+        encontradas
+          .map(m => `<button type="button" class="ruta-sugerencia" data-modelo="${m.name}" aria-label="${m.name}">${m.name} <span>(${m.cc} cc, carnet ${carnetQueNecesita(m)})</span></button>`)
+          .join('')
+      : ''
     sugerencias.querySelectorAll<HTMLButtonElement>('[data-modelo]').forEach(btn => {
       btn.onclick = () => {
         buscador.value = btn.dataset.modelo!

@@ -1383,6 +1383,8 @@ main.home > .legal-links{max-width:760px}
 .ruta-sugerencias:empty { display: none; }
 .ruta-sugerencia { min-height: 48px; padding: 10px 16px; text-align: left; background: var(--panel); border: 1px solid var(--line); color: var(--ink); font-weight: 700; box-shadow: none; }
 .ruta-sugerencia:hover { background: var(--panel); border-color: var(--orange); color: var(--ink); }
+.ruta-sugerencias-titulo { margin: 2px 0 0; font-weight: 700; color: var(--muted); }
+.ruta-sugerencia span { margin-left: 6px; font-weight: 600; color: var(--muted); }
 .ruta-error { color: #fca5a5; font-weight: 700; margin: 0; }
 html[data-theme="light"] .ruta-error { color: #b91c1c; }
 .ruta-result { margin-top: 22px; padding: 18px; border: 1px solid color-mix(in srgb, var(--orange) 45%, var(--line)); border-radius: 18px; background: rgba(249,115,22,.07); }
