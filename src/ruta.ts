@@ -1,6 +1,6 @@
 import type { Bike } from './bikes'
 
-// Ruta a tu moto (tanda 1): dado el modelo que quieres y tu punto de partida,
+// Tu plan hasta tu moto: dado el modelo que quieres y tu punto de partida,
 // calcula los hitos de carnet hasta poder llevarlo. Sin registro y sin pedir
 // datos sensibles: edad, carnet actual y provincia solo si quieres darla.
 // Los costes son rangos orientativos de España, nunca un precio cerrado:
@@ -214,6 +214,37 @@ export function claveBusqueda(texto: string): string {
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/[^a-z0-9]/g, '')
+    // La Benelli se llama «TRK 902 Xplorer», pero casi todo el mundo la
+    // busca como «Explorer»: sin este alias no salía ni en sugerencias.
+    .replace(/explorer/g, 'xplorer')
+}
+
+// Palabras de la búsqueda, para cuando la frase entera no encaja tal cual:
+// otro orden («902 TRK Benelli») o una palabra de más («... Explorer 2025»)
+// no deben dejar el buscador en blanco si el modelo está claro.
+function palabrasBusqueda(consulta: string): string[] {
+  return consulta
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .split(/[^a-z0-9]+/)
+    .filter((palabra) => palabra.length >= 2)
+    .map((palabra) => (palabra === 'explorer' ? 'xplorer' : palabra))
+}
+
+// Modelos que contienen casi todas las palabras buscadas (todas menos una
+// como mucho, y al menos dos), del que más encaja al que menos.
+function porPalabras(consulta: string, disponibles: Bike[]): { moto: Bike; aciertos: number }[] {
+  const palabras = palabrasBusqueda(consulta)
+  if (palabras.length < 2) return []
+  const minimo = Math.max(2, palabras.length - 1)
+  return disponibles
+    .map((moto) => ({
+      moto,
+      aciertos: palabras.filter((palabra) => claveBusqueda(moto.name).includes(palabra)).length,
+    }))
+    .filter(({ aciertos }) => aciertos >= minimo)
+    .sort((a, b) => b.aciertos - a.aciertos || a.moto.cc - b.moto.cc)
 }
 
 // Familias que se confunden o se comparan entre sí: si buscas una, sale la
@@ -239,9 +270,13 @@ export function buscarModelosRuta(consulta: string, catalogo: Bike[], limite = 8
   const encontradas = familia
     ? disponibles.filter((b) => familia.some((c) => claveBusqueda(b.name).includes(c)))
     : disponibles.filter((b) => claveBusqueda(b.name).includes(clave))
-  return encontradas
-    .sort((a, b) => a.cc - b.cc || a.name.localeCompare(b.name, 'es'))
-    .slice(0, limite)
+  if (encontradas.length > 0) {
+    return encontradas
+      .sort((a, b) => a.cc - b.cc || a.name.localeCompare(b.name, 'es'))
+      .slice(0, limite)
+  }
+  // La frase entera no encaja: se sugiere por palabras, mejor encaje primero.
+  return porPalabras(consulta, disponibles).slice(0, limite).map(({ moto }) => moto)
 }
 
 /**
@@ -256,5 +291,12 @@ export function resolverModeloRuta(consulta: string, catalogo: Bike[]): Bike | n
   const exacta = disponibles.find((b) => claveBusqueda(b.name) === clave)
   if (exacta) return exacta
   const directas = disponibles.filter((b) => claveBusqueda(b.name).includes(clave))
-  return directas.length === 1 ? directas[0] : null
+  if (directas.length === 1) return directas[0]
+  if (directas.length > 1) return null
+  // Sin encaje directo, por palabras solo se resuelve si un modelo gana
+  // claro a los demás; si hay empate, que elija en las sugerencias.
+  const porPalabra = porPalabras(consulta, disponibles)
+  if (porPalabra.length === 0) return null
+  if (porPalabra.length > 1 && porPalabra[0].aciertos === porPalabra[1].aciertos) return null
+  return porPalabra[0].moto
 }

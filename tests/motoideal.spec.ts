@@ -1253,7 +1253,10 @@ test('combustible: título claro en paso 4, botones grandes y marca en el elegid
   await page.waitForTimeout(300)
   await page.locator('#start').click()
   await page.waitForTimeout(300)
-  for (let i = 0; i < 3; i++) { await page.locator('button[data-answer]').first().click(); await page.waitForTimeout(300) }
+  // A2 para seguir el test: «Sin carnet» ya no avanza, va directo al plan.
+  await page.locator('button[data-answer="A2"]').click()
+  await page.waitForTimeout(300)
+  for (let i = 0; i < 2; i++) { await page.locator('button[data-answer]').first().click(); await page.waitForTimeout(300) }
   await expect(page.getByText('Paso 4 de 10')).toBeVisible()
   for (const label of ['[data-fuel="Eléctrica"]', 'button[data-answer="Mixto"]', '#back']) {
     const itemBox = await page.locator(label).boundingBox()
@@ -1266,7 +1269,7 @@ test('combustible: título claro en paso 4, botones grandes y marca en el elegid
     await page.waitForTimeout(300)
     await page.locator('#start').click()
     await page.waitForTimeout(300)
-    await page.locator('button[data-answer]').first().click()
+    await page.locator('button[data-answer="A2"]').click()
     await page.waitForTimeout(300)
     await page.locator('button[data-answer]').first().click()
     await page.waitForTimeout(300)

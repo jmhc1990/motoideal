@@ -1362,7 +1362,7 @@ main.home > .legal-links{max-width:760px}
   .hero-start { min-height: 56px; font-weight: 850; }
 }
 
-/* Ruta a tu moto, opción C: aviso suave dentro de la pregunta del
+/* Tu plan hasta tu moto, opción C: aviso suave dentro de la pregunta del
    carnet, donde el contexto ya existe. La portada queda limpia y el
    test de 1 minuto sigue mandando. */
 .ruta-aviso { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: min(560px, 100%); padding: 14px 16px; text-align: left; background: var(--panel); border: 1px solid color-mix(in srgb, var(--orange) 55%, var(--line)); border-radius: 18px; }
@@ -1423,4 +1423,19 @@ html[data-theme="light"] .ruta-hitos em { color: #9a3412; }
     background-position: center top;
     background-repeat: no-repeat;
   }
+}
+
+/* Pantalla del carnet en móvil sin bajar (Jose, 2026-12-29): con las
+   barras de Safari el alto útil ronda los 650 px y el botón «Hacer mi
+   plan» quedaba cortado. Se compacta solo esta pantalla, la que lleva
+   el aviso del plan: menos aire entre bloques, título y opciones un
+   poco más bajos, sin bajar de 48 px de zona táctil. */
+@media (max-width: 640px) {
+  main:has(> .ruta-aviso) { padding: 54px 14px 14px; gap: 12px; }
+  main:has(> .ruta-aviso) h1 { font-size: 1.85rem; line-height: 1.12; }
+  main:has(> .ruta-aviso) .question-options { gap: 9px; }
+  main:has(> .ruta-aviso) .question-options button { min-height: 56px; padding: 6px 16px; }
+  main:has(> .ruta-aviso) .ruta-aviso { padding: 12px; gap: 10px; }
+  main:has(> .ruta-aviso) .ruta-aviso p { line-height: 1.35; }
+  main:has(> .ruta-aviso) .ruta-aviso button { min-height: 46px; }
 }
