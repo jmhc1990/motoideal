@@ -1363,10 +1363,12 @@ main.home > .legal-links{max-width:760px}
 }
 
 /* Ruta a tu moto (tanda 1): botón secundario en portada y formulario corto.
-   Mismo lenguaje visual que el resto: tarjeta, naranja y texto legible en
-   móvil y PC, claro y oscuro. */
-.hero-ruta { min-width: min(340px, 100%); margin-top: 10px; background: transparent; border: 2px solid var(--orange); color: inherit; font-weight: 800; }
-.hero-ruta:hover { background: rgba(249,115,22,.14); }
+   El hero va siempre sobre foto oscura, también en modo claro, así que el
+   texto va en blanco fijo como el título. Con color: inherit heredaba el
+   texto oscuro del modo claro y no se leía (bug cazado en móvil). */
+.hero-ruta { min-width: min(340px, 100%); margin-top: 10px; background: rgba(4,22,38,.82); border: 2px solid var(--orange); color: #fff; font-weight: 800; backdrop-filter: blur(8px); }
+.hero-ruta:hover { background: rgba(249,115,22,.28); color: #fff; }
+.hero-ruta:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .ruta { width: min(720px, 100%); margin-inline: auto; text-align: left; }
 .ruta h1, .ruta-lead { text-align: center; }
 .ruta-form { display: grid; gap: 14px; margin-top: 18px; }

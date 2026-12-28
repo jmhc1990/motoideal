@@ -88,3 +88,32 @@ test('un modelo fuera del catálogo avisa y no calcula nada', async ({ page }) =
   await expect(page.locator('.ruta-error')).toBeVisible()
   await expect(page.locator('.ruta-result')).toHaveCount(0)
 })
+
+test('el botón de Ruta se lee en móvil claro y oscuro', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+
+  for (const tema of ['light', 'dark']) {
+    await page.evaluate((valor) => { document.documentElement.dataset.theme = valor }, tema)
+    const boton = page.getByRole('button', { name: /Ruta a tu moto/ })
+    await expect(boton).toBeVisible()
+
+    // El hero es oscuro en los dos temas: texto blanco sobre fondo oscuro,
+    // con contraste suficiente para leerlo sin forzar la vista.
+    const contraste = await boton.evaluate((el) => {
+      const estilo = getComputedStyle(el)
+      const rgb = (valor: string) => valor.match(/[\d.]+/g)!.map(Number)
+      const luminancia = ([r, g, b]: number[]) => {
+        const canal = (c: number) => {
+          const v = c / 255
+          return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4
+        }
+        return 0.2126 * canal(r) + 0.7152 * canal(g) + 0.0722 * canal(b)
+      }
+      const texto = luminancia(rgb(estilo.color))
+      const fondo = luminancia(rgb(estilo.backgroundColor))
+      return (Math.max(texto, fondo) + 0.05) / (Math.min(texto, fondo) + 0.05)
+    })
+    expect(contraste, `contraste en modo ${tema}`).toBeGreaterThanOrEqual(4.5)
+  }
+})
