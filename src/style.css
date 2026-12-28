@@ -1421,8 +1421,10 @@ html[data-theme="light"] .ruta-hitos em { color: #9a3412; }
   .hero::after {
     top: 64px; height: 150px;
     background-image: linear-gradient(180deg, rgba(7,13,26,0) 45%, rgba(7,13,26,.88) 92%, #070d1a 100%), url('../hero.webp');
-    background-size: auto, cover;
-    background-position: 0 0, 82% 18%;
+    /* Foto entera como antes (contain): con cover se recortaba y los
+       tests de portada lo cazaron en CI. */
+    background-size: auto, contain;
+    background-position: 0 0, center top;
     background-repeat: no-repeat;
   }
 }
