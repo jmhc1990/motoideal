@@ -3,6 +3,7 @@ import { bikes, DATA_UPDATED, type Bike } from './bikes'
 import { saveAnonymous } from './firebase'
 import { analyticsEnabled, initEnvironmentBadge } from './environment'
 import { verifiedPhotos } from './photos'
+import { calcularRuta, costeTotalRuta, type CarnetActual } from './ruta'
 
 type Answers = Record<string, string>
 const questions = [
@@ -690,6 +691,98 @@ function manualCompareHtml(aName: string, bName: string) { const chosen = [bikes
 function homeTools() { return `<section class="tools"><h2>Buscar un modelo</h2><label>Modelo<input id="model-search" type="search" placeholder="Ej. Honda CB125F"></label><div id="model-results" class="model-results"></div><h2>Comparar dos motos</h2><label>Primera moto<select id="compare-a">${bikeOptions()}</select></label><label>Segunda moto<select id="compare-b">${bikeOptions()}</select></label><button type="button" id="manual-compare">Comparar</button><div id="manual-compare-result"></div>${localStorage.getItem('motoideal-result') ? '<button type="button" id="recover-result">Recuperar último resultado</button>' : ''}</section>` }
 function bindHomeTools() { const search = document.querySelector<HTMLInputElement>('#model-search'); const results = document.querySelector<HTMLElement>('#model-results'); const normalise = (value: string) => value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); search?.addEventListener('input', () => { const query = normalise(search.value.trim()); if (!results) return; if (!query) { results.innerHTML = ''; return } const found = bikes.filter(b => normalise(b.name).includes(query)).slice(0, 8); results.innerHTML = found.length ? found.map(b => `<button type="button" class="model-result" data-model="${b.name}">${b.name}${b.secondHandOnly ? ' · Solo segunda mano' : ''} · ${formatPrice(b.price)} € · Consumo estimado: ${consumption(b).toFixed(1).replace('.', ',')} l/100 km</button>`).join('') : '<p>Sin resultados en el catálogo.</p>'; results.querySelectorAll<HTMLButtonElement>('[data-model]').forEach(btn => btn.onclick = () => { const select = document.querySelector<HTMLSelectElement>('#compare-a'); if (select) select.value = btn.dataset.model! }) }); document.querySelector('#manual-compare')?.addEventListener('click', () => { const a = document.querySelector<HTMLSelectElement>('#compare-a')?.value ?? ''; const b = document.querySelector<HTMLSelectElement>('#compare-b')?.value ?? ''; const target = document.querySelector<HTMLElement>('#manual-compare-result'); if (!target) return; const render = () => { target.innerHTML = manualCompareHtml(a, b); target.querySelector<HTMLInputElement>('[data-compare-diff]')?.addEventListener('change', e => { compareOnlyDiff = (e.currentTarget as HTMLInputElement).checked; render() }) }; render() }); document.querySelector('#recover-result')?.addEventListener('click', () => { try { const saved = JSON.parse(localStorage.getItem('motoideal-result') ?? 'null'); if (saved?.answers) { Object.assign(answers, saved.answers); if (typeof saved.budgetMin === 'number') budgetMin = saved.budgetMin; if (typeof saved.budgetMax === 'number') budgetMax = saved.budgetMax; showResult(saved.secondHand, saved.limit ?? 3) } } catch {} }) }
 
+// Ruta a tu moto (tanda 1, Jose 2026-12-28): botón aparte en portada, el
+// test de 10 preguntas no cambia. Pocas preguntas, resultado por hitos con
+// rangos de coste y un solo siguiente paso. La provincia es opcional y solo
+// sirve para afinar el consejo; no se guarda ni se envía a ningún sitio.
+const PROVINCIAS = ['A Coruña','Albacete','Alicante','Almería','Asturias','Ávila','Badajoz','Baleares','Barcelona','Burgos','Cáceres','Cádiz','Cantabria','Castellón','Ciudad Real','Córdoba','Cuenca','Girona','Granada','Guadalajara','Guipúzcoa','Huelva','Huesca','Jaén','La Rioja','Las Palmas','León','Lleida','Lugo','Madrid','Málaga','Murcia','Navarra','Ourense','Palencia','Pontevedra','Salamanca','Santa Cruz de Tenerife','Segovia','Sevilla','Soria','Tarragona','Teruel','Toledo','Valencia','Valladolid','Vizcaya','Zamora','Zaragoza','Ceuta','Melilla']
+function showRuta() {
+  const nombres = bikes.filter(b => !b.secondHandOnly).map(b => b.name)
+  app.innerHTML = `<main>${homeBtn}
+    <section class="ruta" aria-label="Ruta a tu moto">
+      <h1>Ruta a tu moto</h1>
+      <p class="ruta-lead">¿Ya sabes qué moto quieres pero aún no puedes llevarla? Te enseñamos el camino: carnet, moto puente y coste orientativo por hitos.</p>
+      <form id="ruta-form" class="ruta-form">
+        <label>Tu moto soñada
+          <input id="ruta-moto" list="ruta-modelos" placeholder="Ej. Honda X-ADV 750" autocomplete="off" required>
+          <datalist id="ruta-modelos">${nombres.map(n => `<option value="${n}"></option>`).join('')}</datalist>
+        </label>
+        <label>Tu edad
+          <input id="ruta-edad" type="number" min="14" max="99" inputmode="numeric" placeholder="Ej. 19" required>
+        </label>
+        <label>Carnet que tienes hoy
+          <select id="ruta-carnet">
+            <option value="ninguno">Ninguno</option>
+            <option value="AM">AM (ciclomotor)</option>
+            <option value="A1">A1 (125 cc)</option>
+            <option value="A2">A2 (hasta 47 CV)</option>
+            <option value="A">A (sin límite)</option>
+            <option value="B">B (coche)</option>
+          </select>
+        </label>
+        <label id="ruta-anos-b" hidden>¿Cuántos años llevas con el B?
+          <input id="ruta-anos" type="number" min="0" max="60" inputmode="numeric" placeholder="Ej. 5">
+        </label>
+        <label>Provincia (opcional)
+          <select id="ruta-provincia">
+            <option value="">Prefiero no decirla</option>
+            ${PROVINCIAS.map(p => `<option>${p}</option>`).join('')}
+          </select>
+        </label>
+        <button type="submit" class="primary ruta-submit">Ver mi ruta</button>
+        <p class="ruta-error" role="alert" hidden></p>
+      </form>
+      <div id="ruta-resultado"></div>
+      <p class="note">Costes orientativos en España, en rangos y sin precio cerrado: cambian según provincia, autoescuela y suspensos. No guardamos tus respuestas.</p>
+    </section>
+  </main>`
+  bindHome()
+  const carnet = document.querySelector<HTMLSelectElement>('#ruta-carnet')!
+  carnet.addEventListener('change', () => {
+    document.querySelector<HTMLElement>('#ruta-anos-b')!.hidden = carnet.value !== 'B'
+  })
+  document.querySelector<HTMLFormElement>('#ruta-form')!.addEventListener('submit', (event) => {
+    event.preventDefault()
+    const error = document.querySelector<HTMLElement>('.ruta-error')!
+    const nombre = document.querySelector<HTMLInputElement>('#ruta-moto')!.value.trim()
+    const moto = bikes.find(b => b.name.toLowerCase() === nombre.toLowerCase())
+    const edad = Number(document.querySelector<HTMLInputElement>('#ruta-edad')!.value)
+    if (!moto) {
+      error.textContent = 'Elige un modelo del catálogo, por ejemplo Honda X-ADV 750.'
+      error.hidden = false
+      return
+    }
+    if (!edad || edad < 14 || edad > 99) {
+      error.textContent = 'Pon tu edad para calcular desde cuándo puedes sacarte cada carnet.'
+      error.hidden = false
+      return
+    }
+    error.hidden = true
+    const provincia = document.querySelector<HTMLSelectElement>('#ruta-provincia')!.value
+    const ruta = calcularRuta({
+      moto,
+      edad,
+      carnet: carnet.value as CarnetActual,
+      anosCarnetB: Number(document.querySelector<HTMLInputElement>('#ruta-anos')!.value) || 0,
+      provincia: provincia || undefined,
+    }, bikes)
+    const [min, max] = costeTotalRuta(ruta)
+    const rango = (c: [number, number]) => `${formatPrice(c[0])}–${formatPrice(c[1])} €`
+    document.querySelector<HTMLElement>('#ruta-resultado')!.innerHTML = `
+      <section class="ruta-result" aria-label="Tu ruta">
+        <h2>Tu ruta hasta la ${moto.name}</h2>
+        <p class="ruta-resumen">${ruta.yaPuedes ? 'Buenas noticias: ya estás en el último hito.' : `Necesitas el carnet ${ruta.carnetNecesario}. Este es el camino, paso a paso.`}</p>
+        <ol class="ruta-hitos">
+          ${ruta.hitos.map(h => `<li><strong>${h.titulo}</strong><span>${h.detalle}</span>${h.coste ? `<em>${rango(h.coste)} orientativo</em>` : ''}</li>`).join('')}
+        </ol>
+        ${ruta.motoPuente ? `<p class="ruta-puente">Moto puente para empezar: <strong>${ruta.motoPuente.name}</strong> · ${formatPrice(ruta.motoPuente.price)} € aprox.${ruta.motoPuente.name === moto.name ? ' (la tuya, limitada a 47 CV)' : ''}</p>` : ''}
+        <p class="ruta-total">Coste orientativo de la ruta${provincia ? ` en ${provincia}` : ''}: <strong>${rango([min, max])}</strong> sin contar la moto ni el seguro.</p>
+        <p class="ruta-siguiente"><strong>Siguiente paso:</strong> ${ruta.siguientePaso}</p>
+      </section>`
+    document.querySelector('.ruta-result')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  })
+}
+
 // Modo claro/oscuro: deslizable sol/luna, recuerda preferencia y, sin
 // preferencia guardada, respeta la del sistema. Por defecto, oscuro (paleta).
 function initTheme() {
@@ -724,6 +817,7 @@ if (questions.every(q => params.get(q.id) || (sharedCity && q.id === 'luggage' &
         <h1 class="hero-title">¿Qué moto se adapta a ti?</h1>
         <p class="hero-lead"><strong>Deja de mirar anuncios. Tu moto ideal en 1 minuto, según tu carnet, tu altura y tu bolsillo.</strong> Tu top 3 de la misma familia, con porcentaje de encaje y consumo estimado.</p>
         <button id="start" class="hero-start">Empezar mi test, 1 minuto</button>
+        <button id="ruta-start" class="hero-ruta" type="button">Ruta a tu moto: ¿aún no puedes llevarla?</button>
         <ul class="hero-chips">
           <li><strong>1 min</strong></li>
           <li><strong>${modelCount}</strong> modelos</li>
@@ -737,5 +831,6 @@ if (questions.every(q => params.get(q.id) || (sharedCity && q.id === 'luggage' &
     <footer class="note">Creado por José María Holgado Carrasco</footer><nav class="legal-links" aria-label="Legal"><a href="aviso-legal.html">Aviso legal</a> · <a href="privacidad.html">Privacidad</a> · <a href="cookies.html">Cookies</a></nav>
   </main>`
   document.querySelector('#start')?.addEventListener('click', showQuestion)
+  document.querySelector('#ruta-start')?.addEventListener('click', showRuta)
   bindHomeTools()
 }
