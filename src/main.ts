@@ -847,7 +847,10 @@ if (questions.every(q => params.get(q.id) || (sharedCity && q.id === 'luggage' &
         <h1 class="hero-title">¿Qué moto se adapta a ti?</h1>
         <p class="hero-lead"><strong>Deja de mirar anuncios. Tu moto ideal en 1 minuto, según tu carnet, tu altura y tu bolsillo.</strong> Tu top 3 de la misma familia, con porcentaje de encaje y consumo estimado.</p>
         <button id="start" class="hero-start">Empezar mi test, 1 minuto</button>
-        <button id="ruta-start" class="hero-ruta" type="button">Ruta a tu moto ideal: ¿aún no puedes llevarla?</button>
+        <button id="ruta-start" class="hero-ruta" type="button" aria-label="Ruta a tu moto ideal: ver los pasos para llegar a la moto que quieres">
+          <span class="hero-ruta-texto"><strong>¿Ya sabes qué moto quieres?</strong><span>Sin carnet o con el B: te marcamos los pasos hasta poder llevarla.</span></span>
+          <span class="hero-ruta-accion">Ver mi ruta</span>
+        </button>
         <ul class="hero-chips">
           <li><strong>1 min</strong></li>
           <li><strong>${modelCount}</strong> modelos</li>

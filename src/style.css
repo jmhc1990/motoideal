@@ -1362,13 +1362,18 @@ main.home > .legal-links{max-width:760px}
   .hero-start { min-height: 56px; font-weight: 850; }
 }
 
-/* Ruta a tu moto (tanda 1): botón secundario en portada y formulario corto.
-   El hero va siempre sobre foto oscura, también en modo claro, así que el
-   texto va en blanco fijo como el título. Con color: inherit heredaba el
-   texto oscuro del modo claro y no se leía (bug cazado en móvil). */
-.hero-ruta { min-width: min(340px, 100%); margin-top: 10px; background: rgba(4,22,38,.82); border: 2px solid var(--orange); color: #fff; font-weight: 800; backdrop-filter: blur(8px); }
-.hero-ruta:hover { background: rgba(249,115,22,.28); color: #fff; }
+/* Ruta a tu moto: tarjeta clara en portada, no una cápsula más. La cápsula
+   anterior mezclaba título y pregunta en una línea y no se entendía para
+   qué servía. Ahora: pregunta, para quién es y acción, cada cosa en su
+   sitio. El hero va siempre sobre foto oscura, también en modo claro, así
+   que el texto va en blanco fijo como el título. */
+.hero-ruta { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: min(560px, 100%); margin-top: 10px; padding: 14px 16px; text-align: left; background: rgba(4,22,38,.88); border: 1px solid rgba(249,115,22,.65); border-radius: 18px; color: #fff; box-shadow: none; backdrop-filter: blur(8px); }
+.hero-ruta:hover { background: rgba(10,32,54,.94); border-color: var(--orange); color: #fff; }
 .hero-ruta:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.hero-ruta-texto { display: grid; gap: 3px; }
+.hero-ruta-texto strong { font-size: 1.05rem; line-height: 1.2; }
+.hero-ruta-texto span { font-size: .92rem; line-height: 1.35; font-weight: 600; color: #d7e3f2; }
+.hero-ruta-accion { flex: none; padding: 9px 14px; border-radius: 999px; background: var(--orange); color: #1a0e02; font-weight: 850; white-space: nowrap; }
 .ruta { width: min(720px, 100%); margin-inline: auto; text-align: left; }
 .ruta h1, .ruta-lead { text-align: center; }
 .ruta-form { display: grid; gap: 14px; margin-top: 18px; }
@@ -1405,15 +1410,16 @@ html[data-theme="light"] .ruta-hitos em { color: #9a3412; }
   .hero-content { padding: 14px 16px 20px; row-gap: 8px; }
   .hero .logo { width: 48px; height: 48px; }
   .hero-brand { font-size: 1.8rem; }
-  .hero h1.hero-title { margin-top: 92px; font-size: 2.2rem; line-height: 1.08; }
+  .hero h1.hero-title { margin-top: 58px; font-size: 2.05rem; line-height: 1.08; }
   .hero-lead { font-size: .98rem; line-height: 1.35; }
-  .hero-start, .hero-ruta { width: 100%; min-height: 52px; margin-top: 0; }
+  .hero-start { width: 100%; min-height: 52px; margin-top: 0; }
+  .hero-ruta { width: 100%; margin-top: 0; padding: 12px 14px; }
   .hero-chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; }
-  .hero-chips li { min-height: 40px; padding: 6px 4px; font-size: .82rem; }
+  .hero-chips li { min-height: 36px; padding: 6px 4px; font-size: .82rem; }
   /* Foto en ruta relativa: carga igual en local y en producción, sin
      depender del dominio. Degradado oscuro abajo para el título. */
   .hero::after {
-    top: 64px; height: 185px;
+    top: 64px; height: 150px;
     background-image: linear-gradient(180deg, rgba(7,13,26,0) 45%, rgba(7,13,26,.88) 92%, #070d1a 100%), url('../hero.webp');
     background-size: auto, cover;
     background-position: 0 0, 82% 18%;

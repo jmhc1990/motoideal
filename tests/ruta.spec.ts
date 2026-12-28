@@ -93,7 +93,7 @@ test('un modelo fuera del catálogo avisa y no calcula nada', async ({ page }) =
   await expect(page.locator('.ruta-result')).toHaveCount(0)
 })
 
-test('el botón de Ruta se lee en móvil claro y oscuro', async ({ page }) => {
+test('la tarjeta de Ruta se entiende y se lee en móvil claro y oscuro', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/')
 
@@ -101,6 +101,10 @@ test('el botón de Ruta se lee en móvil claro y oscuro', async ({ page }) => {
     await page.evaluate((valor) => { document.documentElement.dataset.theme = valor }, tema)
     const boton = page.getByRole('button', { name: /Ruta a tu moto/ })
     await expect(boton).toBeVisible()
+    // Tarjeta clara: qué es, para quién y qué pasa al pulsar.
+    await expect(boton).toContainText('¿Ya sabes qué moto quieres?')
+    await expect(boton).toContainText('Sin carnet o con el B')
+    await expect(boton).toContainText('Ver mi ruta')
 
     // El hero es oscuro en los dos temas: texto blanco sobre fondo oscuro,
     // con contraste suficiente para leerlo sin forzar la vista.
