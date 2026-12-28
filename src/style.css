@@ -1410,7 +1410,8 @@ html[data-theme="light"] .ruta-hitos em { color: #9a3412; }
   .hero-content { padding: 14px 16px 20px; row-gap: 8px; }
   .hero .logo { width: 48px; height: 48px; }
   .hero-brand { font-size: 1.8rem; }
-  .hero h1.hero-title { margin-top: 58px; font-size: 2.05rem; line-height: 1.08; }
+  /* Título debajo de la foto entera, sin pisarla, como antes. */
+  .hero h1.hero-title { margin-top: calc(47.578vw + 8px); font-size: 2.05rem; line-height: 1.08; }
   .hero-lead { font-size: .98rem; line-height: 1.35; }
   .hero-start { width: 100%; min-height: 52px; margin-top: 0; }
   .hero-ruta { width: 100%; margin-top: 0; padding: 12px 14px; }
@@ -1420,13 +1421,13 @@ html[data-theme="light"] .ruta-hitos em { color: #9a3412; }
   .hero-chips li { min-height: 36px; padding: 6px 2px; font-size: .78rem; white-space: nowrap; }
   /* Foto en ruta relativa: carga igual en local y en producción, sin
      depender del dominio. Degradado oscuro abajo para el título. */
+  /* Foto entera en una sola capa y ruta relativa: con cover o doble
+     capa se recortaba y los tests de portada lo cazaron en CI. */
   .hero::after {
-    top: 64px; height: 150px;
-    background-image: linear-gradient(180deg, rgba(7,13,26,0) 45%, rgba(7,13,26,.88) 92%, #070d1a 100%), url('../hero.webp');
-    /* Foto entera como antes (contain): con cover se recortaba y los
-       tests de portada lo cazaron en CI. */
-    background-size: auto, contain;
-    background-position: 0 0, center top;
+    top: 70px; height: calc(100vw * 609 / 1280);
+    background-image: url('../hero.webp');
+    background-size: contain;
+    background-position: center top;
     background-repeat: no-repeat;
   }
 }
