@@ -1,23 +1,25 @@
 import { expect, test, type Page } from '@playwright/test'
 
-// Ruta a tu moto (tanda 1): botón aparte en portada, sin tocar el test.
+// Ruta a tu moto, opción C: aviso en la pregunta del carnet, portada limpia.
 // Cada caso cubre una regla de carnet que Jose debe poder defender:
 // B con más de 3 años, limitable con A2 y escalera A2 -> A.
 
 async function abrirRuta(page: Page) {
   await page.goto('/')
-  await page.getByRole('button', { name: /Ruta a tu moto/ }).click()
-  await expect(page.getByRole('heading', { name: 'Ruta a tu moto' })).toBeVisible()
+  await page.getByRole('button', { name: /Empezar mi test/ }).click()
+  await page.getByRole('button', { name: 'Hacer mi plan' }).click()
+  await expect(page.getByRole('heading', { name: 'Ruta a tu moto ideal' })).toBeVisible()
 }
 
 async function verRuta(page: Page) {
-  await page.getByRole('button', { name: 'Ver mi ruta' }).click()
+  await page.getByRole('button', { name: 'Hacer mi plan' }).click()
   await expect(page.locator('.ruta-result')).toBeVisible()
 }
 
-test('el botón de Ruta es aparte y el test sigue empezando igual', async ({ page }) => {
+test('el aviso de Ruta vive en la pregunta del carnet y la portada queda limpia', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('button', { name: /Empezar mi test/ })).toBeVisible()
+  await expect(page.getByText('¿Ya tienes una moto en mente?')).toHaveCount(0)
   await abrirRuta(page)
   await page.getByRole('button', { name: 'Volver a la página principal' }).click()
   await page.getByRole('button', { name: /Empezar mi test/ }).click()
@@ -45,6 +47,10 @@ test('sin carnet y 19 años, la MT-07 va A2 limitada y luego A', async ({ page }
   await abrirRuta(page)
   await page.locator('#ruta-moto').fill('Yamaha MT-07')
   await page.locator('#ruta-edad').fill('19')
+  // La opción se lee «Sin carnet», no un «Ninguno» que haya que adivinar.
+  await expect(page.locator('#ruta-carnet option[value="ninguno"]')).toHaveText('Sin carnet (empiezo de cero)')
+  await expect(page.locator('#ruta-carnet')).toHaveValue('ninguno')
+  await expect(page.locator('#ruta-anos-b')).toBeHidden()
   await verRuta(page)
 
   const resultado = page.locator('.ruta-result')
@@ -83,8 +89,103 @@ test('un modelo fuera del catálogo avisa y no calcula nada', async ({ page }) =
   await abrirRuta(page)
   await page.locator('#ruta-moto').fill('Moto Inventada 9000')
   await page.locator('#ruta-edad').fill('30')
-  await page.getByRole('button', { name: 'Ver mi ruta' }).click()
+  await page.getByRole('button', { name: 'Hacer mi plan' }).click()
 
   await expect(page.locator('.ruta-error')).toBeVisible()
   await expect(page.locator('.ruta-result')).toHaveCount(0)
+})
+
+test('el aviso se entiende y se lee en móvil claro y oscuro', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  await page.getByRole('button', { name: /Empezar mi test/ }).click()
+  await expect(page.getByRole('button', { name: /Sin carnet/ })).toBeVisible()
+  await expect(page.locator('button[data-answer="B"]')).toBeVisible()
+
+  for (const tema of ['light', 'dark']) {
+    await page.evaluate((valor) => { document.documentElement.dataset.theme = valor }, tema)
+    const aviso = page.locator('.ruta-aviso')
+    await expect(aviso).toBeVisible()
+    await expect(aviso).toContainText('¿Ya tienes una moto en mente?')
+    await expect(aviso).toContainText('Tu plan para llegar a ella')
+    await expect(aviso.getByRole('button', { name: 'Hacer mi plan' })).toBeVisible()
+    const contraste = await aviso.evaluate((el) => {
+      const rgb = (valor: string) => valor.match(/[\d.]+/g)!.map(Number)
+      const luminancia = ([r, g, b]: number[]) => {
+        const canal = (c: number) => {
+          const v = c / 255
+          return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4
+        }
+        return 0.2126 * canal(r) + 0.7152 * canal(g) + 0.0722 * canal(b)
+      }
+      const texto = luminancia(rgb(getComputedStyle(el.querySelector('p')!).color))
+      const fondo = luminancia(rgb(getComputedStyle(el).backgroundColor))
+      return (Math.max(texto, fondo) + 0.05) / (Math.min(texto, fondo) + 0.05)
+    })
+    expect(contraste, `contraste en modo ${tema}`).toBeGreaterThanOrEqual(4.5)
+  }
+})
+
+test('el buscador tolera espacios y guiones y sugiere similares clicables', async ({ page }) => {
+  await abrirRuta(page)
+
+  // "t max" con espacio encuentra la TMAX y sugiere la escala Yamaha
+  // entera, de menor a mayor cilindrada y con el carnet de cada una.
+  await page.locator('#ruta-moto').fill('t max')
+  await expect(page.locator('.ruta-sugerencias-titulo')).toContainText('Escala de menor a mayor cilindrada')
+  await expect(page.locator('.ruta-sugerencia')).toHaveText([
+    'Yamaha NMAX 125 (125 cc, carnet A1)',
+    'Yamaha XMAX 125 (125 cc, carnet A1)',
+    'Yamaha XMAX 300 (292 cc, carnet A2)',
+    'Yamaha TMAX 560 (562 cc, carnet A2)',
+  ])
+
+  // Pulsar una sugerencia la deja elegida en el buscador.
+  await page.getByRole('button', { name: 'Yamaha XMAX 300' }).click()
+  await expect(page.locator('#ruta-moto')).toHaveValue('Yamaha XMAX 300')
+
+  // "x adv" sin guion encuentra la X-ADV y sugiere la escala Honda
+  // entera: 125 para empezar, 350 en medio y 750 como meta.
+  await page.locator('#ruta-moto').fill('x adv')
+  await expect(page.locator('.ruta-sugerencia')).toHaveText([
+    'Honda Forza 125 (125 cc, carnet A1)',
+    'Honda PCX 125 (125 cc, carnet A1)',
+    'Honda SH125i (125 cc, carnet A1)',
+    'Honda ADV 350 (330 cc, carnet A2)',
+    'Honda Forza 350 (330 cc, carnet A2)',
+    'Honda SH350i (330 cc, carnet A2)',
+    'Honda Forza 750 (745 cc, carnet A)',
+    'Honda X-ADV 750 (745 cc, carnet A)',
+  ])
+})
+
+test('una búsqueda corta que solo encaja con un modelo calcula igual', async ({ page }) => {
+  await abrirRuta(page)
+  await page.locator('#ruta-moto').fill('xadv750')
+  await page.locator('#ruta-edad').fill('30')
+  await page.locator('#ruta-carnet').selectOption('B')
+  await page.locator('#ruta-anos').fill('5')
+  await verRuta(page)
+  await expect(page.locator('.ruta-result')).toContainText('Tu ruta hasta la Honda X-ADV 750')
+})
+
+test('portada móvil: botones y cifras sin bajar', async ({ page }) => {
+  // Alto tipo Safari en iPhone, con sus barras: todo debe caber sin scroll.
+  await page.setViewportSize({ width: 390, height: 700 })
+  await page.goto('/')
+
+  for (const boton of [/Empezar mi test/]) {
+    const caja = await page.getByRole('button', { name: boton }).boundingBox()
+    expect(caja).not.toBeNull()
+    expect(caja!.y + caja!.height).toBeLessThanOrEqual(700)
+  }
+  const chips = page.locator('.hero-chips')
+  await expect(chips).toContainText('1.029')
+  await expect(chips).toContainText('61 marcas')
+  const cajaChips = await chips.boundingBox()
+  expect(cajaChips!.y + cajaChips!.height).toBeLessThanOrEqual(700)
+  // La foto de portada carga en relativo, sin depender del dominio.
+  const fondoFoto = await page.locator('.hero').evaluate((el) => getComputedStyle(el, '::after').backgroundImage)
+  expect(fondoFoto).toContain('hero.webp')
+  expect(fondoFoto).not.toContain('motoideal.es')
 })

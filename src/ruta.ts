@@ -202,3 +202,59 @@ export function costeTotalRuta(ruta: Ruta): [number, number] {
     [0, 0],
   )
 }
+
+/**
+ * Buscador de la moto soñada, tolerante a cómo escribe la gente:
+ * "x adv", "x-adv", "xadv750" o "t max" encuentran el modelo igual.
+ * La clave es comparar sin espacios, guiones ni acentos.
+ */
+export function claveBusqueda(texto: string): string {
+  return texto
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]/g, '')
+}
+
+// Familias que se confunden o se comparan entre sí: si buscas una, sale la
+// escala completa de la familia, de menor a mayor cilindrada, para ver el
+// camino entero (125 para empezar y la grande como meta).
+const FAMILIAS_SIMILARES: string[][] = [
+  ['tmax', 'nmax', 'xmax'],
+  ['forza', 'xadv', 'adv350', 'pcx125', 'sh125i', 'sh350i'],
+]
+
+function familiaDe(claveConsulta: string): string[] | null {
+  return FAMILIAS_SIMILARES.find((familia) =>
+    familia.some((clave) => claveConsulta.includes(clave)),
+  ) ?? null
+}
+
+/** Sugerencias en escala: de menor a mayor cilindrada, con su carnet. */
+export function buscarModelosRuta(consulta: string, catalogo: Bike[], limite = 8): Bike[] {
+  const clave = claveBusqueda(consulta)
+  if (clave.length < 2) return []
+  const disponibles = catalogo.filter((b) => !b.secondHandOnly)
+  const familia = familiaDe(clave)
+  const encontradas = familia
+    ? disponibles.filter((b) => familia.some((c) => claveBusqueda(b.name).includes(c)))
+    : disponibles.filter((b) => claveBusqueda(b.name).includes(clave))
+  return encontradas
+    .sort((a, b) => a.cc - b.cc || a.name.localeCompare(b.name, 'es'))
+    .slice(0, limite)
+}
+
+/**
+ * Modelo elegido al enviar: vale el nombre exacto o una búsqueda que solo
+ * encaje con un modelo ("xadv" -> Honda X-ADV 750). Si encaja con varios
+ * ("forza"), devuelve null y la pantalla pide pulsar una sugerencia.
+ */
+export function resolverModeloRuta(consulta: string, catalogo: Bike[]): Bike | null {
+  const clave = claveBusqueda(consulta)
+  if (!clave) return null
+  const disponibles = catalogo.filter((b) => !b.secondHandOnly)
+  const exacta = disponibles.find((b) => claveBusqueda(b.name) === clave)
+  if (exacta) return exacta
+  const directas = disponibles.filter((b) => claveBusqueda(b.name).includes(clave))
+  return directas.length === 1 ? directas[0] : null
+}
