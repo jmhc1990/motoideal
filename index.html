@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://motoideal.es; connect-src 'self' https://firestore.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'self'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://motoideal.es; connect-src 'self' https://firestore.googleapis.com https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'" />
     <link rel="manifest" href="manifest.webmanifest" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -32,6 +32,9 @@
   </head>
   <body>
     <div id="app"></div>
+    <!-- Visitas reales sin cookies de seguimiento.
+         En tus dispositivos abre una vez motoideal.es/?interno=1 y no contarán. -->
+    <script defer src="/analytics.js"></script>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
