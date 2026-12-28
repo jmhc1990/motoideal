@@ -7,7 +7,7 @@ import { buscarModelosRuta, calcularRuta, carnetQueNecesita, costeTotalRuta, res
 
 type Answers = Record<string, string>
 const questions = [
-  { id: 'license', title: '¿Qué carnet tienes?', options: ['B', 'A1', 'A2', 'A'] },
+  { id: 'license', title: '¿Qué carnet tienes?', options: ['Sin carnet', 'B', 'A1', 'A2', 'A'] },
   { id: 'experience', title: '¿Cuánta experiencia tienes?', options: ['Empiezo ahora', '1 a 3 años', 'Más de 3 años'] },
   { id: 'height', title: '¿Cuánto mides?', options: ['Menos de 1,65 m', '1,65 a 1,75 m', '1,75 a 1,85 m', 'Más de 1,85 m'] },
   { id: 'use', title: '¿Qué uso le vas a dar?', options: ['Ciudad', 'Viajes', 'Campo', 'Carretera', 'Mixto'] },
@@ -19,11 +19,11 @@ const questions = [
   { id: 'luggage', title: '¿Necesitas maletas o baúl?', options: ['Sí', 'No'] },
 ]
 const answers: Answers = {}
-function ccOptions(): string[] { if (answers.license === 'A1' || answers.license === 'B') return ['125 cc', 'Me da igual']; if (answers.license === 'A2') return ['125 cc', '300 a 500 cc', '600 a 900 cc', 'Me da igual']; return ['125 cc', '300 a 500 cc', '600 a 900 cc', 'Más de 900 cc', 'Me da igual'] }
+function ccOptions(): string[] { if (answers.license === 'A1' || answers.license === 'B' || answers.license === 'Sin carnet') return ['125 cc', 'Me da igual']; if (answers.license === 'A2') return ['125 cc', '300 a 500 cc', '600 a 900 cc', 'Me da igual']; return ['125 cc', '300 a 500 cc', '600 a 900 cc', 'Más de 900 cc', 'Me da igual'] }
 // Jose 2026-12-20: frase corta de una línea dentro de cada opción del test,
 // para elegir sin dudar y sin alargar el test con párrafos.
 const OPTION_HINTS: Record<string, Record<string, string>> = {
-  license: { B: 'Coche con 3 años: solo 125 cc.', A1: 'Solo 125 cc, hasta 15 CV.', A2: 'Hasta 47 CV o limitables.', A: 'Sin límite de potencia.' },
+  license: { 'Sin carnet': 'Empiezo de cero.', B: 'Coche con 3 años: solo 125 cc.', A1: 'Solo 125 cc, hasta 15 CV.', A2: 'Hasta 47 CV o limitables.', A: 'Sin límite de potencia.' },
   experience: { 'Empiezo ahora': 'Poca o ninguna experiencia real.', '1 a 3 años': 'Ya ruedo con soltura.', 'Más de 3 años': 'Años y kilómetros a la espalda.' },
   height: { 'Menos de 1,65 m': 'Asiento bajo y moto ligera.', '1,65 a 1,75 m': 'La mayoría de motos te valen.', '1,75 a 1,85 m': 'Sin problema con trail altas.', 'Más de 1,85 m': 'Necesitas espacio para las piernas.' },
   use: { Ciudad: 'Trabajo, recados y aparcar fácil.', Viajes: 'Kilómetros, maletas y pasajero.', Campo: 'Tierra ligera, caminos y aventura.', Carretera: 'Curvas y puerto el fin de semana.', Mixto: 'Ciudad entre semana, ruta el finde.' },
@@ -142,9 +142,10 @@ function showQuestion() {
       </div>
       <button id="budget-next" class="primary">Seguir</button>
     </div>` : `<div class="options question-options">${(q.id === 'cc' ? ccOptions() : q.options).map(o => `<button data-answer="${o}"><span class="option-title">${o}</span><span class="option-hint">${q.id === 'cc' && o === '600 a 900 cc' && answers.license === 'A2' ? 'Solo aptas para tu A2.' : OPTION_HINTS[q.id]?.[o] ?? ''}</span></button>`).join('')}</div>`}
+    ${q.id === 'license' ? `<aside class="ruta-aviso"><p><strong>¿Ya tienes una moto en mente?</strong> Tu plan para llegar a ella.</p><button id="ruta-aviso-btn" type="button">Hacer mi plan</button></aside>` : ''}
     ${step > 0 ? '<button id="back" class="back">← Atrás</button>' : '' }
   </main>`
-  bindHome(); document.querySelector('#back')?.addEventListener('click', () => { step--; showQuestion() })
+  bindHome(); document.querySelector('#ruta-aviso-btn')?.addEventListener('click', showRuta); document.querySelector('#back')?.addEventListener('click', () => { step--; showQuestion() })
   app.querySelectorAll<HTMLButtonElement>('[data-fuel]').forEach(btn => btn.addEventListener('click', () => { answers.fuel = btn.dataset.fuel!; app.querySelectorAll<HTMLButtonElement>('[data-fuel]').forEach(b => { const active = b.dataset.fuel === answers.fuel; b.classList.toggle('active', active); b.setAttribute('aria-pressed', String(active)); const check = b.querySelector('.fuel-check'); if (check) check.textContent = active ? '✓' : '' }) }))
   const minInput = document.querySelector<HTMLInputElement>('#budget-min')
   const maxInput = document.querySelector<HTMLInputElement>('#budget-max')
@@ -247,11 +248,11 @@ function scored(secondHand: boolean) {
     })
     .filter(b => {
       if (b.fuel === 'electrica') {
-        if (answers.license === 'B' || answers.license === 'A1') return b.licenseClass === 'AM' || b.licenseClass === 'A1'
+        if (answers.license === 'B' || answers.license === 'A1' || answers.license === 'Sin carnet') return b.licenseClass === 'AM' || b.licenseClass === 'A1'
         if (answers.license === 'A2') return b.licenseClass !== 'A'
         return true
       }
-      if (answers.license === 'B' || answers.license === 'A1') return b.power <= 15 && b.cc <= 125
+      if (answers.license === 'B' || answers.license === 'A1' || answers.license === 'Sin carnet') return b.power <= 15 && b.cc <= 125
       if (answers.license === 'A2') return b.power <= 47 || b.limitableA2
       return true
     })
@@ -699,8 +700,8 @@ function manualCompareHtml(aName: string, bName: string) { const chosen = [bikes
 function homeTools() { return `<section class="tools"><h2>Buscar un modelo</h2><label>Modelo<input id="model-search" type="search" placeholder="Ej. Honda CB125F"></label><div id="model-results" class="model-results"></div><h2>Comparar dos motos</h2><label>Primera moto<select id="compare-a">${bikeOptions()}</select></label><label>Segunda moto<select id="compare-b">${bikeOptions()}</select></label><button type="button" id="manual-compare">Comparar</button><div id="manual-compare-result"></div>${localStorage.getItem('motoideal-result') ? '<button type="button" id="recover-result">Recuperar último resultado</button>' : ''}</section>` }
 function bindHomeTools() { const search = document.querySelector<HTMLInputElement>('#model-search'); const results = document.querySelector<HTMLElement>('#model-results'); const normalise = (value: string) => value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); search?.addEventListener('input', () => { const query = normalise(search.value.trim()); if (!results) return; if (!query) { results.innerHTML = ''; return } const found = bikes.filter(b => normalise(b.name).includes(query)).slice(0, 8); results.innerHTML = found.length ? found.map(b => `<button type="button" class="model-result" data-model="${b.name}">${b.name}${b.secondHandOnly ? ' · Solo segunda mano' : ''} · ${formatPrice(b.price)} € · Consumo estimado: ${consumption(b).toFixed(1).replace('.', ',')} l/100 km</button>`).join('') : '<p>Sin resultados en el catálogo.</p>'; results.querySelectorAll<HTMLButtonElement>('[data-model]').forEach(btn => btn.onclick = () => { const select = document.querySelector<HTMLSelectElement>('#compare-a'); if (select) select.value = btn.dataset.model! }) }); document.querySelector('#manual-compare')?.addEventListener('click', () => { const a = document.querySelector<HTMLSelectElement>('#compare-a')?.value ?? ''; const b = document.querySelector<HTMLSelectElement>('#compare-b')?.value ?? ''; const target = document.querySelector<HTMLElement>('#manual-compare-result'); if (!target) return; const render = () => { target.innerHTML = manualCompareHtml(a, b); target.querySelector<HTMLInputElement>('[data-compare-diff]')?.addEventListener('change', e => { compareOnlyDiff = (e.currentTarget as HTMLInputElement).checked; render() }) }; render() }); document.querySelector('#recover-result')?.addEventListener('click', () => { try { const saved = JSON.parse(localStorage.getItem('motoideal-result') ?? 'null'); if (saved?.answers) { Object.assign(answers, saved.answers); if (typeof saved.budgetMin === 'number') budgetMin = saved.budgetMin; if (typeof saved.budgetMax === 'number') budgetMax = saved.budgetMax; showResult(saved.secondHand, saved.limit ?? 3) } } catch {} }) }
 
-// Ruta a tu moto (tanda 1, Jose 2026-12-28): botón aparte en portada, el
-// test de 10 preguntas no cambia. Pocas preguntas, resultado por hitos con
+// Ruta a tu moto: aviso suave en la pregunta del carnet (opción C),
+// la portada queda limpia y el test de 10 preguntas manda. Pocas preguntas, resultado por hitos con
 // rangos de coste y un solo siguiente paso. La provincia es opcional y solo
 // sirve para afinar el consejo; no se guarda ni se envía a ningún sitio.
 const PROVINCIAS = ['A Coruña','Albacete','Alicante','Almería','Asturias','Ávila','Badajoz','Baleares','Barcelona','Burgos','Cáceres','Cádiz','Cantabria','Castellón','Ciudad Real','Córdoba','Cuenca','Girona','Granada','Guadalajara','Guipúzcoa','Huelva','Huesca','Jaén','La Rioja','Las Palmas','León','Lleida','Lugo','Madrid','Málaga','Murcia','Navarra','Ourense','Palencia','Pontevedra','Salamanca','Santa Cruz de Tenerife','Segovia','Sevilla','Soria','Tarragona','Teruel','Toledo','Valencia','Valladolid','Vizcaya','Zamora','Zaragoza','Ceuta','Melilla']
@@ -736,7 +737,7 @@ function showRuta() {
             ${PROVINCIAS.map(p => `<option>${p}</option>`).join('')}
           </select>
         </label>
-        <button type="submit" class="primary ruta-submit">Ver mi ruta</button>
+        <button type="submit" class="primary ruta-submit">Hacer mi plan</button>
         <p class="ruta-error" role="alert" hidden></p>
       </form>
       <div id="ruta-resultado"></div>
@@ -847,10 +848,6 @@ if (questions.every(q => params.get(q.id) || (sharedCity && q.id === 'luggage' &
         <h1 class="hero-title">¿Qué moto se adapta a ti?</h1>
         <p class="hero-lead"><strong>Deja de mirar anuncios. Tu moto ideal en 1 minuto, según tu carnet, tu altura y tu bolsillo.</strong> Tu top 3 de la misma familia, con porcentaje de encaje y consumo estimado.</p>
         <button id="start" class="hero-start">Empezar mi test, 1 minuto</button>
-        <button id="ruta-start" class="hero-ruta" type="button" aria-label="Ruta a tu moto ideal: ver los pasos para llegar a la moto que quieres">
-          <span class="hero-ruta-texto"><strong>¿Ya sabes qué moto quieres?</strong><span>Sin carnet o con el B: te marcamos los pasos hasta poder llevarla.</span></span>
-          <span class="hero-ruta-accion">Ver mi ruta</span>
-        </button>
         <ul class="hero-chips">
           <li><strong>1 min</strong></li>
           <li><strong>${modelCount}</strong> modelos</li>
@@ -864,6 +861,5 @@ if (questions.every(q => params.get(q.id) || (sharedCity && q.id === 'luggage' &
     <footer class="note">Creado por José María Holgado Carrasco</footer><nav class="legal-links" aria-label="Legal"><a href="aviso-legal.html">Aviso legal</a> · <a href="privacidad.html">Privacidad</a> · <a href="cookies.html">Cookies</a></nav>
   </main>`
   document.querySelector('#start')?.addEventListener('click', showQuestion)
-  document.querySelector('#ruta-start')?.addEventListener('click', showRuta)
   bindHomeTools()
 }
