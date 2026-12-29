@@ -810,8 +810,8 @@ function showRuta() {
       <section class="ruta-result" aria-label="Tu plan">
         <h2>Tu plan hasta la ${moto.name}</h2>
         <p class="ruta-resumen">${ruta.yaPuedes ? 'Buenas noticias: ya estás en el último paso.' : `Necesitas el carnet ${ruta.carnetNecesario}. Este es el camino, paso a paso.`}</p>
-        <ol class="ruta-hitos">
-          ${ruta.hitos.map(h => `<li><strong>${h.titulo}</strong><span>${h.detalle}</span>${h.coste ? `<em>${rango(h.coste)} orientativo</em>` : ''}</li>`).join('')}
+        <ol class="ruta-pasos">
+          ${ruta.pasos.map(h => `<li><strong>${h.titulo}</strong><span>${h.detalle}</span>${h.coste ? `<em>${rango(h.coste)} orientativo</em>` : ''}</li>`).join('')}
         </ol>
         ${ruta.motoPuente ? `<p class="ruta-puente">Moto puente para empezar: <strong>${ruta.motoPuente.name}</strong> · ${formatPrice(ruta.motoPuente.price)} € aprox.${ruta.motoPuente.name === moto.name ? ' (la tuya, limitada a 47 CV)' : ''}</p>` : ''}
         <p class="ruta-total">Coste orientativo del plan${provincia ? ` en ${provincia}` : ''}: <strong>${rango([min, max])}</strong> sin contar la moto ni el seguro.</p>
