@@ -1,7 +1,7 @@
 import type { Bike } from './bikes'
 
 // Tu plan hasta tu moto: dado el modelo que quieres y tu punto de partida,
-// calcula los hitos de carnet hasta poder llevarlo. Sin registro y sin pedir
+// calcula los pasos de carnet hasta poder llevarlo. Sin registro y sin pedir
 // datos sensibles: edad, carnet actual y provincia solo si quieres darla.
 // Los costes son rangos orientativos de España, nunca un precio cerrado:
 // cambian según la provincia, la autoescuela y los suspensos.
@@ -18,10 +18,10 @@ export interface DatosRuta {
   provincia?: string
 }
 
-export interface Hito {
+export interface Paso {
   titulo: string
   detalle: string
-  /** Rango orientativo en euros; null cuando el hito no cuesta dinero. */
+  /** Rango orientativo en euros; null cuando el paso no cuesta dinero. */
   coste: [number, number] | null
 }
 
@@ -29,7 +29,7 @@ export interface Ruta {
   carnetNecesario: CarnetMoto
   /** True si hoy ya puedes llevarla, aunque sea limitada. */
   yaPuedes: boolean
-  hitos: Hito[]
+  pasos: Paso[]
   /** Moto legal para empezar mientras llega la soñada; null si ya la llevas. */
   motoPuente: Bike | null
   siguientePaso: string
@@ -67,7 +67,7 @@ function nivelActual(datos: DatosRuta): number {
   return ORDEN[datos.carnet]
 }
 
-function hitoCarnet(carnet: CarnetMoto, edad: number): Hito {
+function pasoCarnet(carnet: CarnetMoto, edad: number): Paso {
   const minima = EDAD_MINIMA[carnet]
   const espera = edad < minima ? ` Podrás sacártelo a los ${minima} años.` : ''
   const detalle: Record<CarnetMoto, string> = {
@@ -84,7 +84,7 @@ function hitoCarnet(carnet: CarnetMoto, edad: number): Hito {
 }
 
 /**
- * Moto puente: una legal para el nivel que tendrás en el primer hito,
+ * Moto puente: una legal para el nivel que tendrás en el primer paso,
  * de la misma familia que la soñada si puede ser, y de las asequibles.
  * Si la soñada es limitable, la puente es ella misma limitada.
  */
@@ -107,21 +107,21 @@ export function calcularRuta(datos: DatosRuta, catalogo: Bike[]): Ruta {
   const { moto, edad } = datos
   const necesario = carnetQueNecesita(moto)
   const nivel = nivelActual(datos)
-  const hitos: Hito[] = []
+  const pasos: Paso[] = []
 
   // Ya la puedes llevar: o tu carnet cubre la moto, o cubre su versión
   // limitada a 47 CV con el A2.
   const limitadaConA2 = necesario === 'A' && moto.limitableA2 && nivel >= ORDEN.A2
   if (nivel >= ORDEN[necesario] || limitadaConA2) {
-    hitos.push({
+    pasos.push({
       titulo: limitadaConA2 ? `Hoy puedes llevarla limitada a 47 CV` : 'Hoy ya puedes llevarla',
       detalle: limitadaConA2
         ? `Con tu A2 la ${moto.name} va limitada; al cumplir 2 años de A2, curso del A y a deslimitarla.`
         : `Tu carnet ya cubre la ${moto.name}. Solo te falta equipación y seguro.`,
       coste: null,
     })
-    if (limitadaConA2) hitos.push(hitoCarnet('A', edad))
-    hitos.push({
+    if (limitadaConA2) pasos.push(pasoCarnet('A', edad))
+    pasos.push({
       titulo: 'Equipación básica',
       detalle: 'Casco homologado, guantes y chaqueta con protecciones.',
       coste: COSTE_EQUIPACION,
@@ -129,7 +129,7 @@ export function calcularRuta(datos: DatosRuta, catalogo: Bike[]): Ruta {
     return {
       carnetNecesario: necesario,
       yaPuedes: true,
-      hitos,
+      pasos,
       motoPuente: null,
       siguientePaso: limitadaConA2
         ? 'Pide presupuesto de limitación A2 en un taller o concesionario.'
@@ -139,7 +139,7 @@ export function calcularRuta(datos: DatosRuta, catalogo: Bike[]): Ruta {
 
   // Hoy: qué puedes llevar ya, si algo.
   if (datos.carnet === 'B' && nivel === ORDEN.A1) {
-    hitos.push({
+    pasos.push({
       titulo: 'Hoy ya puedes llevar una 125',
       detalle: 'Con el B de más de 3 años puedes llevar motos del A1 dentro de España.',
       coste: null,
@@ -152,11 +152,11 @@ export function calcularRuta(datos: DatosRuta, catalogo: Bike[]): Ruta {
   if (necesario === 'A' && nivel < ORDEN.A2) faltan.push('A2')
   if (nivel < ORDEN[necesario]) faltan.push(necesario)
   for (const carnet of faltan) {
-    hitos.push(hitoCarnet(carnet, edad))
+    pasos.push(pasoCarnet(carnet, edad))
     // Si el camino pasa por el A2 y la moto es limitable, la disfrutas
     // limitada mientras cumples los 2 años para el A.
     if (carnet === 'A2' && necesario === 'A' && moto.limitableA2) {
-      hitos.push({
+      pasos.push({
         titulo: `Con el A2, la ${moto.name} limitada a 47 CV`,
         detalle: 'La misma moto, limitada. Al pasar al A la deslimitas y no cambias de moto.',
         coste: COSTE_LIMITACION,
@@ -164,7 +164,7 @@ export function calcularRuta(datos: DatosRuta, catalogo: Bike[]): Ruta {
     }
   }
 
-  hitos.push({
+  pasos.push({
     titulo: `Tu moto: ${moto.name}`,
     detalle:
       necesario === 'A'
@@ -172,7 +172,7 @@ export function calcularRuta(datos: DatosRuta, catalogo: Bike[]): Ruta {
         : `Con el carnet ${necesario} la llevas tal cual, sin limitar.`,
     coste: null,
   })
-  hitos.push({
+  pasos.push({
     titulo: 'Equipación básica',
     detalle: 'Casco homologado, guantes y chaqueta con protecciones.',
     coste: COSTE_EQUIPACION,
@@ -186,7 +186,7 @@ export function calcularRuta(datos: DatosRuta, catalogo: Bike[]): Ruta {
   return {
     carnetNecesario: necesario,
     yaPuedes: false,
-    hitos,
+    pasos,
     motoPuente,
     siguientePaso:
       edad < EDAD_MINIMA[primerCarnet]
@@ -195,10 +195,10 @@ export function calcularRuta(datos: DatosRuta, catalogo: Bike[]): Ruta {
   }
 }
 
-/** Suma de rangos de los hitos con coste, para enseñar el total orientativo. */
+/** Suma de rangos de los pasos con coste, para enseñar el total orientativo. */
 export function costeTotalRuta(ruta: Ruta): [number, number] {
-  return ruta.hitos.reduce<[number, number]>(
-    ([min, max], hito) => (hito.coste ? [min + hito.coste[0], max + hito.coste[1]] : [min, max]),
+  return ruta.pasos.reduce<[number, number]>(
+    ([min, max], paso) => (paso.coste ? [min + paso.coste[0], max + paso.coste[1]] : [min, max]),
     [0, 0],
   )
 }

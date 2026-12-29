@@ -708,7 +708,7 @@ function homeTools() { return `<section class="tools"><h2>Buscar un modelo</h2><
 function bindHomeTools() { const search = document.querySelector<HTMLInputElement>('#model-search'); const results = document.querySelector<HTMLElement>('#model-results'); const normalise = (value: string) => value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); search?.addEventListener('input', () => { const query = normalise(search.value.trim()); if (!results) return; if (!query) { results.innerHTML = ''; return } const found = bikes.filter(b => normalise(b.name).includes(query)).slice(0, 8); results.innerHTML = found.length ? found.map(b => `<button type="button" class="model-result" data-model="${b.name}">${b.name}${b.secondHandOnly ? ' · Solo segunda mano' : ''} · ${formatPrice(b.price)} € · Consumo estimado: ${consumption(b).toFixed(1).replace('.', ',')} l/100 km</button>`).join('') : '<p>Sin resultados en el catálogo.</p>'; results.querySelectorAll<HTMLButtonElement>('[data-model]').forEach(btn => btn.onclick = () => { const select = document.querySelector<HTMLSelectElement>('#compare-a'); if (select) select.value = btn.dataset.model! }) }); document.querySelector('#manual-compare')?.addEventListener('click', () => { const a = document.querySelector<HTMLSelectElement>('#compare-a')?.value ?? ''; const b = document.querySelector<HTMLSelectElement>('#compare-b')?.value ?? ''; const target = document.querySelector<HTMLElement>('#manual-compare-result'); if (!target) return; const render = () => { target.innerHTML = manualCompareHtml(a, b); target.querySelector<HTMLInputElement>('[data-compare-diff]')?.addEventListener('change', e => { compareOnlyDiff = (e.currentTarget as HTMLInputElement).checked; render() }) }; render() }); document.querySelector('#recover-result')?.addEventListener('click', () => { try { const saved = JSON.parse(localStorage.getItem('motoideal-result') ?? 'null'); if (saved?.answers) { Object.assign(answers, saved.answers); if (typeof saved.budgetMin === 'number') budgetMin = saved.budgetMin; if (typeof saved.budgetMax === 'number') budgetMax = saved.budgetMax; showResult(saved.secondHand, saved.limit ?? 3) } } catch {} }) }
 
 // Tu plan hasta tu moto: aviso suave en la pregunta del carnet (opción C),
-// la portada queda limpia y el test de 10 preguntas manda. Pocas preguntas, resultado por hitos con
+// la portada queda limpia y el test de 10 preguntas manda. Pocas preguntas, resultado por pasos con
 // rangos de coste y un solo siguiente paso. La provincia es opcional y solo
 // sirve para afinar el consejo; no se guarda ni se envía a ningún sitio.
 const PROVINCIAS = ['A Coruña','Albacete','Alicante','Almería','Asturias','Ávila','Badajoz','Baleares','Barcelona','Burgos','Cáceres','Cádiz','Cantabria','Castellón','Ciudad Real','Córdoba','Cuenca','Girona','Granada','Guadalajara','Guipúzcoa','Huelva','Huesca','Jaén','La Rioja','Las Palmas','León','Lleida','Lugo','Madrid','Málaga','Murcia','Navarra','Ourense','Palencia','Pontevedra','Salamanca','Santa Cruz de Tenerife','Segovia','Sevilla','Soria','Tarragona','Teruel','Toledo','Valencia','Valladolid','Vizcaya','Zamora','Zaragoza','Ceuta','Melilla']
@@ -716,7 +716,7 @@ function showRuta() {
   app.innerHTML = `<main>${homeBtn}
     <section class="ruta" aria-label="Tu plan hasta tu moto ideal">
       <h1>Tu plan hasta tu moto ideal</h1>
-      <p class="ruta-lead">¿Sin carnet o no sabes si puedes llevarla? Te enseñamos el camino: carnet, moto puente y coste orientativo por hitos.</p>
+      <p class="ruta-lead">¿Sin carnet o no sabes si puedes llevarla? Te enseñamos el camino: carnet, moto puente y coste orientativo por pasos.</p>
       <form id="ruta-form" class="ruta-form">
         <label>Tu moto soñada
           <input id="ruta-moto" type="search" placeholder="Ej. X-ADV, TMAX o Forza" autocomplete="off" required>
@@ -809,9 +809,9 @@ function showRuta() {
     document.querySelector<HTMLElement>('#ruta-resultado')!.innerHTML = `
       <section class="ruta-result" aria-label="Tu plan">
         <h2>Tu plan hasta la ${moto.name}</h2>
-        <p class="ruta-resumen">${ruta.yaPuedes ? 'Buenas noticias: ya estás en el último hito.' : `Necesitas el carnet ${ruta.carnetNecesario}. Este es el camino, paso a paso.`}</p>
-        <ol class="ruta-hitos">
-          ${ruta.hitos.map(h => `<li><strong>${h.titulo}</strong><span>${h.detalle}</span>${h.coste ? `<em>${rango(h.coste)} orientativo</em>` : ''}</li>`).join('')}
+        <p class="ruta-resumen">${ruta.yaPuedes ? 'Buenas noticias: ya estás en el último paso.' : `Necesitas el carnet ${ruta.carnetNecesario}. Este es el camino, paso a paso.`}</p>
+        <ol class="ruta-pasos">
+          ${ruta.pasos.map(h => `<li><strong>${h.titulo}</strong><span>${h.detalle}</span>${h.coste ? `<em>${rango(h.coste)} orientativo</em>` : ''}</li>`).join('')}
         </ol>
         ${ruta.motoPuente ? `<p class="ruta-puente">Moto puente para empezar: <strong>${ruta.motoPuente.name}</strong> · ${formatPrice(ruta.motoPuente.price)} € aprox.${ruta.motoPuente.name === moto.name ? ' (la tuya, limitada a 47 CV)' : ''}</p>` : ''}
         <p class="ruta-total">Coste orientativo del plan${provincia ? ` en ${provincia}` : ''}: <strong>${rango([min, max])}</strong> sin contar la moto ni el seguro.</p>
