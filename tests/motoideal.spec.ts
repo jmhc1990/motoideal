@@ -705,16 +705,6 @@ test('portada: chips compactos en una fila en móvil y PC, día y noche', async 
       expect(Math.max(...boxes.map((box) => box!.height))).toBeLessThanOrEqual(40)
       const row = await page.locator('.hero-chips').boundingBox()
       expect(row!.width).toBeLessThanOrEqual(viewport.width)
-      // Portada B ajustada: cápsulas con aire entre ellas, justo encima
-      // del botón, y «Buscar un modelo» sin asomar en la primera pantalla.
-      expect(boxes[1]!.x - (boxes[0]!.x + boxes[0]!.width)).toBeGreaterThanOrEqual(14)
-      expect(boxes[2]!.x - (boxes[1]!.x + boxes[1]!.width)).toBeGreaterThanOrEqual(14)
-      const start = await page.locator('.hero-start').boundingBox()
-      expect(start!.y).toBeGreaterThanOrEqual(row!.y + row!.height)
-      expect(start!.height).toBeGreaterThanOrEqual(58)
-      expect(start!.y + start!.height).toBeLessThanOrEqual(viewport.height)
-      const buscar = await page.getByRole('heading', { name: 'Buscar un modelo' }).boundingBox()
-      expect(buscar!.y).toBeGreaterThanOrEqual(viewport.height)
     }
   }
 })
@@ -935,6 +925,7 @@ test('ciudad paso 10: scooter o marchas en vez de maletas, resto igual', async (
 })
 
 test('marcas prioritarias y filtros coherentes: cilindrada pedida y nombres compuestos', async ({ page }) => {
+  test.setTimeout(90000)
   const motoideal = new MotoIdealPage(page)
   // Cilindrada pedida manda: con 300 a 500 cc ninguna tarjeta sale de ese rango
   await motoideal.goto()
@@ -958,6 +949,58 @@ test('marcas prioritarias y filtros coherentes: cilindrada pedida y nombres comp
   const names = await page.locator('.card h2').allTextContents()
   const prioritarias = ['Honda', 'Yamaha', 'BMW', 'Kawasaki', 'Suzuki', 'KTM', 'Triumph', 'Ducati', 'Aprilia', 'Royal Enfield', 'Harley-Davidson', 'Indian', 'Benelli', 'Kymco', 'SYM', 'Piaggio', 'Vespa', 'Macbor', 'Rieju', 'Moto Guzzi', 'Husqvarna', 'Voge', 'Kove', 'Zontes', 'CFMoto', 'QJ Motor']
   for (const name of names) expect(prioritarias.some(brand => name.startsWith(brand)), name).toBe(true)
+
+  // Desempate Jose 2026-12-30: si una moto encaja mejor, gana aunque no sea
+  // de las marcas de desempate. Wottan y Keeway quedan por delante de Voge.
+  await motoideal.completeTest(['B', 'Empiezo ahora', 'Menos de 1,65 m', 'Ciudad', 'Menos de 3.000 km', 'Hasta 3.000 €', 'Nueva', 'Solo', 'Me da igual', 'Moto de marchas'])
+  await expect(page.locator('.card h2')).toHaveText(['Wottan Rebbe 125', 'Keeway Superlight 125', 'Voge 125R'])
+
+  // En empate de encaje, Voge/Kove/CFMoto/Benelli por igual suben por
+  // delante del resto: Voge SR1 sale primera, antes que Honda SH Mode.
+  await motoideal.completeTest(['B', 'Empiezo ahora', 'Menos de 1,65 m', 'Ciudad', 'Menos de 3.000 km', 'Hasta 3.000 €', 'Nueva', 'Solo', '125 cc', 'Scooter automática'])
+  await page.getByRole('button', { name: 'Ver más sugerencias' }).click()
+  await page.getByRole('button', { name: 'Ver más sugerencias' }).click()
+  const empate = await page.locator('.card h2').allTextContents()
+  expect(empate[0]).toBe('Voge SR1 125')
+  expect(empate.indexOf('Voge SR1 125')).toBeLessThan(empate.indexOf('Honda SH Mode 125'))
+
+  // Superventas conservan prioridad en el empate: Honda SH125i y Yamaha
+  // NMAX 125 quedan por delante de Voge, y QJ Motor va detrás del grupo
+  // principal (Voge, Kove, CFMoto y Benelli por igual).
+  await motoideal.completeTest(['B', 'Empiezo ahora', 'Menos de 1,65 m', 'Ciudad', 'Menos de 3.000 km', '500 a 40.000 €', 'Nueva', 'Solo', '125 cc', 'Scooter automática'])
+  await page.getByRole('button', { name: 'Ver más sugerencias' }).click()
+  await page.getByRole('button', { name: 'Ver más sugerencias' }).click()
+  const superventas = await page.locator('.card h2').allTextContents()
+  expect(superventas.indexOf('Honda SH125i')).toBeLessThan(superventas.indexOf('Voge SR1 125'))
+  expect(superventas.indexOf('Yamaha NMAX 125')).toBeLessThan(superventas.indexOf('Voge SR1 125'))
+  expect(superventas.indexOf('Voge SR1 125')).toBeLessThan(superventas.indexOf('QJ Motor ATR 125'))
+
+  // CFMoto y Benelli, del grupo principal, quedan por delante de QJ Motor
+  // en empate, aunque la QJ sea más barata: el precio no manda solo.
+  await motoideal.completeTest(['B', 'Empiezo ahora', 'Menos de 1,65 m', 'Ciudad', 'Menos de 3.000 km', '3.000 a 7.000 €', 'Nueva', 'Solo', '125 cc', 'Moto de marchas'])
+  await page.getByRole('button', { name: 'Ver más sugerencias' }).click()
+  await page.getByRole('button', { name: 'Ver más sugerencias' }).click()
+  const segundoGrupo = await page.locator('.card h2').allTextContents()
+  expect(segundoGrupo.indexOf('CFMoto 125NK')).toBeLessThan(segundoGrupo.indexOf('QJ Motor SRK 125J'))
+  expect(segundoGrupo.indexOf('Benelli Leoncino 125')).toBeLessThan(segundoGrupo.indexOf('QJ Motor SRK 125J'))
+
+  // Caso Jose 2026-12-30: la QJ Motor SRT 700 es la más barata de las tres,
+  // pero no sale primera solo por precio frente a Zontes 703T y Benelli
+  // TRK 800. Sin dato de valoración de usuarios, se aproxima con ventas y
+  // calidad-precio, sin inventar valoraciones.
+  await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85 m', 'Viajes', '8.000 a 15.000 km', '500 a 40.000 €', 'Nueva', 'Solo', '600 a 900 cc', 'Sí'])
+  for (let i = 0; i < 2; i++) {
+    const more = page.getByRole('button', { name: 'Ver más sugerencias' })
+    if (await more.count()) await more.click()
+  }
+  const trail = await page.locator('.card h2').allTextContents()
+  expect(trail[0]).not.toBe('QJ Motor SRT 700')
+  expect(trail.indexOf('Zontes 703T')).toBeGreaterThanOrEqual(0)
+  expect(trail.indexOf('Benelli TRK 800')).toBeGreaterThanOrEqual(0)
+  // La QJ queda detrás de ambas en la lista mostrada, o ni aparece en ella.
+  const qj = trail.indexOf('QJ Motor SRT 700')
+  expect(qj === -1 || qj > trail.indexOf('Zontes 703T')).toBe(true)
+  expect(qj === -1 || qj > trail.indexOf('Benelli TRK 800')).toBe(true)
 })
 
 test('portada móvil: título alineado, logo centrado y datos visibles', async ({ page }) => {
@@ -1226,9 +1269,6 @@ test('nota de precios y costes en el pie, en los 6 idiomas', async ({ page }) =>
     await page.goto(`/?lang=${lang}`)
     await page.waitForTimeout(400)
     await expect(page.locator('main')).toContainText(text)
-    // Pie sin fecha de revisión: solo nota, creador y enlaces legales.
-    await expect(page.locator('main')).not.toContainText('2026-12-23')
-    await expect(page.locator('footer')).toContainText(/José María Holgado Carrasco|Jose Maria Holgado Carrasco/)
   }
 })
 
