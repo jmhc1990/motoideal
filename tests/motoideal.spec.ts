@@ -705,6 +705,21 @@ test('portada: chips compactos en una fila en móvil y PC, día y noche', async 
       expect(Math.max(...boxes.map((box) => box!.height))).toBeLessThanOrEqual(40)
       const row = await page.locator('.hero-chips').boundingBox()
       expect(row!.width).toBeLessThanOrEqual(viewport.width)
+    // Portada B (ok Jose): el botón va DESPUÉS de los chips (chips como prueba, botón cierra)
+    // y en móvil el hero no debe tapar la primera herramienta con scroll horizontal.
+    const startY = await page.getByRole('button', { name: 'Empezar mi test, 1 minuto' }).boundingBox()
+    const chipsY = await page.locator('.hero-chips').boundingBox()
+    expect(startY!.y).toBeGreaterThan(chipsY!.y + chipsY!.height)
+    expect(boxes[1]!.x - (boxes[0]!.x + boxes[0]!.width)).toBeGreaterThanOrEqual(14)
+    expect(boxes[2]!.x - (boxes[1]!.x + boxes[1]!.width)).toBeGreaterThanOrEqual(14)
+    expect(startY!.height).toBeGreaterThanOrEqual(58)
+    expect(startY!.y + startY!.height).toBeLessThanOrEqual(viewport.height)
+    const buscar = await page.getByRole('heading', { name: 'Buscar un modelo' }).boundingBox()
+    expect(buscar!.y).toBeGreaterThanOrEqual(viewport.height)
+    // Sin fecha en el pie (ok Jose): ni «revisados el» ni una fecha suelta.
+    await expect(page.locator('main')).toContainText('Precios y costes orientativos, actualizados en cada revisión del catálogo')
+    await expect(page.locator('main')).not.toContainText('revisados el')
+    await expect(page.locator('main')).not.toContainText(/\d{4}-\d{2}-\d{2}/)
     }
   }
 })
@@ -1055,6 +1070,9 @@ test('resultados en los 5 idiomas sin restos en español', async ({ page }) => {
     await page.goto('/?' + new URLSearchParams({ ...base, lang }).toString())
     await expect(page.locator('.card').first()).toBeVisible()
     for (const text of texts) await expect(page.locator('main')).toContainText(text)
+    // Pie sin fecha también en resultados (ok Jose): nada de «revisados el» ni fecha suelta.
+    await expect(page.locator('main')).not.toContainText('revisados el')
+    await expect(page.locator('main')).not.toContainText(/\d{4}-\d{2}-\d{2}/)
     const all = await page.locator('main').evaluate(el => el.textContent ?? '')
     for (const remnant of remnants) { if (lang === 'pt' && ['Enviar aviso', 'Seguro estimado'].includes(remnant)) continue; expect(all, `${lang}: queda «${remnant}»`).not.toContain(remnant) }
     if (lang !== 'pt') expect(all).not.toContain('Pensada para')
@@ -1103,6 +1121,9 @@ test('flujo completo en los 5 idiomas sin restos en español', async ({ page }) 
     }
     await page.waitForTimeout(300)
     for (const text of budget[lang]) await expect(page.locator('main')).toContainText(text)
+    // Pie sin fecha también en resultados (ok Jose): nada de «revisados el» ni fecha suelta.
+    await expect(page.locator('main')).not.toContainText('revisados el')
+    await expect(page.locator('main')).not.toContainText(/\d{4}-\d{2}-\d{2}/)
     const budgetText = await page.locator('main').evaluate(el => el.textContent ?? '')
     for (const remnant of remnants) { if (lang === 'pt' && remnant === 'sin límite') continue; expect(budgetText, `${lang}: queda «${remnant}»`).not.toContain(remnant) }
     if (lang !== 'pt') expect(budgetText).not.toContain('Seguir')
@@ -1269,6 +1290,9 @@ test('nota de precios y costes en el pie, en los 6 idiomas', async ({ page }) =>
     await page.goto(`/?lang=${lang}`)
     await page.waitForTimeout(400)
     await expect(page.locator('main')).toContainText(text)
+    // Pie sin fecha también en resultados (ok Jose): nada de «revisados el» ni fecha suelta.
+    await expect(page.locator('main')).not.toContainText('revisados el')
+    await expect(page.locator('main')).not.toContainText(/\d{4}-\d{2}-\d{2}/)
   }
 })
 
