@@ -170,6 +170,12 @@ test('privacidad, buscador, comparativa manual e idiomas', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Cookies' })).toBeVisible()
   await page.getByLabel('Modelo').fill('Honda')
   await expect(page.locator('.model-result').first()).toContainText('Honda')
+  // Ejemplo precargado: PCX frente a su rival más comparable, la NMAX,
+  // con la tabla ya visible sin pulsar Comparar.
+  await expect(page.locator('#compare-a')).toHaveValue('Honda PCX 125')
+  await expect(page.locator('#compare-b')).toHaveValue('Yamaha NMAX 125')
+  await expect(page.locator('#manual-compare-result')).toContainText('Yamaha NMAX 125')
+  await expect(page.locator('#manual-compare-result')).toContainText('Consumo')
   await page.getByRole('button', { name: 'Comparar', exact: true }).click()
   await expect(page.locator('#manual-compare-result')).toContainText('Consumo')
   await page.getByRole('button', { name: /Idioma|Language/ }).click()
