@@ -705,6 +705,16 @@ test('portada: chips compactos en una fila en móvil y PC, día y noche', async 
       expect(Math.max(...boxes.map((box) => box!.height))).toBeLessThanOrEqual(40)
       const row = await page.locator('.hero-chips').boundingBox()
       expect(row!.width).toBeLessThanOrEqual(viewport.width)
+      // Portada B ajustada: cápsulas con aire entre ellas, justo encima
+      // del botón, y «Buscar un modelo» sin asomar en la primera pantalla.
+      expect(boxes[1]!.x - (boxes[0]!.x + boxes[0]!.width)).toBeGreaterThanOrEqual(14)
+      expect(boxes[2]!.x - (boxes[1]!.x + boxes[1]!.width)).toBeGreaterThanOrEqual(14)
+      const start = await page.locator('.hero-start').boundingBox()
+      expect(start!.y).toBeGreaterThanOrEqual(row!.y + row!.height)
+      expect(start!.height).toBeGreaterThanOrEqual(58)
+      expect(start!.y + start!.height).toBeLessThanOrEqual(viewport.height)
+      const buscar = await page.getByRole('heading', { name: 'Buscar un modelo' }).boundingBox()
+      expect(buscar!.y).toBeGreaterThanOrEqual(viewport.height)
     }
   }
 })
@@ -1216,6 +1226,9 @@ test('nota de precios y costes en el pie, en los 6 idiomas', async ({ page }) =>
     await page.goto(`/?lang=${lang}`)
     await page.waitForTimeout(400)
     await expect(page.locator('main')).toContainText(text)
+    // Pie sin fecha de revisión: solo nota, creador y enlaces legales.
+    await expect(page.locator('main')).not.toContainText('2026-12-23')
+    await expect(page.locator('footer')).toContainText(/José María Holgado Carrasco|Jose Maria Holgado Carrasco/)
   }
 })
 
