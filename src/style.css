@@ -1442,3 +1442,12 @@ html[data-theme="light"] .ruta-pasos em { color: #9a3412; }
   main:has(> .ruta-aviso) .ruta-aviso p { line-height: 1.35; }
   main:has(> .ruta-aviso) .ruta-aviso button { min-height: 46px; }
 }
+
+/* Nota del ejemplo precargado del comparador (PCX frente a NMAX). */
+.compare-example-note { margin: 0; color: var(--muted); font-weight: 600; line-height: 1.45; }
+/* El comparador precargado no debe ensanchar el panel en PC: los
+   desplegables con nombres largos empujaban la tabla fuera. */
+.tools > *, .tools label { min-width: 0; }
+.tools input, .tools select { max-width: 100%; }
+.tools .compare-table { min-width: 0; }
+.tools .compare-table th:first-child, .tools .compare-table td:first-child { min-width: 0; }
