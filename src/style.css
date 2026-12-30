@@ -1401,6 +1401,9 @@ html[data-theme="light"] .ruta-pasos em { color: #9a3412; }
    61 marcas) se ven sin bajar, también con la barra de Safari. La foto
    sigue asomando tras la marca, pero ya no empuja el título tan abajo. */
 @media (max-width: 640px) {
+  /* Sin alto forzado de pantalla: el hero termina tras las cápsulas y
+     «Buscar un modelo» sube, sin el hueco vacío que sobraba abajo. */
+  .hero { min-height: 0; }
   .hero-content { padding: 14px 16px 20px; row-gap: 8px; }
   .hero .logo { width: 48px; height: 48px; }
   .hero-brand { font-size: 1.8rem; }
