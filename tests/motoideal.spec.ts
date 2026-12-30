@@ -168,6 +168,14 @@ test('privacidad, buscador, comparativa manual e idiomas', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Aviso legal' })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Privacidad', exact: true })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Cookies' })).toBeVisible()
+  // H1 único de portada y contacto directo al correo, también en el
+  // HTML inicial sin ejecutar JavaScript (lo que cazó QA+ iPhone).
+  await expect(page.locator('h1')).toHaveCount(1)
+  await expect(page.locator('h1')).toHaveText('¿Qué moto se adapta a ti?')
+  await expect(page.getByRole('link', { name: 'Contacto', exact: true })).toHaveAttribute('href', 'mailto:motoideal.online@outlook.com')
+  const htmlInicial = await (await page.request.get('/')).text()
+  expect(htmlInicial).toContain('<h1 class="hero-title">¿Qué moto se adapta a ti?</h1>')
+  expect(htmlInicial).toContain('href="mailto:motoideal.online@outlook.com"')
   await page.getByLabel('Modelo').fill('Honda')
   await expect(page.locator('.model-result').first()).toContainText('Honda')
   // Ejemplo precargado: PCX frente a su rival más comparable, la NMAX,

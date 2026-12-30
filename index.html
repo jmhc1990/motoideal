@@ -31,7 +31,15 @@
       <meta property="og:locale" content="es_ES">
   </head>
   <body>
-    <div id="app"></div>
+    <div id="app">
+      <!-- Carcasa inicial: el H1 y el contacto ya están en el HTML que
+           recibe el navegador (buscadores y lectores sin JavaScript los
+           ven) y la app la sustituye entera al renderizar, sin duplicar. -->
+      <main>
+        <h1 class="hero-title">¿Qué moto se adapta a ti?</h1>
+        <nav class="legal-links" aria-label="Contacto"><a href="mailto:motoideal.online@outlook.com">Contacto</a></nav>
+      </main>
+    </div>
     <!-- Visitas reales sin cookies de seguimiento.
          En tus dispositivos abre una vez motoideal.es/?interno=1 y no contarán. -->
     <script defer src="/analytics.js"></script>
