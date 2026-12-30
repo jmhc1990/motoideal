@@ -7,6 +7,8 @@
 // (Pilar Olivares, 2026-12-30), fotos de sus webs oficiales, sin modificar
 // salvo tamaño, crédito visible en el puntito y enlace a la web oficial.
 // Los archivos viven en public/bikes/ (webp).
+// 2026-12-30: superventas con foto libre verificada en Wikimedia Commons,
+// licencia CC BY, CC BY-SA o CC0, autor y fuente en el puntito.
 export type VerifiedPhoto = {
   file: string
   author: string
@@ -67,4 +69,25 @@ export const verifiedPhotos: Record<string, VerifiedPhoto> = {
   'ZXMoto 500F': { file: 'bikes/zxmoto-500f.webp', author: 'ZXMOTO', license: 'Permiso Grupo Onex', sourceUrl: 'https://zxmoto.es/modelo/500f/', bg: 'noche' },
   'ZXMoto 500RR': { file: 'bikes/zxmoto-500rr.webp', author: 'ZXMOTO', license: 'Permiso Grupo Onex', sourceUrl: 'https://zxmoto.es/modelo/500rr/', bg: 'noche' },
   'ZXMoto 820RR': { file: 'bikes/zxmoto-820rr.webp', author: 'ZXMOTO', license: 'Permiso Grupo Onex', sourceUrl: 'https://zxmoto.es/modelo/820rr/', bg: 'noche' },
+  'Honda PCX 125': { file: 'bikes/honda-pcx-125.webp', author: 'Jiri Smolik', license: 'CC BY-SA 4.0', sourceUrl: 'https://commons.wikimedia.org/wiki/File:2021_Honda_PCX_125.jpg', bg: 'noche' },
+  'Honda SH125i': { file: 'bikes/honda-sh125i.webp', author: 'MotorideTV', license: 'CC BY 3.0', sourceUrl: 'https://commons.wikimedia.org/wiki/File:2024_Honda_SH125i_Vetro.png', bg: 'noche' },
+  'Honda Forza 125': { file: 'bikes/honda-forza-125.webp', author: 'MotorideTV', license: 'CC BY 3.0', sourceUrl: 'https://commons.wikimedia.org/wiki/File:2023_Honda_Forza_125_Special_Edition.png', bg: 'claro' },
+  'Yamaha XMAX 300': { file: 'bikes/yamaha-xmax-300.webp', author: 'Chanokchon', license: 'CC BY-SA 4.0', sourceUrl: 'https://commons.wikimedia.org/wiki/File:2024_Yamaha_XMAX_300_Tech_MAX.jpg', bg: 'claro' },
+  'Kawasaki Z900': { file: 'bikes/kawasaki-z900.webp', author: 'T.doi.z900', license: 'CC BY-SA 4.0', sourceUrl: 'https://commons.wikimedia.org/wiki/File:KawasakiZ900.jpg', bg: 'noche' },
+  'Honda CB650R': { file: 'bikes/honda-cb650r.webp', author: 'Chanokchon', license: 'CC BY-SA 4.0', sourceUrl: 'https://commons.wikimedia.org/wiki/File:2023_Honda_CB650R_Standard.jpg', bg: 'claro' },
+  'Honda NX500': { file: 'bikes/honda-nx500.webp', author: 'Chanokchon', license: 'CC BY-SA 4.0', sourceUrl: 'https://commons.wikimedia.org/wiki/File:2023_Honda_NX500.jpg', bg: 'noche' },
+  'Yamaha Tracer 9': { file: 'bikes/yamaha-tracer-9.webp', author: 'Kuro202', license: 'CC BY-SA 4.0', sourceUrl: 'https://commons.wikimedia.org/wiki/File:2022_Yamaha_Tracer9_GT.jpg', bg: 'noche' },
+  'BMW R 1300 GS': { file: 'bikes/bmw-r-1300-gs.webp', author: 'Alexander Migl', license: 'CC BY-SA 4.0', sourceUrl: 'https://commons.wikimedia.org/wiki/File:BMW_R1300GS_IMG_6328.jpg', bg: 'noche' },
+  'KTM 390 Duke': { file: 'bikes/ktm-390-duke.webp', author: 'LoiR', license: 'CC BY-SA 4.0', sourceUrl: 'https://commons.wikimedia.org/wiki/File:KTM_390_Duke.jpg', bg: 'noche' },
+  'KTM 790 Duke': { file: 'bikes/ktm-790-duke.webp', author: 'Cjp24', license: 'CC BY-SA 4.0', sourceUrl: 'https://commons.wikimedia.org/wiki/File:KTM_790_Duke_(1).jpg', bg: 'noche' },
+  'Triumph Trident 660': { file: 'bikes/triumph-trident-660.webp', author: 'MAC06130', license: 'CC BY-SA 4.0', sourceUrl: 'https://commons.wikimedia.org/wiki/File:Triumph_Trident_660_2021_Cristal_White.jpg', bg: 'noche' },
+  'Suzuki GSX-8S': { file: 'bikes/suzuki-gsx-8s.webp', author: 'Matti Blume', license: 'CC BY-SA 4.0', sourceUrl: 'https://commons.wikimedia.org/wiki/File:Suzuki_GSX-8S,_Auto_2024,_Zurich_(PANA0820).jpg', bg: 'noche' },
+  'Honda ADV 350': { file: 'bikes/honda-adv-350.webp', author: 'Chanokchon', license: 'CC BY-SA 4.0', sourceUrl: 'https://commons.wikimedia.org/wiki/File:2022_Honda_ADV350.jpg', bg: 'noche' },
+  'Yamaha MT-03': { file: 'bikes/yamaha-mt-03.webp', author: 'Retired electrician', license: 'CC0', sourceUrl: 'https://commons.wikimedia.org/wiki/File:Moscow,_Yamaha_MT-03,_June_2025_01.jpg', bg: 'claro' },
+  'Kawasaki Ninja 650': { file: 'bikes/kawasaki-ninja-650.webp', author: 'Retired electrician', license: 'CC0', sourceUrl: 'https://commons.wikimedia.org/wiki/File:Moscow,_Kawasaki_Ninja_650_01.jpg', bg: 'noche' },
+  'Honda CBR650R': { file: 'bikes/honda-cbr650r.webp', author: 'Chanokchon', license: 'CC BY-SA 4.0', sourceUrl: 'https://commons.wikimedia.org/wiki/File:2023_Honda_CBR650R_Standard.jpg', bg: 'noche' },
+  'Vespa GTS 310': { file: 'bikes/vespa-gts-310.webp', author: 'AVMOTO', license: 'CC BY-SA 4.0', sourceUrl: 'https://commons.wikimedia.org/wiki/File:Vespa_GTS_310_2025.jpg', bg: 'noche' },
+  'Vespa GTS 125': { file: 'bikes/vespa-gts-125.webp', author: 'Carabo Spain', license: 'CC0', sourceUrl: 'https://commons.wikimedia.org/wiki/File:Vespa_GTS_125.jpg', bg: 'noche' },
+  'Kymco Agility 125': { file: 'bikes/kymco-agility-125.webp', author: 'Corvettec6r', license: 'CC BY 4.0', sourceUrl: 'https://commons.wikimedia.org/wiki/File:Kymco_Agility_125_R16+.jpg', bg: 'noche' },
+  'SYM Jet 14 125': { file: 'bikes/sym-jet-14-125.webp', author: 'AVMOTO', license: 'CC BY-SA 4.0', sourceUrl: 'https://commons.wikimedia.org/wiki/File:SYM_Jet_14_Evo_125_2025.jpg', bg: 'claro' },
 }
