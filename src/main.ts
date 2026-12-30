@@ -455,7 +455,7 @@ function showResult(secondHand = answers.condition === 'Segunda mano', limit = 3
         <button id="back" class="back">← Atrás</button>
       </div>
       <p class="note">Precios y costes orientativos, actualizados en cada revisión del catálogo (revisados el ${DATA_UPDATED}).</p>
-      <footer class="note">Creado por José María Holgado Carrasco</footer><nav class="legal-links" aria-label="Legal"><a href="aviso-legal.html">Aviso legal</a> · <a href="privacidad.html">Privacidad</a> · <a href="cookies.html">Cookies</a></nav>
+      <footer class="note">Creado por <a href="https://github.com/jmhc1990" target="_blank" rel="noopener">Jose María Holgado Carrasco</a>, QA Automation</footer><nav class="legal-links" aria-label="Legal"><a href="aviso-legal.html">Aviso legal</a> · <a href="privacidad.html">Privacidad</a> · <a href="cookies.html">Cookies</a></nav>
     </main>`
     bindFavorites(() => showResult(secondHand))
     bindRepeat()
@@ -502,7 +502,7 @@ function showResult(secondHand = answers.condition === 'Segunda mano', limit = 3
       <button id="back" class="back">← Atrás</button>
     </div>
     <p class="note">Precios y costes orientativos, actualizados en cada revisión del catálogo (revisados el ${DATA_UPDATED}).</p>
-    <footer class="note">Creado por José María Holgado Carrasco</footer><nav class="legal-links" aria-label="Legal"><a href="aviso-legal.html">Aviso legal</a> · <a href="privacidad.html">Privacidad</a> · <a href="cookies.html">Cookies</a></nav>
+    <footer class="note">Creado por <a href="https://github.com/jmhc1990" target="_blank" rel="noopener">Jose María Holgado Carrasco</a>, QA Automation</footer><nav class="legal-links" aria-label="Legal"><a href="aviso-legal.html">Aviso legal</a> · <a href="privacidad.html">Privacidad</a> · <a href="cookies.html">Cookies</a></nav>
   </main>`
   bindFavorites(() => showResult(secondHand, limit))
   bindRepeat()
@@ -865,7 +865,7 @@ if (questions.every(q => params.get(q.id) || (sharedCity && q.id === 'luggage' &
     </section>
     ${homeTools()}
     <p class="note">Precios y costes orientativos, actualizados en cada revisión del catálogo (revisados el ${DATA_UPDATED}).</p>
-    <footer class="note">Creado por José María Holgado Carrasco</footer><nav class="legal-links" aria-label="Legal"><a href="aviso-legal.html">Aviso legal</a> · <a href="privacidad.html">Privacidad</a> · <a href="cookies.html">Cookies</a></nav>
+    <footer class="note">Creado por <a href="https://github.com/jmhc1990" target="_blank" rel="noopener">Jose María Holgado Carrasco</a>, QA Automation</footer><nav class="legal-links" aria-label="Legal"><a href="aviso-legal.html">Aviso legal</a> · <a href="privacidad.html">Privacidad</a> · <a href="cookies.html">Cookies</a></nav>
   </main>`
   document.querySelector('#start')?.addEventListener('click', showQuestion)
   bindHomeTools()
