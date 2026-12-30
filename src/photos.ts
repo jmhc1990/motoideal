@@ -3,6 +3,9 @@
 // (uso comercial permitido), 100% ese modelo, entera, sin recortar la moto,
 // sobre el fondo uniforme azul noche/naranja de tarjeta.
 // Cada entrada debe llevar autor, licencia y página fuente para el crédito.
+// 2026-12-30: Zontes, Voge y ZXMOTO con permiso expreso de Grupo Onex
+// (Pilar Olivares, 2026-12-30), fotos de sus webs oficiales, sin modificar
+// salvo tamaño, crédito visible en el puntito y enlace a la web oficial.
 // Los archivos viven en public/bikes/ (webp).
 export type VerifiedPhoto = {
   file: string
@@ -33,4 +36,35 @@ export const verifiedPhotos: Record<string, VerifiedPhoto> = {
   'Honda Forza 350': { file: 'bikes/honda-forza-350.webp', author: 'Chanokchon', license: 'CC BY-SA 4.0', sourceUrl: 'https://commons.wikimedia.org/wiki/File:2024_Honda_Forza_350_Roadsync_Type.jpg', bg: 'claro' },
   'Rieju Aventura Rally 307': { file: 'bikes/rieju-rally-307.webp', author: 'Rieju', license: 'Permiso de Vanessa', sourceUrl: 'https://rieju.com', bg: 'noche' },
   'Rieju Marathon 125': { file: 'bikes/rieju-marathon-125.webp', author: 'Rieju', license: 'Permiso de Vanessa', sourceUrl: 'https://rieju.com', bg: 'noche' },
+  'Zontes 125 G1': { file: 'bikes/zontes-125-g1.webp', author: 'Zontes', license: 'Permiso Grupo Onex', sourceUrl: 'https://zontesmotos.es/gama/', bg: 'noche' },
+  'Zontes 125M': { file: 'bikes/zontes-125m.webp', author: 'Zontes', license: 'Permiso Grupo Onex', sourceUrl: 'https://zontesmotos.es/gama/', bg: 'noche' },
+  'Zontes 125U': { file: 'bikes/zontes-125u.webp', author: 'Zontes', license: 'Permiso Grupo Onex', sourceUrl: 'https://zontesmotos.es/gama/', bg: 'noche' },
+  'Zontes 350R': { file: 'bikes/zontes-350r.webp', author: 'Zontes', license: 'Permiso Grupo Onex', sourceUrl: 'https://zontesmotos.es/gama/', bg: 'noche' },
+  'Zontes 350S': { file: 'bikes/zontes-350s.webp', author: 'Zontes', license: 'Permiso Grupo Onex', sourceUrl: 'https://zontesmotos.es/gama/', bg: 'noche' },
+  'Zontes 350T': { file: 'bikes/zontes-350t.webp', author: 'Zontes', license: 'Permiso Grupo Onex', sourceUrl: 'https://zontesmotos.es/gama/', bg: 'noche' },
+  'Zontes 350V': { file: 'bikes/zontes-350v.webp', author: 'Zontes', license: 'Permiso Grupo Onex', sourceUrl: 'https://zontesmotos.es/gama/', bg: 'noche' },
+  'Zontes 350X': { file: 'bikes/zontes-350x.webp', author: 'Zontes', license: 'Permiso Grupo Onex', sourceUrl: 'https://zontesmotos.es/gama/', bg: 'noche' },
+  'Zontes 368D': { file: 'bikes/zontes-368d.webp', author: 'Zontes', license: 'Permiso Grupo Onex', sourceUrl: 'https://zontesmotos.es/gama/', bg: 'noche' },
+  'Zontes 368E': { file: 'bikes/zontes-368e.webp', author: 'Zontes', license: 'Permiso Grupo Onex', sourceUrl: 'https://zontesmotos.es/gama/', bg: 'noche' },
+  'Zontes 368G': { file: 'bikes/zontes-368g.webp', author: 'Zontes', license: 'Permiso Grupo Onex', sourceUrl: 'https://zontesmotos.es/gama/', bg: 'noche' },
+  'Zontes 368M': { file: 'bikes/zontes-368m.webp', author: 'Zontes', license: 'Permiso Grupo Onex', sourceUrl: 'https://zontesmotos.es/gama/', bg: 'noche' },
+  'Zontes 703F': { file: 'bikes/zontes-703f.webp', author: 'Zontes', license: 'Permiso Grupo Onex', sourceUrl: 'https://zontesmotos.es/modelo/703f/', bg: 'noche' },
+  'Zontes 703R': { file: 'bikes/zontes-703r.webp', author: 'Zontes', license: 'Permiso Grupo Onex', sourceUrl: 'https://zontesmotos.es/gama/', bg: 'noche' },
+  'Zontes 703RR': { file: 'bikes/zontes-703rr.webp', author: 'Zontes', license: 'Permiso Grupo Onex', sourceUrl: 'https://zontesmotos.es/gama/', bg: 'noche' },
+  'Zontes 703T': { file: 'bikes/zontes-703t.webp', author: 'Zontes', license: 'Permiso Grupo Onex', sourceUrl: 'https://zontesmotos.es/gama/', bg: 'noche' },
+  'Voge 125R': { file: 'bikes/voge-125r.webp', author: 'Voge', license: 'Permiso Grupo Onex', sourceUrl: 'https://vogespain.es/gama-naked/', bg: 'noche' },
+  'Voge 300 Rally': { file: 'bikes/voge-300-rally.webp', author: 'Voge', license: 'Permiso Grupo Onex', sourceUrl: 'https://vogespain.es/gama-adventure/', bg: 'noche' },
+  'Voge 350AC': { file: 'bikes/voge-350ac.webp', author: 'Voge', license: 'Permiso Grupo Onex', sourceUrl: 'https://vogespain.es/oportunidades/', bg: 'noche' },
+  'Voge 525R': { file: 'bikes/voge-525r.webp', author: 'Voge', license: 'Permiso Grupo Onex', sourceUrl: 'https://vogespain.es/oportunidades/', bg: 'noche' },
+  'Voge 625R': { file: 'bikes/voge-625r.webp', author: 'Voge', license: 'Permiso Grupo Onex', sourceUrl: 'https://vogespain.es/gama-naked/', bg: 'noche' },
+  'Voge DS525X': { file: 'bikes/voge-ds525x.webp', author: 'Voge', license: 'Permiso Grupo Onex', sourceUrl: 'https://vogespain.es/modelos/525dsx/', bg: 'noche' },
+  'Voge DS625X': { file: 'bikes/voge-ds625x.webp', author: 'Voge', license: 'Permiso Grupo Onex', sourceUrl: 'https://vogespain.es/modelos/625dsx/', bg: 'noche' },
+  'Voge DS800 Rally': { file: 'bikes/voge-ds800-rally.webp', author: 'Voge', license: 'Permiso Grupo Onex', sourceUrl: 'https://vogespain.es/modelos/ds800-rally/', bg: 'noche' },
+  'Voge DS900X': { file: 'bikes/voge-ds900x.webp', author: 'Voge', license: 'Permiso Grupo Onex', sourceUrl: 'https://vogespain.es/modelos/900dsx/', bg: 'noche' },
+  'Voge SR1 125': { file: 'bikes/voge-sr1-125.webp', author: 'Voge', license: 'Permiso Grupo Onex', sourceUrl: 'https://vogespain.es/gama-scooters/', bg: 'noche' },
+  'Voge SR3': { file: 'bikes/voge-sr3.webp', author: 'Voge', license: 'Permiso Grupo Onex', sourceUrl: 'https://vogespain.es/gama-scooters/', bg: 'noche' },
+  'Voge SR4 Max': { file: 'bikes/voge-sr4-max.webp', author: 'Voge', license: 'Permiso Grupo Onex', sourceUrl: 'https://vogespain.es/oportunidades/', bg: 'noche' },
+  'ZXMoto 500F': { file: 'bikes/zxmoto-500f.webp', author: 'ZXMOTO', license: 'Permiso Grupo Onex', sourceUrl: 'https://zxmoto.es/modelo/500f/', bg: 'noche' },
+  'ZXMoto 500RR': { file: 'bikes/zxmoto-500rr.webp', author: 'ZXMOTO', license: 'Permiso Grupo Onex', sourceUrl: 'https://zxmoto.es/modelo/500rr/', bg: 'noche' },
+  'ZXMoto 820RR': { file: 'bikes/zxmoto-820rr.webp', author: 'ZXMOTO', license: 'Permiso Grupo Onex', sourceUrl: 'https://zxmoto.es/modelo/820rr/', bg: 'noche' },
 }
