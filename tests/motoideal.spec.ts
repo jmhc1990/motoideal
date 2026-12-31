@@ -722,8 +722,10 @@ test('portada: chips compactos en una fila en móvil y PC, día y noche', async 
     expect(boxes[2]!.x - (boxes[1]!.x + boxes[1]!.width)).toBeGreaterThanOrEqual(14)
     expect(startY!.height).toBeGreaterThanOrEqual(58)
     expect(startY!.y + startY!.height).toBeLessThanOrEqual(viewport.height)
-    const buscar = await page.getByRole('heading', { name: 'Buscar un modelo' }).boundingBox()
-    expect(buscar!.y).toBeGreaterThanOrEqual(viewport.height)
+    // Sin hueco vacío entre el texto y las cápsulas (Jose, 2026-12-31):
+    // el hero no fuerza alto de pantalla ni ancla las cápsulas abajo.
+    const leadY = await page.locator('.hero-lead').boundingBox()
+    expect(chipsY!.y - (leadY!.y + leadY!.height)).toBeLessThanOrEqual(24)
     // Sin fecha en el pie (ok Jose): ni «revisados el» ni una fecha suelta.
     await expect(page.locator('main')).toContainText('Precios y costes orientativos, actualizados en cada revisión del catálogo')
     await expect(page.locator('main')).not.toContainText('revisados el')

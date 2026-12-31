@@ -1464,10 +1464,12 @@ html[data-theme="light"] .ruta-pasos em { color: #9a3412; }
   text-align: center;
 }
 @media (max-width: 640px) {
-  /* Primera pantalla completa: el hero ocupa lo que queda bajo la barra
-     superior y las cápsulas con el botón quedan anclados abajo. */
-  .hero { min-height: calc(100svh - 52px); align-items: stretch; }
-  .hero-content { min-height: calc(100svh - 52px); align-content: stretch; grid-template-rows: auto auto auto 1fr auto; padding-bottom: 24px; }
-  .hero-chips { gap: 16px; align-self: end; }
+  /* Sin alto forzado de pantalla (Jose, 2026-12-31): anclar cápsulas y
+     botón abajo dejaba un hueco vacío grande entre el texto y las
+     cápsulas en pantallas altas. El hero termina tras el botón y
+     «Buscar un modelo» sube justo debajo. */
+  .hero { min-height: 0; align-items: start; }
+  .hero-content { min-height: 0; align-content: start; grid-template-rows: none; padding-bottom: 20px; }
+  .hero-chips { gap: 16px; align-self: auto; }
   .hero-start { min-height: 60px; }
 }
