@@ -979,6 +979,12 @@ test('marcas prioritarias y filtros coherentes: cilindrada pedida y nombres comp
   // de las marcas de desempate. Wottan y Keeway quedan por delante de Voge.
   await motoideal.completeTest(['B', 'Empiezo ahora', 'Menos de 1,65 m', 'Ciudad', 'Menos de 3.000 km', 'Hasta 3.000 €', 'Nueva', 'Solo', 'Me da igual', 'Moto de marchas'])
   await expect(page.locator('.card h2')).toHaveText(['Wottan Rebbe 125', 'Keeway Superlight 125', 'Voge 125R'])
+  // Crédito de foto oficial: solo la marca, sin «Permiso Grupo Onex»
+  // (Pilar Olivares, 2026-12-31: el grupo queda en segundo plano).
+  const vogeCredit = page.locator('.photo[data-model="Voge 125R"] .photo-credit a')
+  await expect(vogeCredit).toHaveText('Foto: Voge')
+  await expect(vogeCredit).toHaveAttribute('href', 'https://vogespain.es/gama-naked/')
+  await expect(page.locator('body')).not.toContainText('Grupo Onex')
 
   // En empate de encaje, Voge/Kove/CFMoto/Benelli por igual suben por
   // delante del resto: Voge SR1 sale primera, antes que Honda SH Mode.
