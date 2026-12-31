@@ -175,7 +175,9 @@ test('privacidad, buscador, comparativa manual e idiomas', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Contacto', exact: true })).toHaveAttribute('href', 'mailto:motoideal.online@outlook.com')
   const htmlInicial = await (await page.request.get('/')).text()
   expect(htmlInicial).toContain('<h1 class="hero-title">¿Qué moto se adapta a ti?</h1>')
-  expect(htmlInicial).toContain('href="mailto:motoideal.online@outlook.com"')
+  // email_off impide que Cloudflare reescriba el mailto inicial a
+  // /cdn-cgi/l/email-protection, invisible para lectores sin JavaScript.
+  expect(htmlInicial).toContain('<!--email_off--><a href="mailto:motoideal.online@outlook.com">Contacto</a><!--/email_off-->')
   await page.getByLabel('Modelo').fill('Honda')
   await expect(page.locator('.model-result').first()).toContainText('Honda')
   // Ejemplo precargado: PCX frente a su rival más comparable, la NMAX,
