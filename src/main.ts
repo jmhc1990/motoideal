@@ -211,7 +211,7 @@ function photoHtml(b: Bike) {
   const photo = verifiedPhotos[b.name]
   if (!photo) return `<div class="photo" data-model="${b.name}">${noPhotoPlaceholder(styleOf(b))}</div>`
   return `<div class="photo has-photo bg-${photo.bg ?? 'noche'}" data-model="${b.name}"><img src="${photo.file}" alt="${b.name}" loading="lazy" />
-    <details class="photo-credit"><summary aria-label="Crédito de la foto" title="Crédito de la foto">•</summary><a  href="${photo.sourceUrl}" target="_blank" rel="noopener noreferrer">Foto: ${photo.author} · ${photo.license}</a></details></div>`
+    <details class="photo-credit"><summary aria-label="Crédito de la foto" title="Crédito de la foto">•</summary><a  href="${photo.sourceUrl}" target="_blank" rel="noopener noreferrer">Foto: ${photo.author}${photo.license ? ` · ${photo.license}` : ''}</a></details></div>`
 }
 const formatPrice = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.')
 function dealerLink(name: string) { const brand = brandOf(name); const q = encodeURIComponent(`concesionario oficial ${brand} España`); return `<div class="links"><a class="dealer-link" data-event="dealer" data-model="${name}" href="https://www.google.com/search?q=${q}" target="_blank" rel="noopener noreferrer">Buscar concesionario oficial ${brand} (Google) ↗</a></div>` }
