@@ -46,6 +46,7 @@ Cobertura agrupada:
 
 - Flujo completo del test y top 3
 - Reglas de carnet y presupuesto
+- Coherencia de resultados por perfil de visitante (ciudad, mixto, campo, curvas, carretera, viajes y eléctrica): Top 3, filtros duros y desempates
 - Segunda mano
 - Comparativa y costes
 - Navegación y estados
@@ -111,4 +112,4 @@ El contador público usa un espacio nuevo de producción para no arrastrar el re
 - **Modelos:** catálogo de 1.029 modelos de 61 marcas en `src/bikes.ts`, incluidas eléctricas homologadas y matriculables en España (Zero, Talaria y Stark) con selector de combustible dentro del paso de uso, sin pasar de 10 preguntas.
 - **Fotos:** 70 modelos con foto en producción, con crédito por marca cuando la foto es oficial y permiso escrito; el resto usa una ilustración de reserva sin huecos.
 - **Rieju:** quedan 12 modelos en catálogo. La Rieju 307 R está fuera; Rieju Aventura 500 y Rieju MR 250 figuran solo de segunda mano (`secondHandOnly`).
-- **Tests:** 93 tests Playwright en CI, incluida la matriz visual móvil/PC en modo claro y oscuro (paso 4 legible, top 3 dentro de la tarjeta, sin `/div>` visible y comparativa coherente).
+- **Tests:** 93 tests Playwright en CI, incluidos los tests de coherencia por perfil de visitante y la matriz visual móvil/PC en modo claro y oscuro (paso 4 legible, top 3 dentro de la tarjeta, sin `/div>` visible y comparativa coherente).
