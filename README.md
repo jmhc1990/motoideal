@@ -32,7 +32,7 @@ Tu moto ideal en 1 minuto: carnet, experiencia, altura, uso, presupuesto y kiló
 ## Cómo funciona el ranking
 
 1. **Filtros duros primero:** carnet compatible, presupuesto máximo, combustible, condición nueva o segunda mano y uso elegible. Ninguna moto fuera de esos filtros entra en el resultado. El presupuesto mínimo no excluye: una moto algo más barata puede aparecer si encaja mejor.
-2. **Encaje:** uso principal, experiencia frente a potencia, altura y asiento, peso en personas bajas, acompañante, maletas y kilómetros al año. En Mixto no entra scooter salvo elección expresa; Curvas prioriza naked ligeras, Carretera deportivas con aerodinámica, Campo trail ligeras y Viajes trail viajera y sport-touring.
+2. **Encaje:** uso principal, experiencia frente a potencia, altura y asiento, peso en personas bajas, acompañante, maletas y kilómetros al año. En Mixto no entra scooter salvo elección expresa; Curvas prioriza naked ligeras, Carretera deportivas con aerodinámica (solo y sin maletas, una deportiva R puede entrar en el Top 3), Campo trail ligeras y Viajes trail viajera y sport-touring, sin castigar el asiento alto de una trail viajera a quien mide 1,75 m o más.
 3. **Desempate, sin sumar puntos de encaje:** superventas en España, marca conocida y asiento más bajo si la persona no es alta, después calidad-precio. Voge, Kove, CFMoto y Benelli van por delante de QJMotor en empate; SWM y Benda, poco conocidas en España, quedan en baja prioridad, SWM delante de Benda. El precio por sí solo no decide y no se inventan valoraciones de usuarios.
 4. **Si faltan opciones:** con menos de 3 resultados visibles, el presupuesto máximo se amplía un 10 % con aviso en pantalla y exceso marcado en la tarjeta. El carnet nunca se flexibiliza.
 
@@ -46,6 +46,7 @@ Cobertura agrupada:
 
 - Flujo completo del test y top 3
 - Reglas de carnet y presupuesto
+- Coherencia de resultados por perfil de visitante (ciudad, mixto, campo, curvas, carretera, viajes y eléctrica): Top 3, filtros duros y desempates
 - Segunda mano
 - Comparativa y costes
 - Navegación y estados
@@ -111,4 +112,4 @@ El contador público usa un espacio nuevo de producción para no arrastrar el re
 - **Modelos:** catálogo de 1.029 modelos de 61 marcas en `src/bikes.ts`, incluidas eléctricas homologadas y matriculables en España (Zero, Talaria y Stark) con selector de combustible dentro del paso de uso, sin pasar de 10 preguntas.
 - **Fotos:** 70 modelos con foto en producción, con crédito por marca cuando la foto es oficial y permiso escrito; el resto usa una ilustración de reserva sin huecos.
 - **Rieju:** quedan 12 modelos en catálogo. La Rieju 307 R está fuera; Rieju Aventura 500 y Rieju MR 250 figuran solo de segunda mano (`secondHandOnly`).
-- **Tests:** 93 tests Playwright en CI, incluida la matriz visual móvil/PC en modo claro y oscuro (paso 4 legible, top 3 dentro de la tarjeta, sin `/div>` visible y comparativa coherente).
+- **Tests:** 93 tests Playwright en CI, incluidos los tests de coherencia por perfil de visitante y la matriz visual móvil/PC en modo claro y oscuro (paso 4 legible, top 3 dentro de la tarjeta, sin `/div>` visible y comparativa coherente).
