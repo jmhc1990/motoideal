@@ -29,6 +29,15 @@ Tu moto ideal en 1 minuto: carnet, experiencia, altura, uso, presupuesto y kiló
 
 ---
 
+## Cómo funciona el ranking
+
+1. **Filtros duros primero:** carnet compatible, presupuesto máximo, combustible, condición nueva o segunda mano y uso elegible. Ninguna moto fuera de esos filtros entra en el resultado. El presupuesto mínimo no excluye: una moto algo más barata puede aparecer si encaja mejor.
+2. **Encaje:** uso principal, experiencia frente a potencia, altura y asiento, peso en personas bajas, acompañante, maletas y kilómetros al año. En Mixto no entra scooter salvo elección expresa; Curvas prioriza naked ligeras, Carretera deportivas con aerodinámica, Campo trail ligeras y Viajes trail viajera y sport-touring.
+3. **Desempate, sin sumar puntos de encaje:** superventas en España, marca conocida y asiento más bajo si la persona no es alta, después calidad-precio. Voge, Kove, CFMoto y Benelli van por delante de QJMotor en empate; SWM y Benda, poco conocidas en España, quedan en baja prioridad, SWM delante de Benda. El precio por sí solo no decide y no se inventan valoraciones de usuarios.
+4. **Si faltan opciones:** con menos de 3 resultados visibles, el presupuesto máximo se amplía un 10 % con aviso en pantalla y exceso marcado en la tarjeta. El carnet nunca se flexibiliza.
+
+---
+
 ## Tests
 
 Suite de 93 tests Playwright con Page Object Model, ejecutada en CI (GitHub Actions) en cada cambio a main.
@@ -95,11 +104,11 @@ MotoIdeal separa producción y pruebas de forma determinista:
 El contador público usa un espacio nuevo de producción para no arrastrar el recuento anterior contaminado por pruebas.
 
 
-## Estado actual (diciembre de 2026)
+## Estado actual (enero de 2027)
 
 - **Test:** 10 pasos (carnet, experiencia, altura, uso, km/año, presupuesto, nueva/segunda mano, pasajero, cilindrada y ABS) con top 3, comparativa coherente con el ranking y explicación de apartados cuando otra moto gana más filas de la tabla.
-- **Ranking:** primero se aplican los filtros duros (carnet, presupuesto, uso y demás respuestas); después se priorizan las motos más vendidas en España y las marcas importantes, incluidas las emergentes Voge, Kove, Zontes, CFMoto, ZXMoto y QJMotor, sin romper esos filtros.
+- **Ranking:** filtros duros primero y encaje después; superventas y marca solo desempatan, sin sumar puntos. Detalle en «Cómo funciona el ranking».
 - **Modelos:** catálogo de 1.029 modelos de 61 marcas en `src/bikes.ts`, incluidas eléctricas homologadas y matriculables en España (Zero, Talaria y Stark) con selector de combustible dentro del paso de uso, sin pasar de 10 preguntas.
-- **Fotos:** 17 fotos verificadas con crédito en `src/photos.ts`; el resto usa una ilustración de reserva sin huecos. La numeración 1/2/3 va dentro de la tarjeta, arriba a la izquierda y sin pisar el borde ni la foto.
+- **Fotos:** 70 modelos con foto en producción, con crédito por marca cuando la foto es oficial y permiso escrito; el resto usa una ilustración de reserva sin huecos.
 - **Rieju:** quedan 12 modelos en catálogo. La Rieju 307 R está fuera; Rieju Aventura 500 y Rieju MR 250 figuran solo de segunda mano (`secondHandOnly`).
 - **Tests:** 93 tests Playwright en CI, incluida la matriz visual móvil/PC en modo claro y oscuro (paso 4 legible, top 3 dentro de la tarjeta, sin `/div>` visible y comparativa coherente).
