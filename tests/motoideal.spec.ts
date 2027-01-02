@@ -978,9 +978,12 @@ test('marcas prioritarias y filtros coherentes: cilindrada pedida y nombres comp
   for (const name of names) expect(prioritarias.some(brand => name.startsWith(brand)), name).toBe(true)
 
   // Desempate Jose 2026-12-30: si una moto encaja mejor, gana aunque no sea
-  // de las marcas de desempate. Wottan y Keeway quedan por delante de Voge.
+  // de las marcas de desempate. Wottan y Keeway quedan por delante. En empate
+  // Benelli BN 125 y Voge 125R, el asiento más bajo deja la Benelli delante
+  // para una persona de menos de 1,65 m (ajuste 2027-01-02).
   await motoideal.completeTest(['B', 'Empiezo ahora', 'Menos de 1,65 m', 'Ciudad', 'Menos de 3.000 km', 'Hasta 3.000 €', 'Nueva', 'Solo', 'Me da igual', 'Moto de marchas'])
-  await expect(page.locator('.card h2')).toHaveText(['Wottan Rebbe 125', 'Keeway Superlight 125', 'Voge 125R'])
+  await expect(page.locator('.card h2')).toHaveText(['Wottan Rebbe 125', 'Keeway Superlight 125', 'Benelli BN 125'])
+  await page.getByRole('button', { name: 'Ver más sugerencias' }).click()
   // Crédito de foto oficial: solo la marca, sin «Permiso Grupo Onex»
   // (Pilar Olivares, 2026-12-31: el grupo queda en segundo plano).
   const vogeCredit = page.locator('.photo[data-model="Voge 125R"] .photo-credit a')
@@ -1034,6 +1037,73 @@ test('marcas prioritarias y filtros coherentes: cilindrada pedida y nombres comp
   const qj = trail.indexOf('QJ Motor SRT 700')
   expect(qj === -1 || qj > trail.indexOf('Zontes 703T')).toBe(true)
   expect(qj === -1 || qj > trail.indexOf('Benelli TRK 800')).toBe(true)
+
+  // Ajuste Jose 2027-01-02: superventas y marca solo desempatan, sin puntos.
+  // Perfil A: PCX, NMAX y SH encajan igual; el asiento deja la NMAX delante
+  // de la SH sin forzar marca.
+  await motoideal.completeTest(['B', 'Empiezo ahora', '1,65 a 1,75 m', 'Ciudad', '3.000 a 8.000 km', '500 a 4.500 €', 'Nueva', 'Solo', '125 cc', 'Me da igual'])
+  await expect(page.locator('.card h2')).toHaveText(['Honda PCX 125', 'Yamaha NMAX 125', 'Honda SH125i'])
+
+  // Perfil B: en Mixto polivalente no sale scooter salvo elección expresa;
+  // la XMAX 300 queda fuera del top.
+  await motoideal.completeTest(['A2', '1 a 3 años', '1,75 a 1,85 m', 'Mixto', '8.000 a 15.000 km', '6.000 a 8.500 €', 'Nueva', 'Solo', 'Me da igual', 'No'])
+  const mixto = await page.locator('.card h2').allTextContents()
+  expect(mixto).not.toContain('Yamaha XMAX 300')
+  expect(mixto).toEqual(['CFMoto 450MT', 'Kove 625X Pro Max', 'Rieju Aventura 607'])
+
+  // Uso y estilo (Jose, 2027-01-02): en Campo manda la trail ligera de
+  // unos 300 cc; en curvas, la naked ligera; en carretera con más km, la
+  // deportiva con carenado. La trail viajera pesada queda para Mixto/Viajes.
+  await motoideal.completeTest(['A2', '1 a 3 años', '1,75 a 1,85 m', 'Campo', '3.000 a 8.000 km', '6.000 a 8.500 €', 'Nueva', 'Solo', 'Me da igual', 'No'])
+  await expect(page.locator('.card h2')).toHaveText(['Rieju Aventura Rally 307', 'Honda CRF300L', 'Voge 300 Rally'])
+
+  await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85 m', 'Carretera', '3.000 a 8.000 km', '7.000 a 12.000 €', 'Nueva', 'Solo', '600 a 900 cc', 'No'])
+  await expect(page.locator('.card h2')).toHaveText(['Yamaha MT-07', 'CFMoto 675NK', 'Honda CB750 Hornet'])
+
+  await motoideal.completeTest(['A2', '1 a 3 años', '1,65 a 1,75 m', 'Carretera', '8.000 a 15.000 km', '6.000 a 8.500 €', 'Nueva', 'Solo', 'Me da igual', 'No'])
+  await expect(page.locator('.card h2')).toHaveText(['Benelli Tornado 550', 'CFMoto 450SR', 'Kawasaki Ninja 650'])
+
+  // Viajes a dúo (Jose, 2027-01-02): nota de viaje 9 y 10 son la misma
+  // banda alta y la trail viajera suma un extra pequeño a dúo. Así la
+  // Voge DS900X, superventas, no queda quinta en 8.000 a 12.000 € y la
+  // Kawasaki Versys 1100 pelea en 12.000 a 16.000 €, sin forzar modelos
+  // y sin tocar los filtros duros de carnet, condición ni presupuesto.
+  await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85 m', 'Viajes', 'Más de 15.000 km', '8.000 a 12.000 €', 'Nueva', 'Con acompañante', 'Me da igual', 'Sí'])
+  await expect(page.locator('.card h2')).toHaveText(['Voge DS900X', 'Benelli TRK 902 Xplorer', 'Benelli TRK 800'])
+
+  await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85 m', 'Viajes', 'Más de 15.000 km', '12.000 a 16.000 €', 'Nueva', 'Con acompañante', 'Me da igual', 'Sí'])
+  await expect(page.locator('.card h2')).toHaveText(['Suzuki GSX-S1000GX', 'Kawasaki Versys 1100', 'Triumph Tiger 900 GT'])
+
+  await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85 m', 'Viajes', 'Más de 15.000 km', 'Más de 12.000 €', 'Nueva', 'Con acompañante', 'Me da igual', 'Sí'])
+  await expect(page.locator('.card h2')).toHaveText(['Suzuki GSX-S1000GX', 'Kawasaki Versys 1100', 'Triumph Tiger 900 GT'])
+
+  // Perfil D: para menos de 1,65 m, el asiento y el peso ya entran en el
+  // encaje, con tramo extra desde 190 kg. Si el porcentaje visible empata,
+  // una marca conocida desempata antes que el decimal oculto: así la
+  // Kawasaki Eliminator 500 entra delante de Benda sin forzar el modelo.
+  // SWM sigue delante de Benda y ambas quedan en baja prioridad.
+  await motoideal.completeTest(['A2', '1 a 3 años', 'Menos de 1,65 m', 'Mixto', '3.000 a 8.000 km', '6.000 a 8.500 €', 'Nueva', 'Solo', 'Me da igual', 'No'])
+  await expect(page.locator('.card h2')).toHaveText(['Voge CU525', 'SWM Gran Milano 500', 'Kawasaki Eliminator 500'])
+  await page.getByRole('button', { name: 'Ver más sugerencias' }).click()
+  const perfilD = await page.locator('.card h2').allTextContents()
+  expect(perfilD.indexOf('SWM Gran Milano 500')).toBeLessThan(perfilD.indexOf('Benda Chinchilla 350 Neo'))
+
+  // QJ Motor delante de SWM: niveles de desempate 4 frente a 2.
+  await motoideal.completeTest(['A2', '1 a 3 años', '1,65 a 1,75 m', 'Ciudad', '3.000 a 8.000 km', '500 a 7.000 €', 'Nueva', 'Solo', 'Me da igual', 'Moto de marchas'])
+  for (let i = 0; i < 20; i++) {
+    const more = page.getByRole('button', { name: 'Ver más sugerencias' })
+    if (await more.count()) await more.click()
+  }
+  const custom = await page.locator('.card h2').allTextContents()
+  expect(custom.indexOf('QJ Motor SRV 300')).toBeGreaterThanOrEqual(0)
+  expect(custom.indexOf('SWM Gran Milano 500')).toBeGreaterThanOrEqual(0)
+  expect(custom.indexOf('QJ Motor SRV 300')).toBeLessThan(custom.indexOf('SWM Gran Milano 500'))
+
+  // Presupuesto: si salen menos de 3, se amplía el máximo un 10 % con aviso
+  // y con el exceso marcado en la tarjeta. El carnet no se flexibiliza.
+  await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85 m', 'Campo', '8.000 a 15.000 km', 'Hasta 2.500 €', 'Nueva', 'Solo', '600 a 900 cc', 'Sí'])
+  await expect(page.getByText(/ampliado el máximo un 10 %/)).toBeVisible()
+  await expect(page.getByText(/Supera tu presupuesto en 192 €/)).toBeVisible()
 })
 
 test('portada móvil: título alineado, logo centrado y datos visibles', async ({ page }) => {
