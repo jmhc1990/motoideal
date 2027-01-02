@@ -32,7 +32,7 @@ Tu moto ideal en 1 minuto: carnet, experiencia, altura, uso, presupuesto y kiló
 ## Cómo funciona el ranking
 
 1. **Filtros duros primero:** carnet compatible, presupuesto máximo, combustible, condición nueva o segunda mano y uso elegible. Ninguna moto fuera de esos filtros entra en el resultado. El presupuesto mínimo no excluye: una moto algo más barata puede aparecer si encaja mejor.
-2. **Encaje:** uso principal, experiencia frente a potencia, altura y asiento, peso en personas bajas, acompañante, maletas y kilómetros al año. En Mixto no entra scooter salvo elección expresa; Curvas prioriza naked ligeras, Carretera deportivas con aerodinámica, Campo trail ligeras y Viajes trail viajera y sport-touring.
+2. **Encaje:** uso principal, experiencia frente a potencia, altura y asiento, peso en personas bajas, acompañante, maletas y kilómetros al año. En Mixto no entra scooter salvo elección expresa; Curvas prioriza naked ligeras, Carretera deportivas con aerodinámica (solo y sin maletas, una deportiva R puede entrar en el Top 3), Campo trail ligeras y Viajes trail viajera y sport-touring, sin castigar el asiento alto de una trail viajera a quien mide 1,75 m o más.
 3. **Desempate, sin sumar puntos de encaje:** superventas en España, marca conocida y asiento más bajo si la persona no es alta, después calidad-precio. Voge, Kove, CFMoto y Benelli van por delante de QJMotor en empate; SWM y Benda, poco conocidas en España, quedan en baja prioridad, SWM delante de Benda. El precio por sí solo no decide y no se inventan valoraciones de usuarios.
 4. **Si faltan opciones:** con menos de 3 resultados visibles, el presupuesto máximo se amplía un 10 % con aviso en pantalla y exceso marcado en la tarjeta. El carnet nunca se flexibiliza.
 

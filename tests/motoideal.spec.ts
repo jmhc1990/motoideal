@@ -1024,10 +1024,10 @@ test('marcas prioritarias y filtros coherentes: cilindrada pedida y nombres comp
   await expect(page.locator('.card h2')).toHaveText(['Voge DS900X', 'Benelli TRK 902 Xplorer', 'Benelli TRK 800'])
 
   await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85 m', 'Viajes', 'Más de 15.000 km', '12.000 a 16.000 €', 'Nueva', 'Con acompañante', 'Me da igual', 'Sí'])
-  await expect(page.locator('.card h2')).toHaveText(['Suzuki GSX-S1000GX', 'Kawasaki Versys 1100', 'Triumph Tiger 900 GT'])
+  await expect(page.locator('.card h2')).toHaveText(['Honda CRF1100L Africa Twin', 'Suzuki GSX-S1000GX', 'Kawasaki Versys 1100'])
 
   await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85 m', 'Viajes', 'Más de 15.000 km', 'Más de 12.000 €', 'Nueva', 'Con acompañante', 'Me da igual', 'Sí'])
-  await expect(page.locator('.card h2')).toHaveText(['Suzuki GSX-S1000GX', 'Kawasaki Versys 1100', 'Triumph Tiger 900 GT'])
+  await expect(page.locator('.card h2')).toHaveText(['BMW R 1300 GS', 'Honda CRF1100L Africa Twin', 'Suzuki GSX-S1000GX'])
 
   // Perfil D: para menos de 1,65 m, el asiento y el peso ya entran en el
   // encaje, con tramo extra desde 190 kg. Si el porcentaje visible empata,

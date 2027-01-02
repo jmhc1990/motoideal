@@ -120,7 +120,12 @@ function useStyleScore(b: Bike, price: number): number {
       const styleScore = style === 'Naked' ? 30 : style === 'Deportiva' ? 14 : style === 'Clásica' ? 4 : style === 'Custom' ? -8 : style === 'Trail' ? -30 : style === 'Touring' ? -32 : -24
       return styleScore - travelExcess + (b.weightKg <= 190 ? 12 : b.weightKg <= 210 ? 6 : b.weightKg > 230 ? -16 : 0) + (b.power >= 70 ? 4 : 0)
     }
-    const styleScore = style === 'Deportiva' ? 34 : style === 'Touring' ? 26 : style === 'Naked' ? 10 : style === 'Trail' ? -32 : style === 'Custom' ? -16 : -12
+    // Carretera solo y sin maletas (Jose, 2027-01-02): en curvas manda la
+    // naked, pero en carretera una deportiva R tiene que poder entrar en
+    // el Top 3. Sin pasajero ni equipaje su postura no resta, así que suma
+    // un extra y no se le castiga la nota de viaje baja.
+    const soloRoad = answers.passenger !== 'Con acompañante' && answers.luggage !== 'Sí'
+    const styleScore = style === 'Deportiva' ? 34 + (soloRoad ? 8 : 0) : style === 'Touring' ? 26 : style === 'Naked' ? 10 : style === 'Trail' ? -32 : style === 'Custom' ? -16 : -12
     return styleScore - travelExcess + (b.weightKg <= 210 ? 6 : b.weightKg > 235 ? -10 : 0) + (b.use.viaje >= 7 ? 6 : 0)
   }
   if (answers.use === 'Viajes') {
@@ -364,7 +369,12 @@ function scored(secondHand: boolean, budgetLimit = budgetMax) {
       const seatLimit = maxSeat[answers.height] + (answers.use === 'Campo' ? 4 : 0)
       // Asiento: bandas suaves, sin salto brusco de -30 que escondía una
       // enduro de campo válida para una persona alta con experiencia.
-      score += b.seatCm <= seatLimit - 4 ? 15 : b.seatCm <= seatLimit ? 10 : b.seatCm <= seatLimit + 3 ? -12 : -18
+      // En Viajes con 1,75 m o más (Jose, 2027-01-02) una trail viajera
+      // alta tipo KTM Adventure o BMW GS no puede perder 5 puntos por un
+      // asiento que esa persona maneja sin problema: dentro del límite
+      // suma completo igual que un asiento bajo.
+      const tallTravel = answers.use === 'Viajes' && (answers.height === '1,75 a 1,85 m' || answers.height === 'Más de 1,85 m')
+      score += b.seatCm <= seatLimit - 4 || (tallTravel && b.seatCm <= seatLimit) ? 15 : b.seatCm <= seatLimit ? 10 : b.seatCm <= seatLimit + 3 ? -12 : -18
       if (answers.passenger === 'Con acompañante') score += comfortBonus(b)
       if (b.fuel !== 'electrica') {
         if (answers.cc === '125 cc') score += b.cc <= 125 ? 15 : -15

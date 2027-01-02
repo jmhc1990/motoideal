@@ -85,6 +85,10 @@ test('coherencia carretera A2: deportivas con carenado y límite A2', async ({ p
     expect(power <= 47 || /limitada a 47 CV/.test(text), text.slice(0, 80)).toBe(true)
   }
   await expectWithinBudget(motoideal, 8500)
+  // Carretera solo y sin maletas: una deportiva R entra en el Top 3,
+  // mientras que en curvas mandan las naked (test anterior).
+  await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85 m', 'Carretera', '8.000 a 15.000 km', '12.000 a 16.000 €', 'Nueva', 'Solo', 'Me da igual', 'No'])
+  expect((await top3(page))[0]).toBe('Yamaha R9')
 })
 
 test('coherencia viajes a dúo: DS900X superventas en el Top 3 de su banda', async ({ page }) => {
@@ -92,10 +96,16 @@ test('coherencia viajes a dúo: DS900X superventas en el Top 3 de su banda', asy
   await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85 m', 'Viajes', 'Más de 15.000 km', '8.000 a 12.000 €', 'Nueva', 'Con acompañante', 'Me da igual', 'Sí'])
   expect(await top3(page)).toEqual(['Voge DS900X', 'Benelli TRK 902 Xplorer', 'Benelli TRK 800'])
   await expectWithinBudget(motoideal, 12000)
-  // Banda siguiente: la Versys 1100 pelea arriba sin salir de presupuesto.
+  // Banda siguiente: la Africa Twin y la Versys 1100 pelean arriba sin
+  // salir de presupuesto. Con 1,75 m el asiento alto de una trail
+  // viajera no la esconde en Viajes.
   await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85 m', 'Viajes', 'Más de 15.000 km', '12.000 a 16.000 €', 'Nueva', 'Con acompañante', 'Me da igual', 'Sí'])
-  expect(await top3(page)).toEqual(['Suzuki GSX-S1000GX', 'Kawasaki Versys 1100', 'Triumph Tiger 900 GT'])
+  expect(await top3(page)).toEqual(['Honda CRF1100L Africa Twin', 'Suzuki GSX-S1000GX', 'Kawasaki Versys 1100'])
   await expectWithinBudget(motoideal, 16000)
+  // Banda alta: BMW GS y KTM Adventure entran en el Top 3 de Viajes.
+  await motoideal.completeTest(['A', 'Más de 3 años', '1,75 a 1,85 m', 'Viajes', 'Más de 15.000 km', '16.000 a 25.000 €', 'Nueva', 'Con acompañante', 'Me da igual', 'Sí'])
+  expect(await top3(page)).toEqual(['BMW R 1300 GS', 'KTM 1390 Super Adventure S', 'Harley-Davidson Pan America 1250'])
+  await expectWithinBudget(motoideal, 25000)
 })
 
 test('coherencia eléctrica campo A2: solo eléctricas dentro de presupuesto', async ({ page }) => {
