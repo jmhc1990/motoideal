@@ -77,23 +77,94 @@ function comfortBonus(b: Bike): number {
   if (style === 'Scooter' || style === 'Custom') return 4
   return -16
 }
+// Uso y estilo (Jose, 2027-01-02): Carretera no puede puntuar solo con la
+// nota de viaje, porque una trail viajera pesada ganaba en curvas. Con pocos
+// km, solo y sin maletas, Carretera se lee como curvas de fin de semana y
+// mandan las naked ligeras. Con más km, acompañante o maletas manda la
+// deportiva con carenado o la sport-turismo, con algo de aerodinámica. La
+// trail polivalente encaja en Mixto y la trail viajera pesada en Viajes.
+// En Campo manda la trail ligera de unos 300 cc que también enlaza por
+// carretera; una enduro pura pierde por mantenimiento y enlace.
+function useStyleScore(b: Bike, price: number): number {
+  const style = styleOf(b); const type = b.type.toLowerCase()
+  if (answers.use === 'Campo') {
+    // Eléctrica de campo: manda ligereza y potencia útil; una trail
+    // eléctrica viajera pesada no es una moto de campo aunque enlace bien.
+    if (b.fuel === 'electrica') {
+      return b.use.viaje + (b.weightKg <= 130 ? 18 : b.weightKg <= 170 ? 10 : b.weightKg > 220 ? -40 : 0) + (b.power >= 50 ? 18 : b.power >= 25 ? 8 : 0) + (type.includes('enduro') ? 12 : type.includes('trail ligera') ? 8 : 0) + (b.maintenanceYear <= 430 ? 4 : 0)
+    }
+    let score = b.use.viaje * 3
+    if (b.fuel !== 'electrica') score += b.cc >= 250 && b.cc <= 350 ? 14 : b.cc <= 500 ? 6 : -10
+    score += b.weightKg >= 135 && b.weightKg <= 170 ? 12 : b.weightKg <= 190 ? 6 : b.weightKg > 210 ? -14 : 0
+    if (b.power >= 25 && b.power <= 40) score += 8
+    if (type.includes('trail ligera') || type.includes('rally')) score += 8
+    if (style === 'Enduro') score -= 14
+    score += price <= 5000 ? 8 : price <= 7000 ? 4 : 0
+    score += b.maintenanceYear <= 430 ? 4 : b.maintenanceYear >= 550 ? -8 : 0
+    return score
+  }
+  if (answers.use === 'Mixto') {
+    if (style !== 'Trail') return style === 'Touring' ? 4 : style === 'Naked' ? 2 : 0
+    // Trail polivalente: carretera y algo de campo. Si el asiento queda
+    // justo o alto para la persona, esa ventaja no compensa llegar mal
+    // al suelo, sobre todo con una moto pesada en parado.
+    if (b.seatCm > maxSeat[answers.height] - 3) return 0
+    return 8 + (b.use.viaje >= 9 ? 11 : b.use.viaje >= 7 ? 8 : 0) + (b.use.campo >= 9 ? 13 : b.use.campo >= 6 ? 9 : b.use.campo >= 3 ? 3 : 0) - (b.weightKg > 245 ? 6 : 0)
+  }
+  if (answers.use === 'Carretera') {
+    // La nota base de Carretera es la de viaje: se neutraliza el exceso
+    // para que ser buena viajera no gane por sí sola en curvas o carretera.
+    const travelExcess = Math.max(0, b.use.viaje - 5) * 4
+    const curvas = (answers.km === 'Menos de 3.000 km' || answers.km === '3.000 a 8.000 km') && answers.passenger !== 'Con acompañante' && answers.luggage !== 'Sí'
+    if (curvas) {
+      const styleScore = style === 'Naked' ? 30 : style === 'Deportiva' ? 14 : style === 'Clásica' ? 4 : style === 'Custom' ? -8 : style === 'Trail' ? -30 : style === 'Touring' ? -32 : -24
+      return styleScore - travelExcess + (b.weightKg <= 190 ? 12 : b.weightKg <= 210 ? 6 : b.weightKg > 230 ? -16 : 0) + (b.power >= 70 ? 4 : 0)
+    }
+    const styleScore = style === 'Deportiva' ? 34 : style === 'Touring' ? 26 : style === 'Naked' ? 10 : style === 'Trail' ? -32 : style === 'Custom' ? -16 : -12
+    return styleScore - travelExcess + (b.weightKg <= 210 ? 6 : b.weightKg > 235 ? -10 : 0) + (b.use.viaje >= 7 ? 6 : 0)
+  }
+  if (answers.use === 'Viajes') {
+    let score = style === 'Touring' || (style === 'Trail' && b.use.viaje >= 9) ? 6 : 0
+    // Viajes a dúo (Jose, 2027-01-02): una trail viajera o touring con
+    // nota de viaje 9 o 10 está en la misma banda alta. Ese punto de
+    // catálogo no puede valer 6 puntos y esconder una superventas como
+    // la DS900X detrás de motos que encajan igual a dúo con maletas:
+    // la diferencia 9 frente a 10 se queda en 2 puntos y el desempate
+    // de superventas y marca decide entre iguales. La trail viajera
+    // suma un extra pequeño a dúo por postura, pasajero y maletas,
+    // para que una Versys 1100 pelee con la sport-turismo sin forzar
+    // ningún modelo. Los filtros duros no se tocan.
+    if (answers.passenger === 'Con acompañante' && b.use.viaje >= 9 && (style === 'Trail' || style === 'Touring')) {
+      score -= (b.use.viaje - 9) * 4
+      if (style === 'Trail') score += 2
+    }
+    return score
+  }
+  return 0
+}
 const app = document.querySelector<HTMLDivElement>('#app')!
 const favorites = new Set<string>(JSON.parse(localStorage.getItem('motoideal-favorites') ?? '[]'))
 const voted = new Set<string>(JSON.parse(localStorage.getItem('motoideal-voted') ?? '[]'))
 const voteSent = new Set<string>(JSON.parse(localStorage.getItem('motoideal-vote-sent') ?? '[]'))
 let compareSort = 'encaje'
 let compareOnlyDiff = false
-// Desempate (Jose, 2026-12-30): primero manda el encaje y el precio no manda
-// solo. Solo si dos motos encajan igual, manda un modelo superventas y,
-// después, Voge, Kove, CFMoto y Benelli por igual, con QJ Motor detrás
-// aunque sea más barata. No hay dato fiable de valoración de usuarios por
-// modelo, así que no se inventa: como aproximación se usan las ventas
-// (popular) y la calidad-precio (CV por euro y mantenimiento). La prioridad
-// general de marcas queda como último desempate. La lista de superventas
-// mantiene su prioridad en la puntuación; marca y calidad-precio solo
-// desempatan y el precio no suma puntos.
+// Desempate (Jose, 2026-12-30 y 2027-01-02): primero manda el encaje y el
+// precio no manda solo. Superventas y marca no suman puntos: solo desempatan
+// cuando el porcentaje visible coincide y la puntuación sin redondear está
+// a menos de 2 puntos. En ese empate cercano manda ser superventas, después
+// el grupo de marcas (Voge, Kove, CFMoto y Benelli; QJ Motor detrás aunque
+// sea más barata; SWM y Benda en baja prioridad, con SWM delante de Benda),
+// el asiento más bajo si no eres alto y el nivel de ventas. Si la diferencia
+// real supera esos 2 puntos manda el encaje, también con el porcentaje
+// capado a 98: un decimal oculto no gana a una marca conocida en un empate
+// cercano, pero el capado tampoco convierte una diferencia clara en empate.
+// Así la
+// NMAX 125 queda delante de la SH125i por asiento, sin forzar ninguna marca.
+// No hay dato fiable de valoración de usuarios por modelo, así que no se
+// inventa: como aproximación se usan las ventas y la calidad-precio (CV por
+// euro y mantenimiento). La prioridad general de marcas queda al final.
 type Ranked={bike:(typeof bikes)[number];score:number;raw:number;popular:number;tieBrand:number;value:number;brand:number}
-function rankCompare(a:Ranked,b:Ranked){return b.score-a.score||b.raw-a.raw||b.popular-a.popular||b.tieBrand-a.tieBrand||b.value-a.value||b.brand-a.brand||a.bike.price-b.bike.price||a.bike.weightKg-b.bike.weightKg||a.bike.maintenanceYear-b.bike.maintenanceYear||a.bike.name.localeCompare(b.bike.name,'es')}
+function rankCompare(a:Ranked,b:Ranked){if(b.score!==a.score)return b.score-a.score;if(Math.abs(b.raw-a.raw)>2)return b.raw-a.raw;return Number(b.popular>0)-Number(a.popular>0)||b.tieBrand-a.tieBrand||(answers.height === 'Menos de 1,65 m' || answers.height === '1,65 a 1,75 m' ? a.bike.seatCm-b.bike.seatCm : 0)||b.popular-a.popular||b.raw-a.raw||b.value-a.value||b.brand-a.brand||a.bike.price-b.bike.price||a.bike.weightKg-b.bike.weightKg||a.bike.maintenanceYear-b.bike.maintenanceYear||a.bike.name.localeCompare(b.bike.name,'es')}
 function sortedTop(top: ReturnType<typeof scored>) { const value = (x: (typeof top)[number]) => compareSort === 'precio' ? x.price : compareSort === 'consumo' ? consumption(x.bike) : compareSort === 'potencia' ? -x.bike.power : compareSort === 'asiento' ? x.bike.seatCm : compareSort === 'peso' ? x.bike.weightKg : compareSort === 'mantenimiento' ? x.bike.maintenanceYear : -x.score; return [...top].sort((a, b) => value(a) - value(b) || rankCompare(a, b)) }
 let budgetMin = 500
 let budgetMax = 40000
@@ -237,25 +308,34 @@ const brandPriority: Record<string, number> = {
   Voge: 3, Kove: 3, Zontes: 3, CFMoto: 3, 'QJ Motor': 3, Zero: 3, Talaria: 3, Stark: 3,
 };
 const brandBonus = (name: string) => brandPriority[brandOf(name)] ?? 0;
-const tieBrandPriority: Record<string, number> = { Voge: 2, Kove: 2, CFMoto: 2, Benelli: 2, 'QJ Motor': 1 };
-const tieBrandBonus = (name: string) => tieBrandPriority[brandOf(name)] ?? 0;
+// Niveles de desempate de marcas (Jose, 2027-01-02): grupo principal 5,
+// QJ Motor 4, marcas conocidas de brandPriority 3, SWM 2 y resto poco
+// conocido en España 1, incluida Benda. SWM y Benda quedan por debajo de
+// las marcas establecidas, con SWM ligeramente delante de Benda y detrás
+// de QJ Motor. Solo desempata: nunca gana a un mejor encaje.
+const tieBrandPriority: Record<string, number> = { Voge: 5, Kove: 5, CFMoto: 5, Benelli: 5, 'QJ Motor': 4, SWM: 2, Benda: 1 };
+const tieBrandBonus = (name: string) => tieBrandPriority[brandOf(name)] ?? (brandPriority[brandOf(name)] ? 3 : 1);
 const popularBonus: Record<string, number> = {
   // Jose: priorizar la Rieju 307 frente a la Voge 300 Rally, similar.
   'Rieju Aventura Rally 307': 8,
-  'Voge 900DSX': 8, 'Voge 525DSX': 7, 'Zontes 368G': 7, 'CFMoto 450MT': 8, 'Kove 800X': 6, 'Honda PCX 125': 8, 'Honda SH125i': 8, 'Yamaha NMAX 125': 7, 'Honda Forza 125': 7,
+  'Voge DS900X': 8, 'Voge DS525X': 7, 'Zontes 368G': 7, 'CFMoto 450MT': 8, 'Kove 800X Pro': 6, 'Kove 800X GT': 6, 'Honda PCX 125': 8, 'Honda SH125i': 8, 'Yamaha NMAX 125': 7, 'Honda Forza 125': 7,
   'Yamaha XMAX 300': 7, 'Honda ADV 350': 6, 'Honda Forza 350': 6, 'Yamaha TMAX 560': 6,
   'Honda X-ADV 750': 7, 'Yamaha MT-07': 8, 'Kawasaki Z650': 7, 'Honda NC750X': 6,
   'Yamaha Ténéré 700': 7, 'BMW R 1300 GS': 7, 'Honda CRF1100L Africa Twin': 6,
   'Stark Varg EX': 10, 'Talaria Komodo L3e': 7, 'Zero XE': 7, 'Zero S': 5,
   'Royal Enfield Himalayan 450': 5, 'Kawasaki Versys 650': 5, 'Yamaha Tracer 7': 5,
 }
-function scored(secondHand: boolean) {
+function scored(secondHand: boolean, budgetLimit = budgetMax) {
   const priceOf = (b: Bike) => secondHand ? (b.secondHandOnly ? b.price : Math.round(b.price * 0.65)) : b.price
   const useKey: Record<string, 'ciudad' | 'viaje' | 'campo'> = { Ciudad: 'ciudad', Viajes: 'viaje', Campo: 'campo', Carretera: 'viaje', Mixto: 'viaje' }
   return bikes
     .filter(b => secondHand || !b.secondHandOnly)
     .filter(b => eligibleForUse(b, answers.use))
     .filter(b => answers.use !== 'Ciudad' || !answers.gear || answers.gear === 'Me da igual' || (answers.gear === 'Scooter automática' ? styleOf(b) === 'Scooter' : styleOf(b) !== 'Scooter'))
+    // Jose 2027-01-02: en Mixto polivalente el scooter no encaja salvo que se
+    // pida expresamente con el filtro de estilo. En Viajes el maxi-scooter sí
+    // sigue siendo una opción viajera válida.
+    .filter(b => answers.use !== 'Mixto' || styleFilter === 'Scooter' || answers.gear === 'Scooter automática' || styleOf(b) !== 'Scooter')
     .filter(b => brandFilter === 'Todas' || b.name.startsWith(brandFilter))
     .filter(b => styleFilter === 'Todos' || styleOf(b) === styleFilter)
     .filter(b => {
@@ -274,23 +354,40 @@ function scored(secondHand: boolean) {
       if (answers.license === 'A2') return b.power <= 47 || b.limitableA2
       return true
     })
-    .filter(b => priceOf(b) >= budgetMin && (budgetMax >= 40000 || priceOf(b) <= budgetMax))
+    // El mínimo no excluye una moto más barata que encaja; manda el máximo.
+    .filter(b => budgetLimit >= 40000 || priceOf(b) <= budgetLimit)
     .map(b => {
       let score = (answers.use === 'Mixto' ? (b.use.ciudad * 0.4 + b.use.viaje * 0.4 + b.use.campo * 0.2) : b.use[useKey[answers.use]]) * 6
       if (answers.experience === 'Empiezo ahora') score += b.power <= 35 ? 25 : b.power <= 47 ? 10 : -45
       if (answers.experience === '1 a 3 años') score += b.power <= 75 ? 20 : b.power <= 100 ? 5 : -12
       if (answers.experience === 'Más de 3 años') score += b.power >= 70 ? 20 : 10
       const seatLimit = maxSeat[answers.height] + (answers.use === 'Campo' ? 4 : 0)
-      score += b.seatCm <= seatLimit - 4 ? 15 : b.seatCm <= seatLimit ? 10 : b.seatCm <= seatLimit+ 3 ?-12 : -30
+      // Asiento: bandas suaves, sin salto brusco de -30 que escondía una
+      // enduro de campo válida para una persona alta con experiencia.
+      score += b.seatCm <= seatLimit - 4 ? 15 : b.seatCm <= seatLimit ? 10 : b.seatCm <= seatLimit + 3 ? -12 : -18
       if (answers.passenger === 'Con acompañante') score += comfortBonus(b)
       if (b.fuel !== 'electrica') {
-        if (answers.cc === '125 cc') score += b.cc <= 125 ? 15 : -40
-        if (answers.cc === '300 a 500 cc') score += b.cc >= 250 && b.cc <= 550 ? 15 : -40
-        if (answers.cc?.startsWith('600 a 900 cc')) score += b.cc >= 550 && b.cc <= 950 ? 15 : -40
-        if (answers.cc === 'Más de 900 cc') score += b.cc > 900 ? 15 : -40
+        if (answers.cc === '125 cc') score += b.cc <= 125 ? 15 : -15
+        if (answers.cc === '300 a 500 cc') score += b.cc >= 250 && b.cc <= 550 ? 15 : -15
+        if (answers.cc?.startsWith('600 a 900 cc')) score += b.cc >= 550 && b.cc <= 950 ? 15 : -15
+        if (answers.cc === 'Más de 900 cc') score += b.cc > 900 ? 15 : -15
       }
-      score += popularBonus[b.name] ?? 0
-      if ((answers.use === 'Campo' || answers.use === 'Mixto') && b.family === 'Trail') score += b.weightKg <= 160 ? 8 : b.weightKg <= 185 ? 4 : b.weightKg >= 230 ? -6 : 0
+      score += useStyleScore(b, priceOf(b))
+      // Superventas: sin puntos de encaje, solo desempate en rankCompare.
+      // Presupuesto mínimo: no excluye, pero alejarse mucho por debajo resta
+      // de forma proporcional (máximo 70). Una moto 1 € por debajo apenas
+      // pierde; una muy por debajo del rango pedido no se cuela primera.
+      // En Campo, una trail ligera capaz por debajo del mínimo apenas pierde:
+      // gastar menos en la moto que encaja no es un fallo.
+      if (priceOf(b) < budgetMin) {
+        const belowMin = Math.min(70, (budgetMin - priceOf(b)) / budgetMin * 180)
+        score -= answers.use === 'Campo' && b.fuel !== 'electrica' && b.use.campo >= 9 && b.weightKg <= 175 && priceOf(b) >= budgetMin * 0.65 ? Math.min(4, belowMin) : belowMin
+      }
+      // Persona baja: el peso penaliza también con experiencia, de forma
+      // continua desde 170 kg, con un tramo extra desde 190 kg. Un asiento
+      // muy bajo no compensa del todo mover una moto pesada en parado.
+      if (answers.height === 'Menos de 1,65 m') score -= Math.max(0, b.weightKg - 170) / 5 + Math.max(0, b.weightKg - 190) / 10
+      if ((answers.use === 'Campo' || answers.use === 'Mixto') && b.family === 'Trail') score += b.weightKg <= 160 ? 8 : b.weightKg <= 185 ? 4 : answers.use === 'Mixto' && b.weightKg <= 235 ? 4 : b.weightKg >= 230 ? -6 : 0
       if (answers.luggage === 'Sí') score += comfortBonus(b) >= 4 ? 8 : -14; if (answers.experience === 'Empiezo ahora') score += b.weightKg <= 180 ? 6 : b.weightKg > 215 ? -16 : b.weightKg > 200 ? -9 : 0; if (answers.experience === '1 a 3 años' && b.weightKg > 235) score -= 8; if (answers.passenger === 'Con acompañante' && (answers.use === 'Viajes' || answers.km === 'Más de 15.000 km') && b.power < 35) score -= 14; if (answers.luggage === 'Sí' && answers.use === 'Viajes' && b.power < 25) score -= 10; const kmUseScore = answers.use === 'Ciudad' ? b.use.ciudad : answers.use === 'Campo' ? b.use.campo : b.use.viaje; if (answers.km === 'Más de 15.000 km') score += kmUseScore >= 8 ? 8 : kmUseScore <= 5 ? -10 : 0; if (answers.km === '8.000 a 15.000 km') score += kmUseScore >= 7 ? 4 : kmUseScore <= 4 ? -6 : 0; if (answers.km === 'Menos de 3.000 km' && answers.use === 'Ciudad') score += b.weightKg <= 160 ? 5 : b.weightKg > 210 ? -6 : 0;
       return { bike: b, price: priceOf(b), score: Math.min(98, Math.max(0, Math.round(score))), raw: score, popular: popularBonus[b.name] ?? 0, tieBrand: tieBrandBonus(b.name), value: b.power / priceOf(b) * 1000 - b.maintenanceYear / 200, brand: brandBonus(b.name) }
     })
@@ -323,6 +420,7 @@ function card(b: Bike, i: number, score: number, price: number, secondHand: bool
       <li>Equipamiento inicial: unos 450 € (casco, guantes, chaqueta)</li>
     </ul></details>
     <div class="reasons">${reasons(b).map(r => `<p>✓ ${r}</p>`).join('')}</div>
+    ${budgetMax < 40000 && price > budgetMax ? `<p class="warning">⚠ Supera tu presupuesto en ${formatPrice(price - budgetMax)} €</p>` : ''}
     ${warnings(b).map(w => `<p class="warning">⚠ ${w}</p>`).join('')}
     <div class="card-actions"><button class="fav" data-fav="${b.name}" aria-pressed="${fav}">${fav ? '★ Favorita' : '☆ Guardar favorita'}</button>
     <button class="fav vote-btn ${voted.has(b.name) ? 'voted' : ''}" data-vote="${b.name}" aria-pressed="${voted.has(b.name)}">¿Te encaja? ${voted.has(b.name) ? '✓ Votada' : 'Votar'}</button>
@@ -443,13 +541,22 @@ function bindFavorites(rerender: () => void) { bindHome()
 }
 let testSaved = false
 function showResult(secondHand = answers.condition === 'Segunda mano', limit = 3) {
+  // Si con el presupuesto elegido no salen 3 opciones visibles, se amplía
+  // primero el máximo un 10 % y se avisa en pantalla. El carnet no se toca
+  // nunca y la altura no se flexibiliza antes que el presupuesto.
+  const visibleOf = (list: ReturnType<typeof scored>) => list.filter((r, i) => i === 0 || styleFilter !== 'Todos' || brandFilter !== 'Todas' || r.score >= Math.max(50, list[0].score - 22))
+  let all = scored(secondHand)
+  let budgetExpanded = false
+  if (visibleOf(all).length < 3 && budgetMax < 40000) {
+    const expanded = scored(secondHand, Math.round(budgetMax * 1.1))
+    if (visibleOf(expanded).length > visibleOf(all).length) { all = expanded; budgetExpanded = true }
+  }
+  const top = visibleOf(all).slice(0, limit)
   if (!testSaved) {
     testSaved = true
-    const topNames = scored(secondHand).slice(0, 3).map(r => r.bike.name).join(' | ')
-    void saveAnonymous('tests', { ...answers, budgetMin, budgetMax, top: topNames, lang: currentLang() })
+    void saveAnonymous('tests', { ...answers, budgetMin, budgetMax, top: top.slice(0, 3).map(r => r.bike.name).join(' | '), lang: currentLang() })
   }
-  const all = scored(secondHand)
-  const top = all.filter((r, i) => i === 0 || styleFilter !== 'Todos' || brandFilter !== 'Todas' || r.score >= Math.max(50, all[0].score - 22)).slice(0, limit)
+  const budgetNotice = budgetExpanded ? `<p class="note" role="status">Con tu presupuesto salían menos de 3 opciones: hemos ampliado el máximo un 10 % y marcamos en cada tarjeta cuánto se pasa.</p>` : ''
   localStorage.setItem('motoideal-result', JSON.stringify({ answers, secondHand, limit, budgetMin, budgetMax, top: top.map(x => x.bike.name), savedAt: Date.now() }))
   const brands = ['Todas', ...new Set(bikes.map(b => brandOf(b.name)))].sort((a, b) => a === 'Todas' ? -1 : b === 'Todas' ? 1 : a.localeCompare(b, 'es'))
   if (styleFilter !== 'Todos' && all.length === 0) {
@@ -480,6 +587,7 @@ function showResult(secondHand = answers.condition === 'Segunda mano', limit = 3
     app.innerHTML = `<main>${homeBtn}
       <h1>Con ese presupuesto, ${top.length === 1 ? 'nueva solo hay 1' : `nuevas solo hay ${top.length}`}</h1>
       <div class="filters"><label class="brand-filter">Marca <select id="brand">${brands.map(br => `<option ${br === brandFilter ? 'selected' : ''}>${br}</option>`).join('')}</select></label></div><div class="style-row" role="group" aria-label="Estilo">${STYLES.map(st => `<button type="button" class="style-btn${st === styleFilter ? ' active' : ''}" data-style="${st}" aria-pressed="${st === styleFilter}">${st}</button>`).join('')}</div>
+      ${budgetNotice}
       <div class="cards">${top.map((x, i) => card(x.bike, i, x.score, x.price, false)).join('')}</div>
       <p>¿Quieres que busque también de segunda mano? Ahí seguro que hay más.</p>
       <button id="back" class="back">← Atrás</button>
@@ -500,6 +608,7 @@ function showResult(secondHand = answers.condition === 'Segunda mano', limit = 3
   app.innerHTML = `<main>${homeBtn}
     <h1>Tu top ${top.length}${secondHand ? ' de segunda mano' : ''}</h1>
     <div class="filters"><label class="brand-filter">Marca <select id="brand">${brands.map(br => `<option ${br === brandFilter ? 'selected' : ''}>${br}</option>`).join('')}</select></label></div><div class="style-row" role="group" aria-label="Estilo">${STYLES.map(st => `<button type="button" class="style-btn${st === styleFilter ? ' active' : ''}" data-style="${st}" aria-pressed="${st === styleFilter}">${st}</button>`).join('')}</div>
+    ${budgetNotice}
     <div class="cards">${top.map((x, i) => card(x.bike, i, x.score, x.price, secondHand)).join('')}</div>
     ${top.length > 1 ? compareTable(top) : ''}
     <div class="options result-actions">
@@ -528,6 +637,8 @@ const priceAlerts = new Set<string>(JSON.parse(localStorage.getItem('motoideal-p
 const LANGS: Record<string, { flag: string; label: string; title: string; description: string }> = { es: { flag: '🇪🇸', label: 'Español', title: 'MotoIdeal · Tu moto ideal en 1 minuto', description: 'Encuentra tu moto ideal con un test rápido y anónimo.' }, en: { flag: '🇬🇧', label: 'English', title: 'MotoIdeal · Your ideal motorbike in 1 minute', description: 'Find your ideal motorbike with a quick anonymous quiz.' }, fr: { flag: '🇫🇷', label: 'Français', title: 'MotoIdeal · Votre moto idéale en 1 minute', description: 'Trouvez votre moto idéale avec un test rapide et anonyme.' }, pt: { flag: '🇵🇹', label: 'Português', title: 'MotoIdeal · A sua moto ideal em 1 minuto', description: 'Encontre a sua moto ideal com um teste rápido e anónimo.' }, de: { flag: '🇩🇪', label: 'Deutsch', title: 'MotoIdeal · Dein ideales Motorrad in 1 Minute', description: 'Finde dein ideales Motorrad mit einem schnellen anonymen Test.' }, it: { flag: '🇮🇹', label: 'Italiano', title: 'MotoIdeal · La tua moto ideale in 1 minuto', description: 'Trova la tua moto ideale con un test rapido e anonimo.' } }
 const I18N: Record<string, string[]> = { '¿Qué moto se adapta a ti?': ['Which motorbike fits you?', 'Quelle moto vous convient ?', 'Que moto se adapta a si?', 'Welches Motorrad passt zu dir?', 'Quale moto fa per te?'], 'según carnet, experiencia, altura, uso y presupuesto': ['based on licence, experience, height, use and budget', 'selon le permis, l’expérience, la taille, l’usage et le budget', 'segundo carta, experiência, altura, uso e orçamento', 'nach Führerschein, Erfahrung, Größe, Nutzung und Budget', 'in base a patente, esperienza, altezza, uso e budget'], 'Tu top 3 de la misma familia, con porcentaje de encaje y consumo estimado': ['Your top 3 from the same family, with fit percentage and estimated consumption', 'Votre top 3 de la même famille, avec pourcentage d’adéquation et consommation estimée', 'O seu top 3 da mesma família, com percentagem de adequação e consumo estimado', 'Deine Top 3 aus derselben Familie, mit Passung in Prozent und geschätztem Verbrauch', 'La tua top 3 della stessa famiglia, con percentuale di compatibilità e consumo stimato'], 'de test': ['quiz', 'de test', 'de teste', 'Test', 'di test'], 'modelos': ['models', 'modèles', 'modelos', 'Modelle', 'modelli'], 'marcas': ['brands', 'marques', 'marcas', 'Marken', 'marche'], 'Top 3 de la': ['Top 3 from the', 'Top 3 de la', 'Top 3 da', 'Top 3 aus der', 'Top 3 della'], 'misma familia': ['same family', 'même famille', 'mesma família', 'gleichen Familie', 'stessa famiglia'], 'Tu moto ideal en 1 minuto': ['Your ideal motorbike in 1 minute', 'Votre moto idéale en 1 minute', 'A sua moto ideal em 1 minuto', 'Dein ideales Motorrad in 1 Minute', 'La tua moto ideale in 1 minuto'], 'Deja de mirar anuncios. Tu moto ideal en 1 minuto, según tu carnet, tu altura y tu bolsillo': ['Stop scrolling adverts. Your ideal motorbike in 1 minute, based on your licence, your height and your budget', 'Arrêtez de regarder les annonces. Votre moto idéale en 1 minute, selon votre permis, votre taille et votre budget', 'Pare de ver anúncios. A sua moto ideal em 1 minuto, segundo a sua carta, a sua altura e o seu orçamento', 'Hör auf, Anzeigen zu durchsuchen. Dein ideales Motorrad in 1 Minute, nach deinem Führerschein, deiner Größe und deinem Budget', 'Smetti di guardare annunci. La tua moto ideale in 1 minuto, in base alla tua patente, alla tua altezza e al tuo budget'], 'Empezar mi test, 1 minuto': ['Start my quiz, 1 minute', 'Commencer mon test, 1 minute', 'Começar o meu teste, 1 minuto', 'Meinen Test starten, 1 Minute', 'Inizia il mio test, 1 minuto'], 'moteros ya han hecho el test': ['riders have already taken the quiz', 'motards ont déjà fait le test', 'motociclistas já fizeram o teste', 'Motorradfahrer haben den Test schon gemacht', 'motociclisti hanno già fatto il test'], 'Buscar un modelo': ['Search a model', 'Rechercher un modèle', 'Procurar um modelo', 'Modell suchen', 'Cerca un modello'], 'Modelo': ['Model', 'Modèle', 'Modelo', 'Modell', 'Modello'], 'Comparar dos motos': ['Compare two motorbikes', 'Comparer deux motos', 'Comparar duas motos', 'Zwei Motorräder vergleichen', 'Confronta due moto'], 'Primera moto': ['First motorbike', 'Première moto', 'Primeira moto', 'Erstes Motorrad', 'Prima moto'], 'Segunda moto': ['Second motorbike', 'Deuxième moto', 'Segunda moto', 'Zweites Motorrad', 'Seconda moto'], 'Comparar': ['Compare', 'Comparer', 'Comparar', 'Vergleichen', 'Confronta'], 'Recuperar último resultado': ['Recover last result', 'Récupérer le dernier résultat', 'Recuperar último resultado', 'Letztes Ergebnis abrufen', 'Recupera ultimo risultato'], 'Sin resultados en el catálogo.': ['No results in the catalogue.', 'Aucun résultat dans le catalogue.', 'Sem resultados no catálogo.', 'Keine Treffer im Katalog.', 'Nessun risultato nel catalogo.'], 'Privacidad: guardamos tus respuestas, votos e interés en kits de forma anónima, sin nombre ni correo, solo para mejorar las recomendaciones.': ['Privacy: we store your answers and votes anonymously, with no name or email, only to improve recommendations.', 'Confidentialité : nous conservons vos réponses et votes de façon anonyme, sans nom ni e-mail, uniquement pour améliorer les recommandations.', 'Privacidade: guardamos as suas respostas e votos de forma anónima, sem nome nem e-mail, apenas para melhorar as recomendações.', 'Datenschutz: Wir speichern deine Antworten und Stimmen anonym, ohne Name oder E-Mail, nur zur Verbesserung der Empfehlungen.', 'Privacy: conserviamo le tue risposte e i voti in modo anonimo, senza nome né e-mail, solo per migliorare i consigli.'], 'Creado por': ['Created by', 'Créé par', 'Criado por', 'Erstellt von', 'Creato da'], 'Paso': ['Step', 'Étape', 'Passo', 'Schritt', 'Passo'], 'Desde': ['From', 'De', 'Desde', 'Von', 'Da'], 'Hasta': ['To', 'À', 'Até', 'Bis', 'A'], 'Enlace copiado': ['Link copied', 'Lien copié', 'Ligação copiada', 'Link kopiert', 'Link copiato'], 'Atrás': ['Back', 'Retour', 'Voltar', 'Zurück', 'Indietro'], 'Siguiente': ['Next', 'Suivant', 'Seguinte', 'Weiter', 'Avanti'], 'Ver resultados': ['See results', 'Voir les résultats', 'Ver resultados', 'Ergebnisse ansehen', 'Vedi risultati'], '¿Qué carnet tienes?': ['Which licence do you have?', 'Quel permis avez-vous ?', 'Que carta tem?', 'Welchen Führerschein hast du?', 'Che patente hai?'], '¿Cuánta experiencia tienes?': ['How much experience do you have?', 'Quelle expérience avez-vous ?', 'Quanta experiência tem?', 'Wie viel Erfahrung hast du?', 'Quanta esperienza hai?'], '¿Cuánto mides?': ['How tall are you?', 'Combien mesurez-vous ?', 'Quanto mede?', 'Wie groß bist du?', 'Quanto sei alto?'], '¿Qué uso le vas a dar?': ['What will you use it for?', 'Quel usage en ferez-vous ?', 'Que uso lhe vai dar?', 'Wofür wirst du es nutzen?', 'Che uso ne farai?'], '¿Cuántos kilómetros al año?': ['How many kilometres a year?', 'Combien de kilomètres par an ?', 'Quantos quilómetros por ano?', 'Wie viele Kilometer pro Jahr?', 'Quanti chilometri all’anno?'], '¿Presupuesto?': ['Budget?', 'Budget ?', 'Orçamento?', 'Budget?', 'Budget?'], '¿Nueva o de segunda mano?': ['New or used?', 'Neuve ou d’occasion ?', 'Nova ou usada?', 'Neu oder gebraucht?', 'Nuova o usata?'], '¿Irás con acompañante?': ['Will you ride with a passenger?', 'Roulerez-vous avec un passager ?', 'Vai andar com acompanhante?', 'Fährst du mit Beifahrer?', 'Andrai con un passeggero?'], '¿Qué cilindrada prefieres?': ['Which engine size do you prefer?', 'Quelle cylindrée préférez-vous ?', 'Que cilindrada prefere?', 'Welchen Hubraum bevorzugst du?', 'Che cilindrata preferisci?'], '¿Necesitas maletas o baúl?': ['Do you need panniers or a top box?', 'Avez-vous besoin de valises ou d’un top-case ?', 'Precisa de malas ou top case?', 'Brauchst du Koffer oder Topcase?', 'Hai bisogno di borse o bauletto?'], 'B (coche)': ['B (car)', 'B (voiture)', 'B (carro)', 'B (Auto)', 'B (auto)'], 'Empiezo ahora': ['Just starting', 'Je débute', 'Estou a começar', 'Ich fange gerade an', 'Sto iniziando ora'], '1 a 3 años': ['1 to 3 years', '1 à 3 ans', '1 a 3 anos', '1 bis 3 Jahre', 'Da 1 a 3 anni'], 'Más de 3 años': ['More than 3 years', 'Plus de 3 ans', 'Mais de 3 anos', 'Mehr als 3 Jahre', 'Più di 3 anni'], 'Ciudad': ['City', 'Ville', 'Cidade', 'Stadt', 'Città'], 'Viajes': ['Trips', 'Voyages', 'Viagens', 'Reisen', 'Viaggi'], 'Campo': ['Off-road', 'Tout-terrain', 'Campo', 'Gelände', 'Fuoristrada'], 'Carretera': ['Road', 'Route', 'Estrada', 'Straße', 'Strada'], 'Mixto': ['Mixed', 'Mixte', 'Misto', 'Gemischt', 'Misto'], 'Nueva': ['New', 'Neuve', 'Nova', 'Neu', 'Nuova'], 'Segunda mano': ['Used', 'Occasion', 'Usada', 'Gebraucht', 'Usata'], 'Solo segunda mano': ['Used only', 'Occasion uniquement', 'Só usada', 'Nur gebraucht', 'Solo usata'], 'Me da igual': ['Either', 'Peu importe', 'Tanto faz', 'Egal', 'Indifferente'], 'Solo': ['Solo', 'Seul', 'Sozinho', 'Alleine', 'Da solo'], 'Con acompañante': ['With a passenger', 'Avec passager', 'Com acompanhante', 'Mit Beifahrer', 'Con passeggero'], 'Sí, segunda mano': ['Yes, used', 'Oui, occasion', 'Sim, usada', 'Ja, gebraucht', 'Sì, usata'], 'No, la prefiero estrenar': ['No, I prefer brand new', 'Non, je la préfère neuve', 'Não, prefiro nova', 'Nein, lieber neu', 'No, la preferisco nuova'], 'Sí': ['Yes', 'Oui', 'Sim', 'Ja', 'Sì'], 'No': ['No', 'Non', 'Não', 'Nein', 'No'], 'Con ese presupuesto, nueva solo hay 1': ['With that budget, there is only 1 new one', 'Avec ce budget, il n’y en a qu’une neuve', 'Com esse orçamento, nova só há 1', 'Mit diesem Budget gibt es nur 1 neue', 'Con quel budget, nuova ce n’è solo 1'], 'Con ese presupuesto, nuevas solo hay': ['With that budget, there are only this many new ones:', 'Avec ce budget, en neuves il n’y en a que', 'Com esse orçamento, novas só há', 'Mit diesem Budget gibt es nur so viele neue:', 'Con quel budget, nuove ce ne sono solo'], '¿Quieres que busque también de segunda mano? Ahí seguro que hay más.': ['Shall I also look at used ones? There will surely be more.', 'Voulez-vous que je cherche aussi en occasion ? Il y en aura sûrement plus.', 'Quer que procure também usadas? Certamente há mais.', 'Soll ich auch gebrauchte suchen? Da gibt es sicher mehr.', 'Vuoi che cerchi anche usate? Sicuramente ce ne sono di più.'], 'Marca': ['Brand', 'Marque', 'Marca', 'Marke', 'Marca'], 'Todas': ['All', 'Toutes', 'Todas', 'Alle', 'Tutte'], 'Estilo': ['Style', 'Style', 'Estilo', 'Stil', 'Stile'], 'Todos': ['All', 'Tous', 'Todos', 'Alle', 'Tutti'], 'Deportiva': ['Sport', 'Sportive', 'Desportiva', 'Sport', 'Sportiva'], 'Clásica': ['Classic', 'Classique', 'Clássica', 'Klassisch', 'Classica'], 'Tu top': ['Your top', 'Votre top', 'O seu top', 'Deine Top', 'La tua top'], 'de segunda mano': ['used', 'd’occasion', 'usadas', 'gebraucht', 'usate'], 'Comparativa': ['Comparison', 'Comparatif', 'Comparativo', 'Vergleich', 'Confronto'], 'Encaje': ['Fit', 'Adéquation', 'Adequação', 'Passung', 'Compatibilità'], 'Precio': ['Price', 'Prix', 'Preço', 'Preis', 'Prezzo'], 'Consumo': ['Consumption', 'Consommation', 'Consumo', 'Verbrauch', 'Consumo'], 'Consumo estimado': ['Estimated consumption', 'Consommation estimée', 'Consumo estimado', 'Geschätzter Verbrauch', 'Consumo stimato'], 'Potencia': ['Power', 'Puissance', 'Potência', 'Leistung', 'Potenza'], 'Asiento': ['Seat', 'Selle', 'Assento', 'Sitz', 'Sella'], 'Peso': ['Weight', 'Poids', 'Peso', 'Gewicht', 'Peso'], 'Mantenimiento': ['Maintenance', 'Entretien', 'Manutenção', 'Wartung', 'Manutenzione'], 'mejor': ['best', 'meilleur', 'melhor', 'beste', 'migliore'], '¿Te encaja? ✓ Votada': ['Does it fit you? ✓ Voted', 'Elle vous convient ? ✓ Votée', 'Serve para si? ✓ Votada', 'Passt sie zu dir? ✓ Gewählt', 'Fa per te? ✓ Votata'], '¿Te encaja? Votar': ['Does it fit you? Vote', 'Elle vous convient ? Voter', 'Serve para si? Votar', 'Passt sie zu dir? Abstimmen', 'Fa per te? Vota'], 'Seguir precio': ['Follow price', 'Suivre le prix', 'Seguir preço', 'Preis verfolgen', 'Segui prezzo'], '✓ Siguiendo precio': ['✓ Following price', '✓ Prix suivi', '✓ A seguir preço', '✓ Preis wird verfolgt', '✓ Prezzo seguito'], 'Buscar concesionario oficial': ['Search for an official dealer', 'Rechercher un concessionnaire officiel', 'Procurar concessionário oficial', 'Offiziellen Händler suchen', 'Cerca concessionario ufficiale'], 'Enviar otro aviso': ['Send another report', 'Envoyer un autre signalement', 'Enviar outro aviso', 'Weitere Meldung senden', 'Invia un’altra segnalazione'], 'No se pudo enviar. Inténtalo otra vez.': ['Could not send. Please try again.', 'Envoi impossible. Réessayez.', 'Não foi possível enviar. Tente outra vez.', 'Senden fehlgeschlagen. Bitte erneut versuchen.', 'Invio non riuscito. Riprova.'], 'Entorno de pruebas: aviso no enviado, no cuenta.': ['Test environment: report not sent, it does not count.', 'Environnement de test : signalement non envoyé, il ne compte pas.', 'Ambiente de teste: aviso não enviado, não conta.', 'Testumgebung: Meldung nicht gesendet, sie zählt nicht.', 'Ambiente di prova: segnalazione non inviata, non conta.'], 'Se guarda solo en este navegador. No enviamos correos ni avisos automáticos.': ['Saved only in this browser. We do not send emails or automatic alerts.', 'Enregistré uniquement dans ce navigateur. Nous n’envoyons ni e-mails ni alertes automatiques.', 'Guardado apenas neste navegador. Não enviamos e-mails nem avisos automáticos.', 'Nur in diesem Browser gespeichert. Wir senden keine E-Mails oder automatischen Alarme.', 'Salvato solo in questo browser. Non inviamo e-mail né avvisi automatici.'], 'Costes y detalles': ['Costs and details', 'Coûts et détails', 'Custos e detalhes', 'Kosten und Details', 'Costi e dettagli'], 'Seguro': ['Insurance', 'Assurance', 'Seguro', 'Versicherung', 'Assicurazione'], 'Revisión': ['Service', 'Révision', 'Revisão', 'Inspektion', 'Tagliando'], 'Equipamiento': ['Equipment', 'Équipement', 'Equipamento', 'Ausrüstung', 'Equipaggiamento'], 'Limitable a A2': ['Can be restricted to A2', 'Bridable en A2', 'Limitável a A2', 'Auf A2 drosselbar', 'Depotenziabile ad A2'], 'Guardar favorita': ['Save favourite', 'Enregistrer en favori', 'Guardar favorita', 'Als Favorit speichern', 'Salva preferita'], 'Favorita': ['Favourite', 'Favori', 'Favorita', 'Favorit', 'Preferita'], 'Compartir por WhatsApp': ['Share on WhatsApp', 'Partager sur WhatsApp', 'Partilhar no WhatsApp', 'Per WhatsApp teilen', 'Condividi su WhatsApp'], 'Copiar enlace de mi resultado': ['Copy my result link', 'Copier le lien de mon résultat', 'Copiar ligação do meu resultado', 'Link zu meinem Ergebnis kopieren', 'Copia link del mio risultato'], 'Descargar imagen de mi top 3': ['Download image of my top 3', 'Télécharger l’image de mon top 3', 'Transferir imagem do meu top 3', 'Bild meiner Top 3 herunterladen', 'Scarica immagine della mia top 3'], 'Rutas en moto cerca de ti': ['Motorbike routes near you', 'Itinéraires moto près de chez vous', 'Rotas de moto perto de si', 'Motorradrouten in deiner Nähe', 'Itinerari in moto vicino a te'], 'Ver más sugerencias': ['See more suggestions', 'Voir plus de suggestions', 'Ver mais sugestões', 'Mehr Vorschläge ansehen', 'Vedi altri suggerimenti'], 'Repetir': ['Start again', 'Recommencer', 'Repetir', 'Wiederholen', 'Ripeti'], 'Precios y costes orientativos, actualizados en cada revisión del catálogo': ['Indicative prices and costs, updated at each catalogue review', 'Prix et coûts indicatifs, mis à jour à chaque révision du catalogue', 'Preços e custos orientativos, atualizados em cada revisão do catálogo', 'Richtpreise und -kosten, bei jeder Katalogprüfung aktualisiert', 'Prezzi e costi indicativi, aggiornati a ogni revisione del catalogo'], 'votos': ['votes', 'votes', 'votos', 'Stimmen', 'voti'], '/año': ['/year', '/an', '/ano', '/Jahr', '/anno'], 'Idioma': ['Language', 'Langue', 'Idioma', 'Sprache', 'Lingua'], 'Solo diferencias': ['Differences only', 'Différences uniquement', 'Só diferenças', 'Nur Unterschiede', 'Solo differenze'], 'Ordenar por': ['Sort by', 'Trier par', 'Ordenar por', 'Sortieren nach', 'Ordina per'], 'Resumen': ['Summary', 'Résumé', 'Resumo', 'Zusammenfassung', 'Riepilogo'], 'Costes': ['Costs', 'Coûts', 'Custos', 'Kosten', 'Costi'], 'Ficha técnica': ['Specifications', 'Fiche technique', 'Ficha técnica', 'Technische Daten', 'Scheda tecnica'], 'Cilindrada': ['Engine size', 'Cylindrée', 'Cilindrada', 'Hubraum', 'Cilindrata'], 'gana en': ['wins', 'gagne', 'vence em', 'gewinnt in', 'vince in'], 'apartados': ['categories', 'catégories', 'categorias', 'Kategorien', 'categorie'], 'Pantalla completa': ['Full screen', 'Plein écran', 'Ecrã inteiro', 'Vollbild', 'Schermo intero'], '¿Gasolina o eléctrica?': ['Petrol or electric?', 'Essence ou électrique ?', 'Gasolina ou elétrica?', 'Benzin oder elektrisch?', 'Benzina o elettrica?'], 'Elige primero el combustible y después el uso.': ['Choose the fuel first, then the use.', 'Choisissez d’abord le carburant, puis l’usage.', 'Escolha primeiro o combustível e depois o uso.', 'Wähle zuerst den Kraftstoff und dann die Nutzung.', 'Scegli prima il carburante e poi l’uso.'], 'filas iguales ocultas:': ['identical rows hidden:', 'lignes identiques masquées :', 'linhas iguais ocultas:', 'gleiche Zeilen ausgeblendet:', 'righe uguali nascoste:'], 'Coinciden en todo lo comparado. Desactiva Solo diferencias para ver la tabla completa.': ['They match in everything compared. Turn off Differences only to see the full table.', 'Elles coïncident sur tout ce qui est comparé. Désactivez Différences uniquement pour voir le tableau complet.', 'Coincidem em tudo o que é comparado. Desative Só diferenças para ver a tabela completa.', 'Sie stimmen in allem Verglichenen überein. Schalte Nur Unterschiede aus, um die ganze Tabelle zu sehen.', 'Coincidono in tutto ciò che è confrontato. Disattiva Solo differenze per vedere la tabella completa.'], 'Contacto': ['Contact', 'Contact', 'Contacto', 'Kontakt', 'Contatto'], 'Aviso legal': ['Legal notice', 'Mentions légales', 'Aviso legal', 'Impressum', 'Avviso legale'], 'Privacidad': ['Privacy', 'Confidentialité', 'Privacidade', 'Datenschutz', 'Privacy'], 'Cookies': ['Cookies', 'Cookies', 'Cookies', 'Cookies', 'Cookie'], }
 Object.assign(I18N, {
+  'Supera tu presupuesto en': ['Over your budget by', 'Dépasse votre budget de', 'Acima do seu orçamento em', 'Über deinem Budget um', 'Sopra il tuo budget di'],
+  'Con tu presupuesto salían menos de 3 opciones: hemos ampliado el máximo un 10 % y marcamos en cada tarjeta cuánto se pasa.': ['Fewer than 3 options fitted your budget: we raised the maximum by 10% and mark on each card how far over it goes.', 'Moins de 3 options tenaient dans votre budget : nous avons relevé le maximum de 10 % et indiquons sur chaque carte le dépassement.', 'Menos de 3 opções cabiam no seu orçamento: aumentámos o máximo em 10 % e marcamos em cada cartão quanto passa.', 'Weniger als 3 Optionen passten in dein Budget: Wir haben das Maximum um 10 % erhöht und markieren auf jeder Karte, wie weit sie darüber liegt.', 'Meno di 3 opzioni rientravano nel tuo budget: abbiamo alzato il massimo del 10% e segniamo su ogni scheda di quanto lo supera.'],
   'Sin resultados con ese estilo para tu test': ['No results in that style for your quiz', 'Aucun résultat dans ce style pour votre test', 'Sem resultados nesse estilo para o seu teste', 'Keine Ergebnisse in diesem Stil für deinen Test', 'Nessun risultato in questo stile per il tuo test'],
   'Prueba con otro estilo o vuelve a Todos para ver tu top 3.': ['Try another style or go back to All to see your top 3.', 'Essayez un autre style ou revenez à Tous pour voir votre top 3.', 'Experimente outro estilo ou volte a Todos para ver o seu top 3.', 'Probiere einen anderen Stil oder gehe zurück zu Alle, um deine Top 3 zu sehen.', 'Prova un altro stile o torna a Tutti per vedere la tua top 3.'],
   'Volver a Todos': ['Back to All', 'Revenir à Tous', 'Voltar a Todos', 'Zurück zu Alle', 'Torna a Tutti'],
